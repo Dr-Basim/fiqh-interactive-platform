@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<script>try{if(!localStorage.getItem("fiqh01:color-scheme"))localStorage.setItem("fiqh01:color-scheme","light");}catch{}</script>
 <title>شاشة العرض للأستاذ (البروجكتر) — باب أحكام المياه | جامعة طيبة</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,11 +89,19 @@ svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
 }
 @media (max-width: 960px) { .matn-split-grid { grid-template-columns: 1fr; } }
 .gloss-side-box {
-  background: #F0F5FF; border: 2px solid #4056E3; border-radius: 14px;
-  padding: 16px 18px; min-height: 220px; font-size: 14.5px; line-height: 1.85;
-  box-shadow: 0 8px 20px rgba(17,17,68,.07);
+  position: sticky; top: 12px; align-self: start;
+  background: var(--surface); color: var(--ink);
+  border: 2px solid var(--accent, #4056E3); border-radius: 16px;
+  padding: 20px 22px; min-height: 360px; max-height: calc(100vh - 145px); overflow-y: auto;
+  font-size: 16px; line-height: 1.95;
+  box-shadow: 0 10px 28px rgba(0,0,0,.18);
+  transition: border-color .2s, box-shadow .2s;
 }
-html[data-theme="dark"] .gloss-side-box { background: #141936; border-color: #5C72FF; }
+.gloss-side-box.flash {
+  box-shadow: 0 0 0 3px rgba(0,174,218,.45), 0 10px 28px rgba(0,0,0,.22);
+}
+.gloss-side-box .g-head strong { font-size: 18px; color: var(--ink); }
+.gloss-side-box .g-body { font-size: 16px; color: var(--ink); line-height: 2; }
 .gloss-side-box .g-head {
   display: flex; justify-content: space-between; align-items: center;
   margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(64,86,227,.2);
@@ -132,16 +142,15 @@ html[data-theme="dark"] .gloss-side-box { background: #141936; border-color: #5C
 
 /* ===== بطاقات التزامن الحي ===== */
 .live-agg-card {
-  margin-top: 0 !important; background: linear-gradient(180deg, #F4F7FF, #FFFFFF);
-  border: 2px solid #4056E3; border-radius: 14px; padding: 14px 16px;
-  box-shadow: 0 8px 22px rgba(17,17,68,.07);
+  position: sticky; top: 12px; align-self: start;
+  margin-top: 0 !important; background: var(--surface); color: var(--ink);
+  border: 2px solid var(--accent, #4056E3); border-radius: 14px; padding: 14px 16px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.14);
 }
-html[data-theme="dark"] .live-agg-card { background: #141936; border-color: #5C72FF; }
 .live-agg-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px; margin-bottom: 10px; font-size: 14px; color: #111144;
+  gap: 8px; margin-bottom: 10px; font-size: 14.5px; color: var(--ink);
 }
-html[data-theme="dark"] .live-agg-head { color: #F1F5F9; }
 .live-agg-badge {
   background: #E3F7F1; color: #0A8E6E; padding: 3px 10px;
   border-radius: 999px; font-size: 12px; font-weight: 700;
@@ -150,12 +159,11 @@ html[data-theme="dark"] .live-agg-head { color: #F1F5F9; }
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px;
 }
 .live-bar-item {
-  background: rgba(255,255,255,.92); border: 1px solid #DCE1F2;
-  border-radius: 10px; padding: 7px 10px;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 10px;
 }
-html[data-theme="dark"] .live-bar-item { background: #1D2347; border-color: #2E3666; }
-.live-bar-item.ok-hi { border-color: #0A8E6E; background: #EFFBF7; }
-.live-bar-item.bad-hi { border-color: #F5B7B7; background: #FFF5F5; }
+.live-bar-item.ok-hi { border-color: #0A8E6E; background: rgba(10,142,110,.16); }
+.live-bar-item.bad-hi { border-color: #E53E3E; background: rgba(229,62,62,.14); }
 .live-bar-lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; gap: 6px; }
 .live-bar-track { height: 8px; background: #E4E9F7; border-radius: 999px; overflow: hidden; }
 .live-bar-fill { height: 100%; background: linear-gradient(90deg, #4056E3, #00AEDA); border-radius: 999px; transition: width .35s ease; }
@@ -164,25 +172,27 @@ html[data-theme="dark"] .live-bar-item { background: #1D2347; border-color: #2E3
 /* ===== شريحة التقويم الحي سؤالًا بسؤال ===== */
 .quiz-nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
 .q-pill {
-  border: 1.5px solid #DCE1F2; background: #fff; color: #161838;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
   padding: 5px 12px; border-radius: 999px; font-family: inherit;
   font-size: 12.5px; font-weight: 700; cursor: pointer;
 }
-.q-pill.active { background: #111144; color: #fff; border-color: #111144; }
+.q-pill.active { background: #4056E3; color: #fff; border-color: #4056E3; }
 .quiz-split {
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 16px; align-items: start;
 }
 @media (max-width: 960px) { .quiz-split { grid-template-columns: 1fr; } }
 .q-card-stage {
-  background: #fff; border: 1px solid #DCE1F2; border-radius: 14px; padding: 18px;
-  box-shadow: 0 6px 18px rgba(17,17,68,.06);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.12);
 }
 .q-opt-row {
-  padding: 10px 12px; margin: 7px 0; border-radius: 10px; border: 1.5px solid #DCE1F2;
-  background: #FAFBFD; font-size: 14px; font-weight: 600;
+  padding: 10px 12px; margin: 7px 0; border-radius: 10px; border: 1.5px solid var(--line);
+  background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 600;
 }
-.q-opt-row.correct { border-color: #0A8E6E; background: #E3F7F1; color: #065F46; }
+.q-opt-row.correct { border-color: #0A8E6E; background: rgba(10,142,110,.2); color: var(--ink); }
+#srcInfo, #cmpInfo { position: sticky; top: 12px; align-self: start; }
+.hud-slide-pills { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
 
 /* النوافذ المنبثقة */
 .fiqh-modal-bg {
@@ -223,6 +233,8 @@ html[data-theme="dark"] .live-bar-item { background: #1D2347; border-color: #2E3
       <button type="button" class="hud-btn primary" id="btnQR">رمز QR للطلاب</button>
       <button type="button" class="hud-btn" id="btnLock">قفل الإجابات</button>
       <button type="button" class="hud-btn teal" id="btnReveal">إظهار الدليل والترجيح</button>
+      <button type="button" class="hud-btn" id="btnTheme" aria-pressed="false">المظهر الداكن</button>
+      <button type="button" class="hud-btn" id="btnFont" title="تكبير حجم الخط">أ+</button>
       <button type="button" class="hud-btn" id="btnFS">ملء الشاشة</button>
       <a class="hud-btn" href="./dashboard.html" target="_blank">لوحة الأستاذ</a>
       <button type="button" class="hud-btn" id="btnReset">تصفير الإجابات</button>
@@ -279,6 +291,7 @@ html[data-theme="dark"] .live-bar-item { background: #1D2347; border-color: #2E3
   
     <h1 style="font-size:clamp(1.85rem,4.5vw,2.6rem)">باب أحكام المياه (المسألتان ١–٢)</h1>
     <p>تفاعل مع أستاذك عبر المحطات الأربع أدناه: اختبر حدسك، وتابع نصّ الكتاب، وجرّب المختبر، وأجب عن تحديات الواقع والتقويم.</p>
+  </div>
   
   <!-- @ENDONLY:INTERACTIVE -->
 </section>
@@ -882,6 +895,9 @@ html[data-theme="dark"] .live-bar-item { background: #1D2347; border-color: #2E3
   
   
         <p id="warmScoreInteractive" style="font-weight:700;margin:.85rem 0 0"></p>
+      </div>
+    </details>
+  </div>
   <!-- @ENDONLY:INTERACTIVE -->
 </section>
 
@@ -1045,7 +1061,8 @@ html[data-theme="dark"] .live-bar-item { background: #1D2347; border-color: #2E3
         span.addEventListener("click", () => {
           const n = notes[span.dataset.note];
           if (!n) return;
-          leftCol.innerHTML = `<div class="g-head"><strong>${n.title}</strong><span class="badge mid">${n.kind}</span></div><div>${n.body}</div>`;
+          leftCol.innerHTML = `<div class="g-head"><strong>${n.title}</strong><span class="badge mid">${n.kind}</span></div><div class="g-body">${n.body}</div>`;
+          leftCol.classList.remove("flash"); void leftCol.offsetWidth; leftCol.classList.add("flash");
         });
       });
     });
@@ -1169,7 +1186,7 @@ html[data-theme="dark"] .live-bar-item { background: #1D2347; border-color: #2E3
           <span class="badge mid">السؤال ${activeQuizIdx + 1} من ${DATA.quiz.length}</span>
           <span class="badge ok">ناتج التعلم: ${q.lo}</span>
         </div>
-        <h3 style="margin:0 0 12px;font-size:17px;color:#111144;line-height:1.6">${q.q}</h3>
+        <h3 style="margin:0 0 12px;font-size:17px;color:var(--ink);line-height:1.6">${q.q}</h3>
         ${q.o.map((opt, oi) => {
           const isAns = st.revealAnswer && oi === q.a;
           return `<div class="q-opt-row ${isAns ? "correct" : ""}">${oi + 1}) ${opt} ${isAns ? "✓" : ""}</div>`;
