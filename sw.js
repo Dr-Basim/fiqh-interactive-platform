@@ -1,4 +1,4 @@
-const CACHE = "fiqh-taibah-v3";
+const CACHE = "fiqh-taibah-v4";
 const ASSETS = [
   "./",
   "./index.html",

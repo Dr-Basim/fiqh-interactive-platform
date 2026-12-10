@@ -10,29 +10,32 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="./courses/islm-124/lessons/lesson-01/style.css">
 <style>
-/* شريط التحكم الحي للأستاذ — يطفو بأناقة أعلى الدرس الكامل */
+/* ===== بنية شاشة البروجكتر الأحادية (100vh Zero-Scroll Stage) ===== */
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+body { display: flex; flex-direction: column; background: var(--bg); }
+
 .live-hud {
-  position: sticky; top: 0; z-index: 95;
+  flex: 0 0 auto; z-index: 95;
   background: linear-gradient(135deg, #111144, #1e2470);
-  color: #fff; padding: 10px 16px;
-  box-shadow: 0 6px 22px rgba(17,17,68,.24);
+  color: #fff; padding: 8px 16px;
+  box-shadow: 0 4px 18px rgba(17,17,68,.22);
   border-bottom: 2px solid rgba(0,174,218,.45);
 }
 .live-hud-row {
-  max-width: 1280px; margin: 0 auto;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  max-width: 1400px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
 }
-.hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hud-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .hud-pill {
-  display: inline-flex; align-items: center; gap: 7px;
-  background: rgba(255,255,255,.14); padding: 5px 12px; border-radius: 999px; font-size: 12.5px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,.14); padding: 4px 11px; border-radius: 999px; font-size: 12px;
 }
-.hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #38E5B3; box-shadow: 0 0 8px #38E5B3; }
+.hud-dot { width: 8px; height: 8px; border-radius: 50%; background: #38E5B3; box-shadow: 0 0 8px #38E5B3; }
 .hud-dot.local { background: #F6C343; box-shadow: 0 0 8px #F6C343; }
 .hud-btn {
   border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.12);
-  color: #fff; padding: 6px 12px; border-radius: 9px; font-family: inherit;
-  font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+  color: #fff; padding: 5px 11px; border-radius: 8px; font-family: inherit;
+  font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
   display: inline-flex; align-items: center; gap: 5px; transition: .15s;
 }
 .hud-btn:hover { background: rgba(255,255,255,.22); }
@@ -40,63 +43,125 @@
 .hud-btn.teal { background: #0A8E6E; border-color: #2ECC9B; }
 .hud-btn.danger { background: #C53030; border-color: #F56565; }
 
-.hud-stations {
-  max-width: 1280px; margin: 8px auto 0; padding-top: 8px;
+.hud-slides {
+  max-width: 1400px; margin: 7px auto 0; padding-top: 7px;
   border-top: 1px solid rgba(255,255,255,.14);
-  display: flex; align-items: center; gap: 6px; overflow-x: auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-.hud-st-lbl { font-size: 11.5px; opacity: .82; white-space: nowrap; margin-left: 4px; }
+.hud-slide-pills {
+  display: flex; align-items: center; gap: 5px; overflow-x: auto; flex: 1; padding-bottom: 2px;
+}
 .hud-st-btn {
   border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08);
-  color: #E2E8F0; padding: 5px 11px; border-radius: 999px; font-family: inherit;
-  font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: .15s;
+  color: #E2E8F0; padding: 4px 10px; border-radius: 999px; font-family: inherit;
+  font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: .15s;
 }
 .hud-st-btn.active { background: #00AEDA; color: #0B1033; border-color: #00AEDA; font-weight: 800; }
 
-/* إزاحة الشريط الأصلي أسفل الشريط الحي */
-.topbar { position: relative !important; top: 0 !important; z-index: 40; }
+/* منطقة العرض الرئيسية — شريحة واحدة فقط في كل مرة */
+.stage-viewport {
+  flex: 1 1 auto; overflow-y: auto; padding: 14px 22px 20px;
+}
+main.wrap {
+  max-width: 1360px !important; margin: 0 auto !important; padding: 0 !important;
+}
+main.wrap > section { display: none !important; margin: 0 !important; }
+main.wrap > section.slide-active { display: block !important; animation: fadeSlide .18s ease; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-/* بطاقات عرض إجابات الطلاب الحية المدمجة داخل أقسام الدرس */
+/* تقليص الهوامش والرسوم لتحتوي الشاشة الواحدة محتوى الشريحة بالكامل */
+.section-title { margin: 0 0 12px !important; font-size: 19px !important; }
+.card, .layer { padding: 14px 16px !important; }
+svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] { max-height: 54vh !important; width: 100% !important; }
+
+/* ===== تخطيط العمودين المتجاورين للمتن وعدسة الشرح (صفر تمرير) ===== */
+.matn-split-grid {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+  gap: 16px; align-items: start;
+}
+@media (max-width: 960px) { .matn-split-grid { grid-template-columns: 1fr; } }
+.gloss-side-box {
+  background: #F0F5FF; border: 2px solid #4056E3; border-radius: 14px;
+  padding: 16px 18px; min-height: 220px; font-size: 14.5px; line-height: 1.85;
+  box-shadow: 0 8px 20px rgba(17,17,68,.07);
+}
+html[data-theme="dark"] .gloss-side-box { background: #141936; border-color: #5C72FF; }
+.gloss-side-box .g-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(64,86,227,.2);
+}
+.sharh-body .gloss-box { display: none !important; } /* إخفاء الصندوق السفلي القديم لأننا نقلناه للعمود الجانبي */
+
+/* ===== تخطيط العمودين للرسوم التفاعلية والأنشطة ===== */
+.diagram-split {
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
+  gap: 16px; align-items: start;
+}
+@media (max-width: 960px) { .diagram-split { grid-template-columns: 1fr; } }
+
+.warmup-split {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 16px; align-items: start;
+}
+@media (max-width: 960px) { .warmup-split { grid-template-columns: 1fr; } }
+
+/* ===== بطاقات التزامن الحي ===== */
 .live-agg-card {
-  margin-top: 22px; background: linear-gradient(180deg, #F4F7FF, #FFFFFF);
-  border: 2px solid #4056E3; border-radius: 16px; padding: 18px 20px;
-  box-shadow: 0 10px 26px rgba(17,17,68,.08);
+  margin-top: 0 !important; background: linear-gradient(180deg, #F4F7FF, #FFFFFF);
+  border: 2px solid #4056E3; border-radius: 14px; padding: 14px 16px;
+  box-shadow: 0 8px 22px rgba(17,17,68,.07);
 }
-html[data-theme="dark"] .live-agg-card {
-  background: #141936; border-color: #5C72FF;
-}
+html[data-theme="dark"] .live-agg-card { background: #141936; border-color: #5C72FF; }
 .live-agg-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px; margin-bottom: 14px; font-size: 15px; color: #111144;
+  gap: 8px; margin-bottom: 10px; font-size: 14px; color: #111144;
 }
 html[data-theme="dark"] .live-agg-head { color: #F1F5F9; }
 .live-agg-badge {
-  background: #E3F7F1; color: #0A8E6E; padding: 3px 11px;
-  border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  background: #E3F7F1; color: #0A8E6E; padding: 3px 10px;
+  border-radius: 999px; font-size: 12px; font-weight: 700;
 }
 .live-agg-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 16px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px 12px;
 }
 .live-bar-item {
-  background: rgba(255,255,255,.85); border: 1px solid #DCE1F2;
-  border-radius: 10px; padding: 9px 12px;
+  background: rgba(255,255,255,.9); border: 1px solid #DCE1F2;
+  border-radius: 10px; padding: 8px 10px;
 }
 html[data-theme="dark"] .live-bar-item { background: #1D2347; border-color: #2E3666; }
 .live-bar-item.ok-hi { border-color: #0A8E6E; background: #EFFBF7; }
 .live-bar-item.bad-hi { border-color: #F5B7B7; background: #FFF5F5; }
-.live-bar-lbl { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
-.live-bar-track { height: 10px; background: #E4E9F7; border-radius: 999px; overflow: hidden; }
+.live-bar-lbl { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+.live-bar-track { height: 9px; background: #E4E9F7; border-radius: 999px; overflow: hidden; }
 .live-bar-fill { height: 100%; background: linear-gradient(90deg, #4056E3, #00AEDA); border-radius: 999px; transition: width .35s ease; }
 .live-bar-fill.teal { background: linear-gradient(90deg, #0A8E6E, #2ECC9B); }
 
-.live-quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-.live-q-box { background: rgba(255,255,255,.9); border: 1px solid #DCE1F2; border-radius: 12px; padding: 13px; }
-html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666; }
-.live-q-box h4 { margin: 0 0 10px; font-size: 14px; }
-.live-q-opt { margin: 6px 0; padding: 6px 8px; border-radius: 8px; border: 1px solid #E4E9F7; font-size: 12.5px; }
-.live-q-opt.correct { border-color: #0A8E6E; background: #E3F7F1; color: #065F46; font-weight: 700; }
+/* ===== شريحة التقويم الحي سؤالًا بسؤال ===== */
+.quiz-nav-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px;
+}
+.q-pill {
+  border: 1.5px solid #DCE1F2; background: #fff; color: #161838;
+  padding: 5px 12px; border-radius: 999px; font-family: inherit;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.q-pill.active { background: #111144; color: #fff; border-color: #111144; }
+.quiz-split {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px; align-items: start;
+}
+@media (max-width: 960px) { .quiz-split { grid-template-columns: 1fr; } }
+.q-card-stage {
+  background: #fff; border: 1px solid #DCE1F2; border-radius: 14px; padding: 18px;
+  box-shadow: 0 6px 18px rgba(17,17,68,.06);
+}
+.q-opt-row {
+  padding: 10px 12px; margin: 7px 0; border-radius: 10px; border: 1.5px solid #DCE1F2;
+  background: #FAFBFD; font-size: 14px; font-weight: 600;
+}
+.q-opt-row.correct { border-color: #0A8E6E; background: #E3F7F1; color: #065F46; }
 
-/* النوافذ المنبثقة (QR + تسجيل دخول الأستاذ) */
+/* النوافذ المنبثقة */
 .fiqh-modal-bg {
   position: fixed; inset: 0; background: rgba(17,17,68,.62);
   display: none; align-items: center; justify-content: center; padding: 20px; z-index: 200;
@@ -124,7 +189,6 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
 </head>
 <body>
 
-<!-- شريط البث الحي والتزامن مع جوالات الطلاب -->
 <div class="live-hud" id="liveHud">
   <div class="live-hud-row">
     <div class="hud-group">
@@ -136,70 +200,23 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
       <button type="button" class="hud-btn primary" id="btnQR">رمز QR للطلاب</button>
       <button type="button" class="hud-btn" id="btnLock">قفل الإجابات</button>
       <button type="button" class="hud-btn teal" id="btnReveal">إظهار الدليل والترجيح</button>
-      <a class="hud-btn" href="./dashboard.html" target="_blank">لوحة الأستاذ والدرجات</a>
+      <button type="button" class="hud-btn" id="btnFS">ملء الشاشة</button>
+      <a class="hud-btn" href="./dashboard.html" target="_blank">لوحة الأستاذ</a>
       <button type="button" class="hud-btn" id="btnReset">تصفير الإجابات</button>
     </div>
   </div>
-  <div class="hud-stations" id="hudStations"></div>
+  <div class="hud-slides">
+    <button type="button" class="hud-btn" id="btnSlidePrev">→ السابق</button>
+    <div class="hud-slide-pills" id="hudSlides"></div>
+    <button type="button" class="hud-btn primary" id="btnSlideNext">التالي ←</button>
+  </div>
 </div>
 
-<!-- المحتوى البصري الكامل الأصلي للدرس الأول (بكل رسومه الـ SVG التفاعلية) -->
+<div class="stage-viewport" id="stageViewport">
 
 
 <!-- ================= الشريط العلوي بهوية جامعة طيبة ================= -->
-<header class="topbar">
-  <div class="brand">
-    <div class="logo-slot" aria-hidden="true">
-      <svg viewBox="0 0 64 64">
-        <defs>
-          <linearGradient id="tuEmblem" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0A8E6E"/>
-            <stop offset="55%" stop-color="#00AEDA"/>
-            <stop offset="100%" stop-color="#4056E3"/>
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="14" fill="url(#tuEmblem)"/>
-        <path d="M16 46 V28 C16 19 24 13 32 10 C40 13 48 19 48 28 V46" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M22 46 V30 C22 23.5 27 19 32 16.5 C37 19 42 23.5 42 30 V46" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"/>
-        <path d="M14 48 Q23 44 32 48 Q41 44 50 48" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="32" cy="29" r="3.5" fill="#FFFFFF"/>
-      </svg>
-    </div>
-    <div class="brand-text">
-      <strong>جامعة طيبة · كلية الآداب والعلوم الإنسانية</strong>
-      <span>قسم الدراسات الإسلامية · فقه الطهارة والصلاة (ISLM 124)</span>
-    </div>
-  </div>
 
-  <!-- @ONLY:FULL -->
-  <nav class="quick-nav" aria-label="أقسام الدرس">
-    <a href="#s-intro">المدخل</a>
-    <a href="#s-m1-text">المسألة ١</a>
-    <a href="#s-m2-text">المسألة ٢</a>
-    <a href="#s-m2-lab">مختبر السوائل</a>
-    <a href="#s-summary">الخريطة</a>
-    <a href="#s-quiz">التقويم</a>
-  </nav>
-  <!-- @ENDONLY:FULL -->
-
-  <!-- @ONLY:INTERACTIVE -->
-  <nav class="quick-nav" data-only="interactive" aria-label="محطات التفاعل">
-    <a href="#s-warmup">١. التهيئة</a>
-    <a href="#s-m1-text">٢. النصوص</a>
-    <a href="#s-m2-lab">٣. المختبر</a>
-    <a href="#s-quiz">٤. التقويم</a>
-  </nav>
-  <!-- @ENDONLY:INTERACTIVE -->
-
-  <div class="tools" role="toolbar" aria-label="أدوات العرض">
-    <!-- @ONLY:FULL -->
-    <button class="tbtn" id="btnPresent" type="button" aria-pressed="false" title="وضع العرض التدريجي في القاعة الدراسية">وضع القاعة</button>
-    <!-- @ENDONLY:FULL -->
-    <button class="tbtn" id="btnTheme" type="button" aria-pressed="false" title="تبديل المظهر الفاتح والداكن">المظهر الداكن</button>
-    <button class="tbtn" id="btnFont" type="button" title="تكبير حجم الخط">أ+</button>
-  </div>
-  <div class="progress-track" aria-hidden="true"><div id="progressBar"></div></div>
-</header>
 
 <main id="main">
 
@@ -236,17 +253,11 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
   <!-- @ENDONLY:FULL -->
 
   <!-- @ONLY:INTERACTIVE -->
-  <div class="hero" data-only="interactive" style="padding:1.75rem 1.4rem 1.5rem">
-    <div class="crumbs">نسخة الطالب التفاعلية أثناء المحاضرة · ISLM 124</div>
+  
     <h1 style="font-size:clamp(1.85rem,4.5vw,2.6rem)">باب أحكام المياه (المسألتان ١–٢)</h1>
     <p>تفاعل مع أستاذك عبر المحطات الأربع أدناه: اختبر حدسك، وتابع نصّ الكتاب، وجرّب المختبر، وأجب عن تحديات الواقع والتقويم.</p>
   </div>
-  <div class="station-bar" id="stationBar" data-only="interactive" aria-label="تقدم إنجازك في محطات المحاضرة">
-    <a class="st-pill" id="st1" href="#s-warmup"><span class="dot">١</span><span>التهيئة القبلية</span></a>
-    <a class="st-pill" id="st2" href="#s-m2-lab"><span class="dot">٢</span><span>مختبر السوائل</span></a>
-    <a class="st-pill" id="st3" href="#s-m1-lifts"><span class="dot">٣</span><span>أحكام الواقع</span></a>
-    <a class="st-pill" id="st4" href="#s-quiz"><span class="dot">٤</span><span>التقويم الختامي</span></a>
-  </div>
+  
   <!-- @ENDONLY:INTERACTIVE -->
 </section>
 
@@ -442,7 +453,7 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
   <!-- @ENDONLY:FULL -->
 
   <!-- @ONLY:INTERACTIVE -->
-  <h2 class="section-title" id="t-m1a" data-only="interactive">استكشف أقسام المياه في ضوء تعريف الشارح <span class="chip">تفاعلي</span></h2>
+  
   <!-- @ENDONLY:INTERACTIVE -->
 
   <div class="card">
@@ -846,12 +857,8 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
   <!-- @ENDONLY:FULL -->
 
   <!-- @ONLY:INTERACTIVE -->
-  <h2 class="section-title" id="t-sum" data-only="interactive">مراجعة إجابتك القبلية <span class="chip">قارن حدسك بالدليل</span></h2>
-  <div class="card" data-only="interactive">
-    <details id="warmReviewDetails">
-      <summary style="cursor:pointer;font-weight:700;color:var(--accent)">اضغط هنا في ختام الشرح لمقارنة إجابتك في سؤال التهيئة القبلي بالصواب</summary>
-      <div style="margin-top:1rem">
-        <div class="pick-grid" id="warmReviewInteractive"></div>
+  
+  
         <p id="warmScoreInteractive" style="font-weight:700;margin:.85rem 0 0"></p>
       </div>
     </details>
@@ -861,18 +868,13 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
 
 <!-- ================= ١٣. التقويم الذاتي المربوط بنواتج التعلم ================= -->
 <section class="slide" id="s-quiz" aria-labelledby="t-quiz">
-  <h2 class="section-title" id="t-quiz">التقويم الذاتي المؤصّل <span class="chip teal">مربوط بنواتج المقرر</span></h2>
-  <div class="quiz" id="quiz"></div>
-  <div class="score" id="quizScore" hidden></div>
-  <div class="scorm-card" id="scormStatusCard" hidden></div>
+  <h2 class="section-title" id="t-quiz">التقويم المؤصّل الحي (٨ أسئلة) <span class="chip teal">مربوط بنواتج المقرر</span></h2>
 
-  <div class="live-agg-card" id="liveQuizBox">
-    <div class="live-agg-head">
-      <strong>توزيع إجابات طلاب القاعة في التقويم الحي (مباشر)</strong>
-      <span class="live-agg-badge" id="liveQuizCount">0 إجابة</span>
-    </div>
-    <div class="live-quiz-grid" id="liveQuizBars"></div>
+  <div class="quiz-stage-wrap">
+    <div class="quiz-nav-row" id="quizNavPills"></div>
+    <div class="quiz-split" id="liveQuizStage"></div>
   </div>
+
 </section>
 
 <!-- ================= ١٤. النشاط التعاوني والتأمل الذاتي ================= -->
@@ -927,6 +929,7 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
 
 
 
+</div>
 
 <!-- نافذة رمز QR للطلاب -->
 <div class="fiqh-modal-bg" id="qrModal">
@@ -943,7 +946,7 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
   </div>
 </div>
 
-<!-- نافذة تسجيل دخول الأستاذ (تظهر في وضع Supabase فقط عند عدم تسجيل الدخول) -->
+<!-- نافذة تسجيل دخول الأستاذ -->
 <div class="fiqh-modal-bg" id="authModal">
   <div class="fiqh-modal">
     <h3>تسجيل دخول الأستاذ</h3>
@@ -979,15 +982,135 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
 (function () {
   "use strict";
   const DATA = window.LESSON_01_DATA;
-  const SYNC_STATIONS = [
-    { idx: 0, title: "٠. التمهيد والشجرة", target: "s-hero" },
-    { idx: 1, title: "١. التهيئة (٩ سوائل)", target: "s-warmup" },
-    { idx: 2, title: "٢. المسألة ١ والمصادر", target: "s-m1-text" },
-    { idx: 3, title: "٣. المسألة ٢ والبرهان", target: "s-m2-text" },
-    { idx: 4, title: "٤. مختبر السوائل", target: "s-m2-lab" },
-    { idx: 5, title: "٥. الخريطة الكلية", target: "s-summary" },
-    { idx: 6, title: "٦. التقويم الحي", target: "s-quiz" }
+
+  /* شرائح العرض — كل شريحة مصممة لتناسب شاشة بروجكتر واحدة دون تمرير */
+  const SLIDES = [
+    { title: "١. الغلاف ونواتج التعلم", sections: ["s-hero", "s-goals"], station: 0 },
+    { title: "٢. التهيئة القبلية (٩ سوائل)", sections: ["s-warmup"], station: 1 },
+    { title: "٣. التمهيد وشجرة الطهارة", sections: ["s-intro"], station: 0 },
+    { title: "٤. المسألة ١: المتن وعدسة الشرح", sections: ["s-m1-text"], station: 2 },
+    { title: "٥. ميزان أوصاف المياه الثلاثة", sections: ["s-m1-analysis"], station: 2 },
+    { title: "٦. مصادر الماء الطهور السبعة", sections: ["s-m1-lifts"], station: 2 },
+    { title: "٧. المسألة ٢: المتن وعدسة الشرح", sections: ["s-m2-text"], station: 3 },
+    { title: "٨. البرهان الأصولي والقياس", sections: ["s-m2-analysis"], station: 3 },
+    { title: "٩. مختبر السوائل المعاصرة", sections: ["s-m2-lab"], station: 4 },
+    { title: "١٠. الخريطة التركيبية الكلية", sections: ["s-summary"], station: 5 },
+    { title: "١١. التقويم المؤصّل (٨ أسئلة)", sections: ["s-quiz"], station: 6 }
   ];
+
+  let activeSlide = 0;
+  let activeQuizIdx = 0;
+
+  /* إعادة تنظيم الشرائح لتكون بعمودين متجاورين دون تمرير عمودي */
+  function upgradeLayoutsForProjector() {
+    // 1) جعل المتن والعدسة في s-m1-text و s-m2-text بعمودين: النص يمينًا والحاشية التفاعلية يسارًا
+    ["1", "2"].forEach((num) => {
+      const sec = document.getElementById(`s-m${num}-text`);
+      if (!sec || sec.dataset.upgraded) return;
+      sec.dataset.upgraded = "1";
+      const head = sec.querySelector(".masala-head");
+      const matn = sec.querySelector(".matn");
+      const sharh = sec.querySelector("details.sharh");
+      if (!sharh) return;
+      sharh.open = true;
+
+      const grid = document.createElement("div");
+      grid.className = "matn-split-grid";
+      const rightCol = document.createElement("div");
+      if (matn) rightCol.appendChild(matn);
+      rightCol.appendChild(sharh);
+
+      const leftCol = document.createElement("div");
+      leftCol.className = "gloss-side-box";
+      leftCol.id = `sideGloss-${num}`;
+      leftCol.innerHTML = `<div class="g-head"><strong>الحاشية التأصيلية والفوائد</strong><span class="badge mid">عدسة الشرح</span></div>
+        <div class="muted">انقر على أي عبارة منقّطة في نص الشرح يمينًا ليظهر تأصيلها اللغوي والأصولي هنا فورًا دون تمرير الشاشة.</div>`;
+
+      grid.appendChild(rightCol);
+      grid.appendChild(leftCol);
+      sec.appendChild(grid);
+
+      // ربط النقر على العبارات المنقّطة لتظهر في الصندوق الجانبي مباشرة
+      const notes = DATA.text.masail[num]?.notes || {};
+      sharh.querySelectorAll("[data-note]").forEach((span) => {
+        span.addEventListener("click", () => {
+          const n = notes[span.dataset.note];
+          if (!n) return;
+          leftCol.innerHTML = `<div class="g-head"><strong>${n.title}</strong><span class="badge mid">${n.kind}</span></div><div>${n.body}</div>`;
+        });
+      });
+    });
+
+    // 2) جعل التهيئة القبلية بعمودين: الاختيارات يمينًا + التصويت الحي يسارًا
+    const warmSec = document.getElementById("s-warmup");
+    if (warmSec && !warmSec.dataset.upgraded) {
+      warmSec.dataset.upgraded = "1";
+      const wg = document.getElementById("warmGrid");
+      const lb = document.getElementById("liveWarmupBox");
+      if (wg && lb) {
+        const split = document.createElement("div");
+        split.className = "warmup-split";
+        const rightBox = document.createElement("div");
+        const hint = warmSec.querySelector("p.muted");
+        if (hint) rightBox.appendChild(hint);
+        rightBox.appendChild(wg);
+        const saved = document.getElementById("warmSaved");
+        if (saved) rightBox.appendChild(saved);
+        split.appendChild(rightBox);
+        split.appendChild(lb);
+        warmSec.appendChild(split);
+      }
+    }
+
+    // 3) جعل مختبر السوائل بعمودين: المختبر التفاعلي يمينًا + نتائج الطلاب الحية يسارًا
+    const labSec = document.getElementById("s-m2-lab");
+    if (labSec && !labSec.dataset.upgraded) {
+      labSec.dataset.upgraded = "1";
+      const labBox = labSec.querySelector(".lab") || labSec.querySelector(".layer");
+      const lb = document.getElementById("liveLabBox");
+      if (labBox && lb) {
+        const split = document.createElement("div");
+        split.className = "warmup-split";
+        split.appendChild(labBox);
+        split.appendChild(lb);
+        labSec.appendChild(split);
+      }
+    }
+
+    // 4) جعل رسوم المصادر السبعة والميزان بعمودين (الرسم يمينًا والشرح يسارًا)
+    [
+      { sec: "s-m1-lifts", svgId: "srcSvg", infoId: "srcInfo" },
+      { sec: "s-m1-analysis", svgId: "cmpSvg", infoId: "cmpInfo" }
+    ].forEach((cfg) => {
+      const svg = document.getElementById(cfg.svgId);
+      const info = document.getElementById(cfg.infoId);
+      if (svg && info && svg.parentElement && !svg.parentElement.dataset.upgraded) {
+        svg.parentElement.dataset.upgraded = "1";
+        const split = document.createElement("div");
+        split.className = "diagram-split";
+        svg.parentNode.insertBefore(split, svg);
+        split.appendChild(svg);
+        split.appendChild(info);
+      }
+    });
+  }
+
+  function showSlide(idx, syncToStudents = true) {
+    activeSlide = Math.max(0, Math.min(SLIDES.length - 1, idx));
+    const slide = SLIDES[activeSlide];
+    document.querySelectorAll("main.wrap > section").forEach((s) => {
+      s.classList.toggle("slide-active", slide.sections.includes(s.id));
+    });
+    document.getElementById("stageViewport").scrollTop = 0;
+
+    document.querySelectorAll(".hud-st-btn").forEach((b, i) => {
+      b.classList.toggle("active", i === activeSlide);
+    });
+
+    if (syncToStudents && Number(FiqhCore.getState().currentStation) !== slide.station) {
+      FiqhCore.setStation(slide.station);
+    }
+  }
 
   function toast(msg) {
     const el = document.getElementById("fiqhToast");
@@ -1015,6 +1138,59 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
     }
   }
 
+  function renderQuizStage(st) {
+    const pillsWrap = document.getElementById("quizNavPills");
+    const stageWrap = document.getElementById("liveQuizStage");
+    if (!pillsWrap || !stageWrap) return;
+
+    const allResp = Object.values(st.responses || {});
+    pillsWrap.innerHTML = DATA.quiz.map((q, i) => {
+      const cnt = allResp.filter((r) => r.activity_id === q.id).length;
+      return `<button type="button" class="q-pill ${i === activeQuizIdx ? "active" : ""}" data-qi="${i}">س${i + 1} (${cnt})</button>`;
+    }).join("");
+
+    pillsWrap.querySelectorAll(".q-pill").forEach((b) => {
+      b.onclick = () => { activeQuizIdx = Number(b.dataset.qi); renderQuizStage(FiqhCore.getState()); };
+    });
+
+    const q = DATA.quiz[activeQuizIdx];
+    const qResp = allResp.filter((r) => r.activity_id === q.id);
+    const total = Math.max(1, qResp.length);
+
+    stageWrap.innerHTML = `
+      <div class="q-card-stage">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span class="badge mid">السؤال ${activeQuizIdx + 1} من ${DATA.quiz.length}</span>
+          <span class="badge ok">ناتج التعلم: ${q.lo}</span>
+        </div>
+        <h3 style="margin:0 0 12px;font-size:17px;color:#111144;line-height:1.6">${q.q}</h3>
+        ${q.o.map((opt, oi) => {
+          const isAns = st.revealAnswer && oi === q.a;
+          return `<div class="q-opt-row ${isAns ? "correct" : ""}">${oi + 1}) ${opt} ${isAns ? "✓" : ""}</div>`;
+        }).join("")}
+        ${st.revealAnswer ? `<div class="gloss-side-box" style="min-height:auto;margin-top:12px;padding:12px 14px"><strong>التعليل التأصيلي:</strong> ${q.f}</div>` : ""}
+      </div>
+      <div class="live-agg-card">
+        <div class="live-agg-head">
+          <strong>توزيع إجابات طلاب القاعة — س${activeQuizIdx + 1}</strong>
+          <span class="live-agg-badge">${qResp.length} إجابة</span>
+        </div>
+        ${q.o.map((opt, oi) => {
+          const cnt = qResp.filter((r) => r.payload === oi).length;
+          const pct = Math.round((cnt / total) * 100);
+          const isAns = st.revealAnswer && oi === q.a;
+          return `
+            <div class="live-bar-item ${isAns ? "ok-hi" : ""}" style="margin-bottom:8px">
+              <div class="live-bar-lbl">
+                <span>${opt} ${isAns ? "✓" : ""}</span>
+                <span>${cnt} (${pct}%)</span>
+              </div>
+              <div class="live-bar-track"><div class="live-bar-fill ${isAns ? "teal" : ""}" style="width:${pct}%"></div></div>
+            </div>`;
+        }).join("")}
+      </div>`;
+  }
+
   function renderLiveState(st) {
     const mode = FiqhCore.getMode();
     document.getElementById("hudMode").textContent = mode === "supabase" ? "تزامن حي عبر Supabase" : "وضع المحاكاة المحلي";
@@ -1030,22 +1206,9 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
     btnLock.className = "hud-btn" + (st.isLocked ? " danger" : "");
     document.getElementById("btnReveal").textContent = st.revealAnswer ? "إخفاء الدليل والترجيح" : "إظهار الدليل والترجيح";
 
-    // Station sync strip
-    const stWrap = document.getElementById("hudStations");
-    stWrap.innerHTML = `<span class="hud-st-lbl">بث المحطة للطلاب:</span>` + SYNC_STATIONS.map((s) =>
-      `<button type="button" class="hud-st-btn ${Number(st.currentStation) === s.idx ? "active" : ""}" data-idx="${s.idx}" data-target="${s.target}">${s.title}</button>`
-    ).join("");
-    stWrap.querySelectorAll(".hud-st-btn").forEach((b) => {
-      b.onclick = () => {
-        FiqhCore.setStation(Number(b.dataset.idx));
-        const sec = document.getElementById(b.dataset.target);
-        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-      };
-    });
-
     const allResp = Object.values(st.responses || {});
 
-    // 1. Live Warmup Panel
+    // Warmup bars
     const warmResp = allResp.filter((r) => r.activity_id === "warmup");
     const wTotal = Math.max(1, warmResp.length);
     document.getElementById("liveWarmCount").textContent = `${warmResp.length} مشارك`;
@@ -1056,14 +1219,14 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
       return `
         <div class="live-bar-item ${hi}">
           <div class="live-bar-lbl">
-            <span>${item.lbl} ${st.revealAnswer ? (item.ok ? "✓ طهور" : "✗ مائع") : ""}</span>
+            <span>${item.lbl} ${st.revealAnswer ? (item.ok ? "✓" : "✗") : ""}</span>
             <span>${votes} (${pct}%)</span>
           </div>
           <div class="live-bar-track"><div class="live-bar-fill ${st.revealAnswer && item.ok ? "teal" : ""}" style="width:${pct}%"></div></div>
         </div>`;
     }).join("");
 
-    // 2. Live Lab Panel
+    // Lab bars
     const labResp = allResp.filter((r) => r.activity_id === "lab");
     const lTotal = Math.max(1, labResp.length);
     document.getElementById("liveLabCount").textContent = `${labResp.length} مشارك`;
@@ -1074,40 +1237,30 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
       return `
         <div class="live-bar-item ${hi}">
           <div class="live-bar-lbl">
-            <span>${liq.lbl} ${st.revealAnswer ? (liq.water ? "✓ طهور" : "✗ مائع") : ""}</span>
+            <span>${liq.lbl} ${st.revealAnswer ? (liq.water ? "✓" : "✗") : ""}</span>
             <span>أجازوه: ${yesCount} (${pct}%)</span>
           </div>
           <div class="live-bar-track"><div class="live-bar-fill ${st.revealAnswer && liq.water ? "teal" : ""}" style="width:${pct}%"></div></div>
         </div>`;
     }).join("");
 
-    // 3. Live Quiz Panel
-    const quizRespAll = allResp.filter((r) => ["q1", "q2", "q3"].includes(r.activity_id));
-    document.getElementById("liveQuizCount").textContent = `${quizRespAll.length} إجابة مسجّلة`;
-    document.getElementById("liveQuizBars").innerHTML = DATA.quiz.map((q, qi) => {
-      const qResp = allResp.filter((r) => r.activity_id === q.id);
-      const qTotal = Math.max(1, qResp.length);
-      return `
-        <div class="live-q-box">
-          <h4>س${qi + 1}: ${q.q}</h4>
-          ${q.o.map((opt, oi) => {
-            const cnt = qResp.filter((r) => r.payload === oi).length;
-            const pct = Math.round((cnt / qTotal) * 100);
-            const isAns = st.revealAnswer && oi === q.a;
-            return `
-              <div class="live-q-opt ${isAns ? "correct" : ""}">
-                <div class="live-bar-lbl" style="font-size:12px">
-                  <span>${opt} ${isAns ? "✓" : ""}</span>
-                  <span>${cnt} (${pct}%)</span>
-                </div>
-                <div class="live-bar-track" style="height:8px"><div class="live-bar-fill ${isAns ? "teal" : ""}" style="width:${pct}%"></div></div>
-              </div>`;
-          }).join("")}
-        </div>`;
-    }).join("");
-
+    renderQuizStage(st);
     renderQR(st.sessionCode);
   }
+
+  // Build slide navigation pills
+  const pillsHost = document.getElementById("hudSlides");
+  pillsHost.innerHTML = SLIDES.map((s, i) => `<button type="button" class="hud-st-btn" data-si="${i}">${s.title}</button>`).join("");
+  pillsHost.querySelectorAll(".hud-st-btn").forEach((b) => {
+    b.onclick = () => showSlide(Number(b.dataset.si), true);
+  });
+  document.getElementById("btnSlidePrev").onclick = () => showSlide(activeSlide - 1, true);
+  document.getElementById("btnSlideNext").onclick = () => showSlide(activeSlide + 1, true);
+  document.addEventListener("keydown", (e) => {
+    if (document.getElementById("authModal").classList.contains("open")) return;
+    if (e.key === "ArrowLeft") showSlide(activeSlide + 1, true);
+    if (e.key === "ArrowRight") showSlide(activeSlide - 1, true);
+  });
 
   document.getElementById("btnQR").onclick = () => document.getElementById("qrModal").classList.add("open");
   document.getElementById("btnCloseQR").onclick = () => document.getElementById("qrModal").classList.remove("open");
@@ -1116,6 +1269,10 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
   };
   document.getElementById("btnLock").onclick = () => FiqhCore.toggleLock();
   document.getElementById("btnReveal").onclick = () => FiqhCore.toggleReveal();
+  document.getElementById("btnFS").onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  };
   document.getElementById("btnReset").onclick = async () => {
     if (!confirm("هل تريد تصفير جميع إجابات الطلاب في هذه الجلسة؟")) return;
     await FiqhCore.resetResponses();
@@ -1149,6 +1306,8 @@ html[data-theme="dark"] .live-q-box { background: #1D2347; border-color: #2E3666
     if (!res.ok) toast("تنبيه: " + (res.error || "تعذر تهيئة الجلسة"));
   }
 
+  upgradeLayoutsForProjector();
+  showSlide(0, false);
   FiqhCore.onSessionState(renderLiveState);
   boot();
 })();
