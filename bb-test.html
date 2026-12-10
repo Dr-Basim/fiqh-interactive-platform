@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار توافق بلاك بورد جامعة طيبة</title>
+<style>
+body{font-family:Tahoma,sans-serif;background:#F6F8FC;color:#111144;padding:24px;max-width:700px;margin:auto;line-height:1.8}
+.card{background:#fff;border:1px solid #DCE1F2;border-radius:14px;padding:20px;box-shadow:0 6px 18px rgba(17,17,68,.06)}
+.ok{color:#0A8E6E;font-weight:bold}.no{color:#C53030;font-weight:bold}
+button{background:#111144;color:#fff;border:0;padding:10px 18px;border-radius:10px;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>فحص توافق الاستضافة داخل بلاك بورد جامعة طيبة</h2>
+  <p>ارفع هذا الملف في البلاك بورد (كمحتوى HTML أو حزمة SCORM) ثم اضغط زر الفحص لمعرفة الصلاحيات المتاحة:</p>
+  <button onclick="runCheck()">بدء الفحص السريع</button>
+  <ul id="res"></ul>
+</div>
+<script>
+async function runCheck(){
+  const ul = document.getElementById("res");
+  ul.innerHTML = "";
+  const add = (label, ok, detail) => {
+    const li = document.createElement("li");
+    li.innerHTML = `${label}: <span class="${ok?'ok':'no'}">${ok?'مدعوم':'غير متاح'}</span> — ${detail}`;
+    ul.appendChild(li);
+  };
+  let api = window.API || (window.parent && window.parent.API);
+  add("واجهة SCORM 1.2 (الاسم والدرجات)", Boolean(api), api ? "متصلة بالبلاك بورد" : "لم يُعثر على مشغّل SCORM");
+  try {
+    const r = await fetch("https://api.github.com/zen");
+    add("الاتصال الخارجي (HTTPS Fetch)", r.ok, "تم الاتصال بخادم خارجي بنجاح");
+  } catch(e) {
+    add("الاتصال الخارجي (HTTPS Fetch)", false, "محظور بواسطة سياسة أمان البلاك بورد (CSP)");
+  }
+  add("دعم تطبيق الجوال (Service Worker)", "serviceWorker" in navigator && location.protocol === "https:", location.origin);
+}
+</script>
+</body>
+</html>

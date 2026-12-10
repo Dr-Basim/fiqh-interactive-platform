@@ -1,0 +1,27 @@
+:root {
+  --tu-navy: #111144;
+  --tu-royal: #4056E3;
+  --tu-teal: #0A8E6E;
+  --tu-sky: #00AEDA;
+  --tu-gold: #D49B2A;
+  --tu-danger: #C53030;
+  --bg: #F6F8FC;
+  --surface: #FFFFFF;
+  --surface-2: #EEF2FA;
+  --ink: #161838;
+  --ink-soft: #4A5073;
+  --line: #DCE1F2;
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(17, 17, 68, 0.08);
+  --font-ui: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-matn: "Amiri", "Traditional Arabic", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; direction: rtl;
+  font-family: var(--font-ui);
+  background: var(--bg); color: var(--ink);
+  line-height: 1.65;
+}
+button { font-family: inherit; cursor: pointer; }

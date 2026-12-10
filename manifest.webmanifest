@@ -1,0 +1,10 @@
+{
+  "name": "منصة دروس الفقه التفاعلية — جامعة طيبة",
+  "short_name": "فقه طيبة",
+  "start_url": "./student.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#F6F8FC",
+  "theme_color": "#111144"
+}
