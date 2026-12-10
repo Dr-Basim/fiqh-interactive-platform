@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شاشة العرض للأستاذ (البروجكتر) — منصة دروس الفقه التفاعلية</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./core/css/tokens-taibah.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="./config.js"></script>
+<script src="./core/js/fiqh-core.js"></script>
+<script src="./core/js/blackboard-bridge.js"></script>
+<script src="./courses/islm-124/lessons/lesson-01/lesson.js"></script>
+<style>
+body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+.topbar {
+  background: linear-gradient(135deg, var(--tu-navy), #1e2470);
+  color: #fff; padding: 12px 22px; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 12px;
+  box-shadow: 0 4px 18px rgba(17,17,68,.18);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,.1); padding: 3px; }
+.brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
+.brand small { opacity: .85; font-size: 12px; display: block; }
+.top-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.14); padding: 6px 14px; border-radius: 999px; font-size: 13px;
+}
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: #38E5B3; box-shadow: 0 0 8px #38E5B3; }
+.live-dot.local { background: #F6C343; box-shadow: 0 0 8px #F6C343; }
+
+.stations-bar {
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: 10px 22px; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.stations { display: flex; gap: 8px; flex-wrap: wrap; }
+.st-btn {
+  border: 1.5px solid var(--line); background: #fff; color: var(--ink-soft);
+  padding: 8px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600; transition: .15s;
+}
+.st-btn.active { background: var(--tu-navy); color: #fff; border-color: var(--tu-navy); }
+.badge {
+  font-size: 12px; padding: 4px 11px; border-radius: 999px; font-weight: 700;
+  background: #E3F7F1; color: var(--tu-teal);
+}
+.badge.locked { background: #FDE8E8; color: var(--tu-danger); }
+
+.stage {
+  flex: 1; max-width: 1280px; width: 100%; margin: 20px auto; padding: 0 22px;
+}
+.stage-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: var(--shadow); padding: 26px 28px; min-height: 460px;
+}
+.stage-title { margin: 0 0 6px; font-size: 22px; color: var(--tu-navy); }
+.stage-sub { margin: 0 0 20px; font-size: 14.5px; color: var(--ink-soft); }
+
+/* Matn & Sharh */
+.matn-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+.matn-box {
+  background: #EDF1FF; border-right: 5px solid var(--tu-royal);
+  padding: 16px 18px; border-radius: 12px; font-family: var(--font-matn);
+  font-size: 23px; color: var(--tu-navy); margin-bottom: 12px; line-height: 1.8;
+}
+.sharh-box {
+  background: #FCFBF7; border: 1px solid #E8E2D0; border-radius: 12px;
+  padding: 18px 20px; font-size: 18px; line-height: 2.15;
+}
+.seg-matn { font-weight: 700; color: var(--tu-navy); }
+.seg-quran { color: var(--tu-teal); font-weight: 700; }
+.seg-hadith { color: #8A4B08; font-weight: 600; }
+.seg-key { background: #FFF4CC; padding: 2px 6px; border-radius: 6px; }
+.has-note { cursor: pointer; border-bottom: 2px dotted var(--tu-royal); }
+.note-drawer {
+  margin-top: 14px; background: #F0F5FF; border: 1px solid #C8D6FF;
+  border-radius: 12px; padding: 16px 18px; font-size: 15.5px;
+}
+
+/* Live Charts */
+.bar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 24px; }
+.bar-row { background: #FAFBFD; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.bar-row.ok-hi { border-color: var(--tu-teal); background: #EFFBF7; }
+.bar-row.bad-hi { border-color: #F5B7B7; background: #FFF5F5; }
+.bar-lbl { display: flex; justify-content: space-between; font-size: 14.5px; margin-bottom: 6px; font-weight: 700; }
+.bar-track { height: 13px; background: #E4E9F7; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--tu-royal), var(--tu-sky)); border-radius: 999px; transition: width .35s ease; }
+.bar-fill.teal { background: linear-gradient(90deg, var(--tu-teal), #2ECC9B); }
+.why-txt { margin-top: 7px; font-size: 13px; color: var(--ink-soft); }
+
+.quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.q-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #FAFBFD; }
+.q-card h4 { margin: 0 0 12px; font-size: 15.5px; color: var(--tu-navy); }
+.q-opt { margin: 8px 0; padding: 8px 10px; border-radius: 9px; background: #fff; border: 1px solid var(--line); }
+.q-opt.correct { border-color: var(--tu-teal); background: #E3F7F1; }
+
+/* Dock */
+.dock {
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding: 12px 22px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 10px; position: sticky; bottom: 0;
+}
+.dock-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+  padding: 9px 15px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--tu-royal); color: #fff; border-color: var(--tu-royal); }
+.btn.teal { background: var(--tu-teal); color: #fff; border-color: var(--tu-teal); }
+.btn.danger { background: var(--tu-danger); color: #fff; border-color: var(--tu-danger); }
+
+/* Modals */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(17,17,68,.58);
+  display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: #fff; border-radius: 18px; max-width: 460px; width: 100%;
+  padding: 24px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+}
+.modal h3 { margin: 0 0 8px; color: var(--tu-navy); font-size: 20px; }
+.qr-box { margin: 16px auto; display: inline-block; padding: 14px; background: #fff; border: 2px solid var(--line); border-radius: 14px; }
+.big-code { font-size: 42px; font-weight: 800; letter-spacing: 6px; color: var(--tu-royal); margin: 8px 0; }
+.url-box { font-size: 12px; color: var(--ink-soft); background: var(--surface-2); padding: 8px 10px; border-radius: 8px; word-break: break-all; direction: ltr; margin-bottom: 14px; }
+.field { text-align: right; margin-bottom: 12px; }
+.field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--tu-navy); }
+.field input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 14px; }
+.err-msg { color: var(--tu-danger); font-size: 13px; margin: 8px 0; min-height: 18px; }
+.toast {
+  position: fixed; bottom: 72px; left: 20px; background: var(--tu-navy); color: #fff;
+  padding: 10px 16px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 60;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="./core/assets/taibah-emblem.svg" alt="شعار جامعة طيبة">
+    <div>
+      <h1 id="lessonTitle">باب أحكام المياه (المسألتان ١–٢)</h1>
+      <small>شاشة العرض للأستاذ (البروجكتر) · جامعة طيبة · ISLM 124</small>
+    </div>
+  </div>
+  <div class="top-meta">
+    <span class="pill">
+      <span class="live-dot" id="modeDot"></span>
+      <span id="modeLabel">جاري الاتصال...</span>
+    </span>
+    <span class="pill">كود القاعة: <strong id="hdrCode" style="font-size:16px;letter-spacing:2px">----</strong></span>
+    <span class="pill">المشاركون: <strong id="hdrCount">0 / 0</strong></span>
+    <button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)" id="btnQRTop">رمز QR للطلاب</button>
+  </div>
+</header>
+
+<div class="stations-bar">
+  <div class="stations" id="stationTabs"></div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="badge" id="lockBadge">مفتوح لاستقبال الإجابات</span>
+    <button class="btn" id="btnFullscreen">ملء الشاشة</button>
+  </div>
+</div>
+
+<main class="stage">
+  <section class="stage-card" id="stageCard"></section>
+</main>
+
+<footer class="dock">
+  <div class="dock-group">
+    <button class="btn" id="btnPrev">المحطة السابقة</button>
+    <button class="btn primary" id="btnNext">المحطة التالية</button>
+    <button class="btn" id="btnLock">قفل الإجابات</button>
+    <button class="btn teal" id="btnReveal">إظهار الدليل والترجيح</button>
+  </div>
+  <div class="dock-group">
+    <button class="btn" id="btnNewCode">كود جلسة جديد</button>
+    <a class="btn" href="./dashboard.html" target="_blank">لوحة الأستاذ والدرجات</a>
+    <a class="btn" href="./student.html" target="_blank" id="linkStudent">فتح نسخة الطالب</a>
+    <button class="btn" id="btnReset">تصفير الإجابات</button>
+  </div>
+</footer>
+
+<!-- نافذة رمز QR للطلاب -->
+<div class="modal-bg" id="qrModal">
+  <div class="modal">
+    <h3>انضمام الطلاب إلى الجلسة الحية</h3>
+    <p style="margin:0;font-size:13.5px;color:var(--ink-soft)">وجّه كاميرا الجوال نحو الرمز أو أدخل كود القاعة في تطبيق الطالب</p>
+    <div class="qr-box" id="qrBox"></div>
+    <div class="big-code" id="qrCodeText">4829</div>
+    <div class="url-box" id="qrUrlText"></div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn primary" id="btnCopyJoin">نسخ رابط الانضمام</button>
+      <button class="btn" id="btnCloseQR">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تسجيل دخول الأستاذ (تظهر فقط في وضع Supabase عند عدم تسجيل الدخول) -->
+<div class="modal-bg" id="authModal">
+  <div class="modal">
+    <h3>تسجيل دخول الأستاذ</h3>
+    <p style="margin:0 0 14px;font-size:13.5px;color:var(--ink-soft)">سجّل الدخول بحساب الأستاذ في Supabase لإدارة الجلسة الحية وعرض إجابات الطلاب.</p>
+    <form id="authForm">
+      <div class="field">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="authEmail" required placeholder="instructor@taibah.edu.sa">
+      </div>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="authPass" required placeholder="••••••••">
+      </div>
+      <div class="err-msg" id="authErr"></div>
+      <button type="submit" class="btn primary" style="width:100%;justify-content:center">دخول وبدء الجلسة</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  const DATA = window.LESSON_01_DATA;
+  const STATIONS = [
+    { id: "warmup", title: "١. التهيئة القبلية (٩ سوائل)" },
+    { id: "matn", title: "٢. النص الحرفي وعدسة الشرح" },
+    { id: "lab", title: "٣. مختبر السوائل المعاصرة" },
+    { id: "quiz", title: "٤. التقويم المؤصّل الحي" }
+  ];
+
+  let selectedNote = null;
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function getJoinUrl(code) {
+    const base = new URL("./student.html", window.location.href);
+    base.searchParams.set("code", code);
+    return base.toString();
+  }
+
+  function renderQR(code) {
+    const url = getJoinUrl(code);
+    document.getElementById("qrCodeText").textContent = code;
+    document.getElementById("qrUrlText").textContent = url;
+    document.getElementById("linkStudent").href = url;
+    const box = document.getElementById("qrBox");
+    if (typeof window.qrcode === "function") {
+      const qr = window.qrcode(0, "M");
+      qr.addData(url);
+      qr.make();
+      box.innerHTML = qr.createSvgTag(6, 2);
+    } else {
+      box.innerHTML = `<p style="font-size:13px">افتح الرابط أدناه على جوال الطالب</p>`;
+    }
+  }
+
+  function renderSharh(segs) {
+    return segs.map((p) => `<p style="margin:0 0 10px">${p.map((s) => {
+      const [type, txt, noteId] = s;
+      const cls = type === "matn" ? "seg-matn" : type === "quran" ? "seg-quran" : type === "hadith" ? "seg-hadith" : type === "key" ? "seg-key" : "";
+      if (noteId) return `<span class="${cls} has-note" data-note="${noteId}">${txt}</span>`;
+      return cls ? `<span class="${cls}">${txt}</span>` : txt;
+    }).join("")}</p>`).join("");
+  }
+
+  function renderAll(st) {
+    const mode = FiqhCore.getMode();
+    document.getElementById("modeLabel").textContent = mode === "supabase" ? "تزامن حي عبر Supabase" : "وضع المحاكاة المحلي";
+    document.getElementById("modeDot").className = "live-dot" + (mode === "local" ? " local" : "");
+    document.getElementById("hdrCode").textContent = st.sessionCode;
+
+    const grades = BlackboardBridge.computeGrades(st);
+    const activeCount = grades.filter((g) => g.participated).length;
+    document.getElementById("hdrCount").textContent = `${activeCount} / ${grades.length}`;
+
+    const lockBadge = document.getElementById("lockBadge");
+    lockBadge.textContent = st.isLocked ? "الإجابات مقفلة" : "مفتوح لاستقبال الإجابات";
+    lockBadge.className = "badge" + (st.isLocked ? " locked" : "");
+    document.getElementById("btnLock").textContent = st.isLocked ? "فتح الإجابات" : "قفل الإجابات";
+    document.getElementById("btnReveal").textContent = st.revealAnswer ? "إخفاء الدليل والترجيح" : "إظهار الدليل والترجيح";
+
+    // Tabs
+    const tabs = document.getElementById("stationTabs");
+    tabs.innerHTML = STATIONS.map((s, idx) =>
+      `<button class="st-btn ${idx === st.currentStation ? "active" : ""}" data-idx="${idx}">${s.title}</button>`
+    ).join("");
+    tabs.querySelectorAll(".st-btn").forEach((b) => {
+      b.onclick = () => { selectedNote = null; FiqhCore.setStation(Number(b.dataset.idx)); };
+    });
+
+    const stage = document.getElementById("stageCard");
+    const allResp = Object.values(st.responses || {});
+
+    if (st.currentStation === 0) {
+      const warmResp = allResp.filter((r) => r.activity_id === "warmup");
+      const total = Math.max(1, warmResp.length);
+      stage.innerHTML = `
+        <h2 class="stage-title">المحطة ١: التهيئة القبلية — أيّ هذه السوائل يصحّ التطهر به؟</h2>
+        <p class="stage-sub">تتحدّث الأعمدة لحظيًّا فور تصويت الطلاب من جوالاتهم (إجمالي المصوّتين الآن: <strong>${warmResp.length}</strong>).</p>
+        <div class="bar-grid">
+          ${DATA.warmup.map((item) => {
+            const votes = warmResp.filter((r) => Array.isArray(r.payload) && r.payload.includes(item.id)).length;
+            const pct = Math.round((votes / total) * 100);
+            const hi = st.revealAnswer ? (item.ok ? "ok-hi" : "bad-hi") : "";
+            return `
+              <div class="bar-row ${hi}">
+                <div class="bar-lbl">
+                  <span>${item.lbl} ${st.revealAnswer ? (item.ok ? "✓ طهور" : "✗ مائع غير طهور") : ""}</span>
+                  <span>${votes} طالب (${pct}%)</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill ${st.revealAnswer && item.ok ? "teal" : ""}" style="width:${pct}%"></div></div>
+                ${st.revealAnswer ? `<div class="why-txt">${item.why}</div>` : ""}
+              </div>`;
+          }).join("")}
+        </div>`;
+    } else if (st.currentStation === 1) {
+      const m1 = DATA.text.masail["1"];
+      const m2 = DATA.text.masail["2"];
+      const allNotes = Object.assign({}, m1.notes, m2.notes);
+      stage.innerHTML = `
+        <h2 class="stage-title">المحطة ٢: النص الحرفي لمتن العمدة وشرح العدة (المسألتان ١–٢)</h2>
+        <p class="stage-sub">انقر على أي عبارة مُعلَّمة بخطٍّ منقّط لعرض الحاشية التأصيلية أمام الطلاب.</p>
+        <div class="matn-grid">
+          <div>
+            <div class="matn-box">(${m1.num}) ${m1.matn}</div>
+            <div class="sharh-box">${renderSharh(m1.sharh)}</div>
+          </div>
+          <div>
+            <div class="matn-box">(${m2.num}) ${m2.matn}</div>
+            <div class="sharh-box">${renderSharh(m2.sharh)}</div>
+          </div>
+        </div>
+        ${selectedNote && allNotes[selectedNote] ? `
+          <div class="note-drawer">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <strong>${allNotes[selectedNote].title}</strong>
+              <span class="badge">${allNotes[selectedNote].kind}</span>
+            </div>
+            <div>${allNotes[selectedNote].body}</div>
+          </div>` : ""}`;
+      stage.querySelectorAll(".has-note").forEach((el) => {
+        el.onclick = () => { selectedNote = el.dataset.note; renderAll(FiqhCore.getState()); };
+      });
+    } else if (st.currentStation === 2) {
+      const labResp = allResp.filter((r) => r.activity_id === "lab");
+      const total = Math.max(1, labResp.length);
+      stage.innerHTML = `
+        <h2 class="stage-title">المحطة ٣: مختبر السوائل المعاصرة — هل يرفع الحدث ويزيل النجاسة؟</h2>
+        <p class="stage-sub">نسبة الطلاب الذين حكموا بجواز التطهّر بكل سائل (المشاركون في المختبر: <strong>${labResp.length}</strong>).</p>
+        <div class="bar-grid">
+          ${DATA.labLiquids.map((liq) => {
+            const yesCount = labResp.filter((r) => r.payload && r.payload[liq.id] === "yes").length;
+            const pct = Math.round((yesCount / total) * 100);
+            const hi = st.revealAnswer ? (liq.water ? "ok-hi" : "bad-hi") : "";
+            return `
+              <div class="bar-row ${hi}">
+                <div class="bar-lbl">
+                  <span>${liq.lbl} ${st.revealAnswer ? (liq.water ? "✓ ماء طهور" : "✗ مائع لا يجزئ") : ""}</span>
+                  <span>أجازوه: ${yesCount} (${pct}%)</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill ${st.revealAnswer && liq.water ? "teal" : ""}" style="width:${pct}%"></div></div>
+              </div>`;
+          }).join("")}
+        </div>`;
+    } else {
+      stage.innerHTML = `
+        <h2 class="stage-title">المحطة ٤: التقويم المؤصّل الحي (٣ أسئلة)</h2>
+        <p class="stage-sub">توزيع إجابات الطلاب المباشر لكل سؤال — اضغط «إظهار الدليل والترجيح» لكشف الصواب وتعليل الشارح.</p>
+        <div class="quiz-grid">
+          ${DATA.quiz.map((q, qi) => {
+            const qResp = allResp.filter((r) => r.activity_id === q.id);
+            const total = Math.max(1, qResp.length);
+            return `
+              <div class="q-card">
+                <h4>س${qi + 1}: ${q.q}</h4>
+                ${q.o.map((opt, oi) => {
+                  const cnt = qResp.filter((r) => r.payload === oi).length;
+                  const pct = Math.round((cnt / total) * 100);
+                  const isAns = st.revealAnswer && oi === q.a;
+                  return `
+                    <div class="q-opt ${isAns ? "correct" : ""}">
+                      <div class="bar-lbl" style="font-size:13px">
+                        <span>${opt} ${isAns ? "✓" : ""}</span>
+                        <span>${cnt} (${pct}%)</span>
+                      </div>
+                      <div class="bar-track" style="height:9px"><div class="bar-fill ${isAns ? "teal" : ""}" style="width:${pct}%"></div></div>
+                    </div>`;
+                }).join("")}
+                ${st.revealAnswer ? `<div class="note-drawer" style="margin-top:10px;padding:10px 12px;font-size:13px"><strong>التعليل:</strong> ${q.f}</div>` : ""}
+              </div>`;
+          }).join("")}
+        </div>`;
+    }
+    renderQR(st.sessionCode);
+  }
+
+  // Controls
+  document.getElementById("btnPrev").onclick = () => {
+    const cur = FiqhCore.getState().currentStation;
+    if (cur > 0) FiqhCore.setStation(cur - 1);
+  };
+  document.getElementById("btnNext").onclick = () => {
+    const cur = FiqhCore.getState().currentStation;
+    if (cur < STATIONS.length - 1) FiqhCore.setStation(cur + 1);
+  };
+  document.getElementById("btnLock").onclick = () => FiqhCore.toggleLock();
+  document.getElementById("btnReveal").onclick = () => FiqhCore.toggleReveal();
+  document.getElementById("btnReset").onclick = async () => {
+    if (!confirm("هل تريد تصفير جميع إجابات الطلاب في هذه الجلسة؟")) return;
+    await FiqhCore.resetResponses();
+    toast("تم تصفير إجابات الجلسة");
+  };
+  document.getElementById("btnNewCode").onclick = async () => {
+    const newCode = FiqhCore.generateSessionCode();
+    const res = await FiqhCore.initInstructorSession(newCode, "lesson-01");
+    if (res.ok) toast(`تم فتح جلسة جديدة بكود ${newCode}`);
+  };
+  document.getElementById("btnFullscreen").onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  };
+
+  // QR Modal
+  document.getElementById("btnQRTop").onclick = () => document.getElementById("qrModal").classList.add("open");
+  document.getElementById("btnCloseQR").onclick = () => document.getElementById("qrModal").classList.remove("open");
+  document.getElementById("btnCopyJoin").onclick = () => {
+    const url = document.getElementById("qrUrlText").textContent;
+    navigator.clipboard.writeText(url).then(() => toast("تم نسخ رابط انضمام الطلاب"));
+  };
+
+  // Auth Form (Supabase Mode)
+  document.getElementById("authForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("authEmail").value.trim();
+    const pass = document.getElementById("authPass").value;
+    const errEl = document.getElementById("authErr");
+    errEl.textContent = "جاري التحقق...";
+    const res = await FiqhCore.signInInstructor(email, pass);
+    if (!res.ok) {
+      errEl.textContent = "تعذر تسجيل الدخول: " + (res.error || "تحقق من البريد وكلمة المرور");
+      return;
+    }
+    document.getElementById("authModal").classList.remove("open");
+    await bootSession();
+  };
+
+  async function bootSession() {
+    const urlCode = new URLSearchParams(window.location.search).get("code");
+    const code = urlCode || FiqhCore.getState().sessionCode || "4829";
+    const res = await FiqhCore.initInstructorSession(code, "lesson-01");
+    if (!res.ok && res.reason === "auth_required") {
+      document.getElementById("authModal").classList.add("open");
+      return;
+    }
+    if (!res.ok) {
+      toast("تنبيه: " + (res.error || "تعذر تهيئة الجلسة"));
+    }
+  }
+
+  FiqhCore.onSessionState(renderAll);
+  bootSession();
+})();
+</script>
+</body>
+</html>

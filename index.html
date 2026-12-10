@@ -6,22 +6,53 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./core/css/tokens-taibah.css">
 <style>
-.wrap{max-width:860px;margin:40px auto;padding:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);display:block}
-.card:hover{border-color:var(--tu-royal);transform:translateY(-2px);transition:.15s}
-.card h3{margin:0 0 6px;color:var(--tu-navy)}
+.wrap{max-width:960px;margin:36px auto;padding:20px}
+.hero{background:linear-gradient(135deg,var(--tu-navy),#1e2470);color:#fff;border-radius:18px;padding:24px 26px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow)}
+.hero img{width:54px;height:54px;border-radius:12px}
+.hero h1{margin:0 0 4px;font-size:22px}
+.hero p{margin:0;opacity:.88;font-size:14px}
+.sec-title{margin:24px 0 10px;font-size:15px;color:var(--tu-navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);display:block;transition:.15s}
+.card:hover{border-color:var(--tu-royal);transform:translateY(-2px)}
+.card.primary{border-top:4px solid var(--tu-royal)}
+.card.teal{border-top:4px solid var(--tu-teal)}
+.card.gold{border-top:4px solid var(--tu-gold)}
+.card h3{margin:0 0 6px;color:var(--tu-navy);font-size:16.5px}
 .card p{margin:0;font-size:13.5px;color:var(--ink-soft)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 style="color:var(--tu-navy);margin-bottom:6px">منصة دروس الفقه التفاعلية — كتاب العدة شرح العمدة</h1>
-  <p style="color:var(--ink-soft);margin-top:0">جامعة طيبة · قسم الدراسات الإسلامية · مقرر فقه الطهارة والصلاة (ISLM 124)</p>
+  <header class="hero">
+    <img src="./core/assets/taibah-emblem.svg" alt="شعار جامعة طيبة">
+    <div>
+      <h1>منصة دروس الفقه التفاعلية — كتاب العدة شرح العمدة</h1>
+      <p>جامعة طيبة · قسم الدراسات الإسلامية · مقرر فقه الطهارة والصلاة (ISLM 124)</p>
+    </div>
+  </header>
+
+  <h2 class="sec-title">صفحات الإنتاج للقاعة الحية (الدرس الأول: المسألتان ١–٢)</h2>
+  <div class="grid">
+    <a class="card primary" href="./presenter.html">
+      <h3>شاشة العرض للأستاذ (البروجكتر)</h3>
+      <p>إدارة المحطات، وعرض رمز QR وكود القاعة، ومشاهدة إجابات الطلاب لحظيًّا مع عدسة الشرح الحرفية.</p>
+    </a>
+    <a class="card teal" href="./student.html">
+      <h3>تطبيق الطالب التفاعلي (PWA للجوال)</h3>
+      <p>انضمام الطالب بالرقم الجامعي وكود القاعة، ومتابعة المحطة النشطة تلقائيًّا، وإرسال الإجابات للأستاذ.</p>
+    </a>
+    <a class="card gold" href="./dashboard.html">
+      <h3>لوحة الأستاذ وجسر البلاك بورد</h3>
+      <p>استيراد كشف الشعبة، ومتابعة المشاركين وغير المشاركين، وتصدير الدرجات بملف CSV جاهز للبلاك بورد.</p>
+    </a>
+  </div>
+
+  <h2 class="sec-title">أدوات المحاكاة والاختبار</h2>
   <div class="grid">
     <a class="card" href="./live-classroom-demo.html">
-      <h3>المحاكي الحي (البروجكتر + جوال الطالب)</h3>
-      <p>جرّب التزامن اللحظي بين شاشة العرض وجوالات الطلاب وتصدير درجات البلاك بورد مباشرة.</p>
+      <h3>المحاكي المزدوج (شاشة واحدة)</h3>
+      <p>عرض البروجكتر وجوال الطالب جنبًا إلى جنب في صفحة واحدة للاستعراض السريع.</p>
     </a>
     <a class="card" href="./bb-test.html">
       <h3>اختبار توافق بلاك بورد جامعة طيبة</h3>

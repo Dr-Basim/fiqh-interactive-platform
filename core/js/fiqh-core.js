@@ -1,126 +1,421 @@
-/* FiqhCore — النواة المشتركة لمنصة دروس الفقه التفاعلية
- * العقد البرمجي الموحّد بين النواة وأي درس أو مكوّن تفاعلي خاص:
- *   - FiqhCore.submitResponse(activityId, payload, isCorrect)
- *   - FiqhCore.onAggregate(activityId, callback)
- *   - FiqhCore.onSessionState(callback)
+/* FiqhCore v2 — النواة المشتركة لمنصة دروس الفقه التفاعلية
+ * يعمل تلقائيًّا بوضعين:
+ * 1) الوضع المحلي (BroadcastChannel + localStorage): يعمل فورًا بين النوافذ دون خادم خارجي.
+ * 2) الوضع الحي (Supabase Realtime + Auth + RPC): يعمل عبر الإنترنت بين البروجكتر وجوالات الطلاب.
  */
 (function () {
   "use strict";
 
-  const CHANNEL_NAME = "fiqh-live-classroom-v1";
-  const STORAGE_KEY = "fiqh_live_state_v1";
+  const CHANNEL_NAME = "fiqh-live-classroom-v2";
+  const STORAGE_KEY = "fiqh_live_state_v2";
+  const CFG = window.FIQH_CONFIG || {};
+
+  const DEFAULT_ROSTER = [
+    { student_id: "4410101", username: "s4410101", name: "عبدالله محمد الحربي" },
+    { student_id: "4410102", username: "s4410102", name: "سلمان فهد الجهني" },
+    { student_id: "4410103", username: "s4410103", name: "خالد عبدالرحمن العوفي" },
+    { student_id: "4410104", username: "s4410104", name: "عمر سعيد الصاعدي" }
+  ];
 
   const defaultState = {
-    sessionCode: (window.FIQH_CONFIG && window.FIQH_CONFIG.defaultSessionCode) || "4829",
+    sessionCode: CFG.defaultSessionCode || "4829",
     lessonId: "lesson-01",
     currentStation: 0,
     isLocked: false,
     revealAnswer: false,
-    roster: [
-      { student_id: "4410101", username: "s4410101", name: "عبدالله محمد الحربي" },
-      { student_id: "4410102", username: "s4410102", name: "سلمان فهد الجهني" },
-      { student_id: "4410103", username: "s4410103", name: "خالد عبدالرحمن العوفي" },
-      { student_id: "4410104", username: "s4410104", name: "عمر سعيد الصاعدي" }
-    ],
-    responses: {} // key: `${student_id}::${activity_id}` -> { student_id, student_name, activity_id, payload, is_correct, ts }
+    allowOpenJoin: true,
+    roster: DEFAULT_ROSTER,
+    responses: {} // key: `${student_id}::${activity_id}`
   };
 
-  function loadState() {
+  function hasSupabaseConfig() {
+    return (
+      CFG.mode !== "local" &&
+      Boolean(CFG.supabaseUrl && CFG.supabaseAnonKey) &&
+      typeof window.supabase !== "undefined" &&
+      typeof window.supabase.createClient === "function"
+    );
+  }
+
+  const engineMode = hasSupabaseConfig() ? "supabase" : "local";
+  const sb = engineMode === "supabase"
+    ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey)
+    : null;
+
+  function loadLocalState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? Object.assign({}, defaultState, JSON.parse(raw)) : structuredClone(defaultState);
+      if (!raw) return structuredClone(defaultState);
+      return Object.assign(structuredClone(defaultState), JSON.parse(raw));
     } catch {
       return structuredClone(defaultState);
     }
   }
 
-  let state = loadState();
+  let state = loadLocalState();
+  let role = "observer"; // "instructor" | "student" | "observer"
+  let activeChannels = [];
   const stateListeners = new Set();
   const aggListeners = new Map();
   const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
 
-  function saveAndBroadcast() {
+  function notifyAll() {
+    stateListeners.forEach((fn) => fn(state));
+    aggListeners.forEach((callbacks, activityId) => {
+      const list = Object.values(state.responses).filter((r) => r.activity_id === activityId);
+      callbacks.forEach((fn) => fn(list, state));
+    });
+  }
+
+  function saveLocalAndBroadcast() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     if (bc) bc.postMessage({ type: "STATE_SYNC", state });
     notifyAll();
   }
 
-  function notifyAll() {
-    stateListeners.forEach(fn => fn(state));
-    aggListeners.forEach((callbacks, activityId) => {
-      const list = Object.values(state.responses).filter(r => r.activity_id === activityId);
-      callbacks.forEach(fn => fn(list, state));
+  if (engineMode === "local") {
+    if (bc) {
+      bc.onmessage = (ev) => {
+        if (ev.data && ev.data.type === "STATE_SYNC") {
+          state = ev.data.state;
+          notifyAll();
+        }
+      };
+    }
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === STORAGE_KEY) {
+        state = loadLocalState();
+        notifyAll();
+      }
     });
   }
 
-  if (bc) {
-    bc.onmessage = (ev) => {
-      if (ev.data && ev.data.type === "STATE_SYNC") {
-        state = ev.data.state;
-        notifyAll();
-      }
-    };
+  function clearSupabaseChannels() {
+    if (!sb) return;
+    activeChannels.forEach((ch) => {
+      try { sb.removeChannel(ch); } catch {}
+    });
+    activeChannels = [];
   }
 
-  window.addEventListener("storage", (ev) => {
-    if (ev.key === STORAGE_KEY) {
-      state = loadState();
-      notifyAll();
+  async function syncSessionFromSupabase(sessionCode, includeResponses) {
+    if (!sb) return;
+    const { data: sess } = await sb
+      .from("live_sessions")
+      .select("*")
+      .eq("session_code", sessionCode)
+      .maybeSingle();
+
+    if (sess) {
+      state.sessionCode = sess.session_code;
+      state.lessonId = sess.lesson_id || "lesson-01";
+      state.currentStation = Number(sess.current_station || 0);
+      state.isLocked = Boolean(sess.is_locked);
+      state.revealAnswer = Boolean(sess.reveal_answer);
+      state.allowOpenJoin = sess.allow_open_join !== false;
+      if (Array.isArray(sess.roster) && sess.roster.length > 0) {
+        state.roster = sess.roster;
+      }
     }
-  });
+
+    if (includeResponses) {
+      const { data: rows } = await sb
+        .from("responses")
+        .select("*")
+        .eq("session_code", sessionCode);
+      const map = {};
+      (rows || []).forEach((r) => {
+        map[`${r.student_id}::${r.activity_id}`] = {
+          student_id: r.student_id,
+          student_name: r.student_name,
+          activity_id: r.activity_id,
+          payload: r.payload,
+          is_correct: r.is_correct,
+          ts: r.updated_at
+        };
+      });
+      state.responses = map;
+    }
+    notifyAll();
+  }
+
+  function subscribeSupabase(sessionCode, includeResponses) {
+    if (!sb) return;
+    clearSupabaseChannels();
+
+    const sessCh = sb
+      .channel(`fiqh-session-${sessionCode}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "live_sessions", filter: `session_code=eq.${sessionCode}` },
+        (payload) => {
+          const row = payload.new;
+          if (!row) return;
+          state.sessionCode = row.session_code;
+          state.lessonId = row.lesson_id || "lesson-01";
+          state.currentStation = Number(row.current_station || 0);
+          state.isLocked = Boolean(row.is_locked);
+          state.revealAnswer = Boolean(row.reveal_answer);
+          state.allowOpenJoin = row.allow_open_join !== false;
+          if (Array.isArray(row.roster) && row.roster.length > 0) {
+            state.roster = row.roster;
+          }
+          notifyAll();
+        }
+      )
+      .subscribe();
+    activeChannels.push(sessCh);
+
+    if (includeResponses) {
+      const respCh = sb
+        .channel(`fiqh-responses-${sessionCode}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "responses", filter: `session_code=eq.${sessionCode}` },
+          (payload) => {
+            if (payload.eventType === "DELETE") {
+              const oldRow = payload.old;
+              if (oldRow && oldRow.student_id && oldRow.activity_id) {
+                delete state.responses[`${oldRow.student_id}::${oldRow.activity_id}`];
+              } else {
+                syncSessionFromSupabase(sessionCode, true);
+                return;
+              }
+            } else if (payload.new) {
+              const r = payload.new;
+              state.responses[`${r.student_id}::${r.activity_id}`] = {
+                student_id: r.student_id,
+                student_name: r.student_name,
+                activity_id: r.activity_id,
+                payload: r.payload,
+                is_correct: r.is_correct,
+                ts: r.updated_at
+              };
+            }
+            notifyAll();
+          }
+        )
+        .subscribe();
+      activeChannels.push(respCh);
+    }
+  }
+
+  async function pushSessionPatch(patch) {
+    Object.assign(state, patch);
+    if (engineMode === "local") {
+      saveLocalAndBroadcast();
+      return { ok: true };
+    }
+    const dbPatch = {};
+    if ("lessonId" in patch) dbPatch.lesson_id = patch.lessonId;
+    if ("currentStation" in patch) dbPatch.current_station = patch.currentStation;
+    if ("isLocked" in patch) dbPatch.is_locked = patch.isLocked;
+    if ("revealAnswer" in patch) dbPatch.reveal_answer = patch.revealAnswer;
+    if ("allowOpenJoin" in patch) dbPatch.allow_open_join = patch.allowOpenJoin;
+    if ("roster" in patch) dbPatch.roster = patch.roster;
+    dbPatch.updated_at = new Date().toISOString();
+
+    const { error } = await sb
+      .from("live_sessions")
+      .update(dbPatch)
+      .eq("session_code", state.sessionCode);
+    notifyAll();
+    return error ? { ok: false, error: error.message } : { ok: true };
+  }
 
   window.FiqhCore = {
+    getMode: () => engineMode,
     getState: () => state,
+
     onSessionState(cb) {
       stateListeners.add(cb);
       cb(state);
       return () => stateListeners.delete(cb);
     },
+
     onAggregate(activityId, cb) {
       if (!aggListeners.has(activityId)) aggListeners.set(activityId, new Set());
       aggListeners.get(activityId).add(cb);
-      const list = Object.values(state.responses).filter(r => r.activity_id === activityId);
+      const list = Object.values(state.responses).filter((r) => r.activity_id === activityId);
       cb(list, state);
       return () => aggListeners.get(activityId).delete(cb);
     },
-    setStation(index) {
-      state.currentStation = index;
-      state.revealAnswer = false;
-      saveAndBroadcast();
+
+    // --- مصادقة الأستاذ (مطلوبة فقط في وضع Supabase) ---
+    async getInstructorUser() {
+      if (engineMode === "local") return { email: "local@taibah.edu.sa", local: true };
+      const { data } = await sb.auth.getUser();
+      return data ? data.user : null;
     },
-    toggleLock() {
-      state.isLocked = !state.isLocked;
-      saveAndBroadcast();
+
+    async signInInstructor(email, password) {
+      if (engineMode === "local") return { ok: true };
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return { ok: false, error: error.message };
+      return { ok: true, user: data.user };
     },
-    toggleReveal() {
-      state.revealAnswer = !state.revealAnswer;
-      saveAndBroadcast();
+
+    async signOutInstructor() {
+      if (engineMode === "supabase") await sb.auth.signOut();
+      clearSupabaseChannels();
     },
-    setRoster(rosterArray) {
-      state.roster = rosterArray;
-      saveAndBroadcast();
+
+    // --- بدء أو ربط جلسة الأستاذ ---
+    async initInstructorSession(sessionCode, lessonId = "lesson-01") {
+      role = "instructor";
+      const code = String(sessionCode || state.sessionCode || CFG.defaultSessionCode || "4829").trim();
+      state.sessionCode = code;
+      state.lessonId = lessonId;
+
+      if (engineMode === "local") {
+        saveLocalAndBroadcast();
+        return { ok: true, sessionCode: code };
+      }
+
+      const user = await this.getInstructorUser();
+      if (!user) return { ok: false, reason: "auth_required" };
+
+      const { data: existing } = await sb
+        .from("live_sessions")
+        .select("*")
+        .eq("session_code", code)
+        .maybeSingle();
+
+      if (!existing) {
+        const { error } = await sb.from("live_sessions").insert({
+          session_code: code,
+          instructor_id: user.id,
+          lesson_id: lessonId,
+          current_station: 0,
+          is_locked: false,
+          reveal_answer: false,
+          allow_open_join: state.allowOpenJoin,
+          roster: state.roster,
+          is_active: true
+        });
+        if (error) return { ok: false, error: error.message };
+      }
+
+      await syncSessionFromSupabase(code, true);
+      subscribeSupabase(code, true);
+      return { ok: true, sessionCode: code };
     },
-    resetResponses() {
+
+    generateSessionCode() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    },
+
+    async setStation(index) {
+      return pushSessionPatch({ currentStation: index, revealAnswer: false });
+    },
+
+    async toggleLock() {
+      return pushSessionPatch({ isLocked: !state.isLocked });
+    },
+
+    async toggleReveal() {
+      return pushSessionPatch({ revealAnswer: !state.revealAnswer });
+    },
+
+    async setOpenJoin(allowed) {
+      return pushSessionPatch({ allowOpenJoin: Boolean(allowed) });
+    },
+
+    async setRoster(rosterArray) {
+      return pushSessionPatch({ roster: rosterArray });
+    },
+
+    async resetResponses() {
       state.responses = {};
-      saveAndBroadcast();
+      if (engineMode === "local") {
+        saveLocalAndBroadcast();
+        return { ok: true };
+      }
+      const { error } = await sb
+        .from("responses")
+        .delete()
+        .eq("session_code", state.sessionCode);
+      notifyAll();
+      return error ? { ok: false, error: error.message } : { ok: true };
     },
-    verifyStudent(studentId) {
-      const clean = String(studentId || "").trim();
-      return state.roster.find(s => s.student_id === clean) || null;
+
+    // --- انضمام الطالب وإرسال استجاباته ---
+    async joinAsStudent(sessionCode, studentId, studentName = "") {
+      role = "student";
+      const code = String(sessionCode || "").trim();
+      const cleanId = String(studentId || "").trim();
+      const cleanName = String(studentName || "").trim();
+
+      if (!code || !cleanId) return { ok: false, reason: "missing_fields" };
+
+      if (engineMode === "local") {
+        state = loadLocalState();
+        if (code !== state.sessionCode) {
+          return { ok: false, reason: "session_not_found" };
+        }
+        const match = state.roster.find((s) => s.student_id === cleanId);
+        if (match) {
+          return { ok: true, student: match, session: state };
+        }
+        if (!state.allowOpenJoin) {
+          return { ok: false, reason: "not_in_roster" };
+        }
+        const guest = {
+          student_id: cleanId,
+          username: "s" + cleanId,
+          name: cleanName || `طالب #${cleanId}`
+        };
+        return { ok: true, student: guest, session: state };
+      }
+
+      const { data, error } = await sb.rpc("join_live_session", {
+        p_session_code: code,
+        p_student_id: cleanId,
+        p_student_name: cleanName
+      });
+
+      if (error) return { ok: false, error: error.message };
+      if (!data || !data.ok) return data || { ok: false, reason: "unknown" };
+
+      state.sessionCode = data.session.session_code;
+      state.lessonId = data.session.lesson_id;
+      state.currentStation = Number(data.session.current_station || 0);
+      state.isLocked = Boolean(data.session.is_locked);
+      state.revealAnswer = Boolean(data.session.reveal_answer);
+
+      subscribeSupabase(code, false);
+      notifyAll();
+      return { ok: true, student: data.student, session: state };
     },
-    submitResponse(student, activityId, payload, isCorrect = null) {
+
+    async submitResponse(student, activityId, payload, isCorrect = null) {
       if (state.isLocked) return { ok: false, reason: "locked" };
-      const key = `${student.student_id}::${activityId}`;
-      state.responses[key] = {
-        student_id: student.student_id,
-        student_name: student.name,
-        activity_id: activityId,
-        payload,
-        is_correct: isCorrect,
-        ts: new Date().toISOString()
-      };
-      saveAndBroadcast();
-      return { ok: true };
+
+      if (engineMode === "local") {
+        const key = `${student.student_id}::${activityId}`;
+        state.responses[key] = {
+          student_id: student.student_id,
+          student_name: student.name,
+          activity_id: activityId,
+          payload,
+          is_correct: isCorrect,
+          ts: new Date().toISOString()
+        };
+        saveLocalAndBroadcast();
+        return { ok: true };
+      }
+
+      const { data, error } = await sb.rpc("submit_student_response", {
+        p_session_code: state.sessionCode,
+        p_student_id: student.student_id,
+        p_student_name: student.name,
+        p_activity_id: activityId,
+        p_payload: payload,
+        p_is_correct: isCorrect
+      });
+
+      if (error) return { ok: false, error: error.message };
+      return data || { ok: true };
     }
   };
 })();

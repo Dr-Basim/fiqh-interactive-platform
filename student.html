@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#111144">
+<title>تطبيق الطالب التفاعلي — فقه طيبة</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./core/css/tokens-taibah.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script src="./core/js/fiqh-core.js"></script>
+<script src="./courses/islm-124/lessons/lesson-01/lesson.js"></script>
+<style>
+body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+.m-header {
+  background: linear-gradient(135deg, var(--tu-navy), #1e2470);
+  color: #fff; padding: 14px 16px; display: flex; align-items: center;
+  justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 20;
+}
+.m-brand { display: flex; align-items: center; gap: 10px; }
+.m-brand img { width: 34px; height: 34px; border-radius: 8px; }
+.m-brand h1 { margin: 0; font-size: 15px; }
+.m-brand small { display: block; font-size: 11.5px; opacity: .85; }
+.status-chip {
+  font-size: 11.5px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,.15); color: #fff; white-space: nowrap;
+}
+
+.wrap { max-width: 540px; width: 100%; margin: 0 auto; padding: 16px; flex: 1; }
+.card {
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+}
+.card h2 { margin: 0 0 6px; font-size: 17px; color: var(--tu-navy); }
+.card p.sub { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-soft); }
+
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--tu-navy); }
+.field input {
+  width: 100%; padding: 12px 14px; border: 1.5px solid var(--line);
+  border-radius: 12px; font-family: inherit; font-size: 15px; background: #FAFBFD;
+}
+.field input:focus { outline: none; border-color: var(--tu-royal); background: #fff; }
+.btn {
+  border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+  padding: 12px 16px; border-radius: 12px; font-size: 14.5px; font-weight: 700;
+  width: 100%; transition: .15s;
+}
+.btn.primary { background: var(--tu-royal); color: #fff; border-color: var(--tu-royal); }
+.btn.teal { background: var(--tu-teal); color: #fff; border-color: var(--tu-teal); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+.quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip-btn {
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--tu-navy);
+  padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+}
+
+.banner {
+  padding: 10px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
+  margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+}
+.banner.lock { background: #FDE8E8; color: var(--tu-danger); border: 1px solid #F5B7B7; }
+.banner.ok { background: #E3F7F1; color: #065F46; border: 1px solid #A7E3CF; }
+.banner.info { background: #EDF1FF; color: var(--tu-navy); border: 1px solid #C8D6FF; }
+
+.grid-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.pick-btn {
+  padding: 12px 6px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: #fff; font-size: 13px; font-weight: 700; text-align: center;
+}
+.pick-btn.sel { border-color: var(--tu-royal); background: #EBF0FF; color: var(--tu-navy); }
+.pick-btn.ok { border-color: var(--tu-teal); background: #E3F7F1; color: #065F46; }
+.pick-btn.bad { border-color: var(--tu-danger); background: #FDE8E8; color: #9B1C1C; }
+
+.lab-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: #FAFBFD;
+}
+.lab-btns { display: flex; gap: 6px; }
+.mini-btn {
+  padding: 7px 12px; border-radius: 9px; border: 1.5px solid var(--line);
+  background: #fff; font-size: 12.5px; font-weight: 700;
+}
+.mini-btn.yes.sel { background: var(--tu-teal); color: #fff; border-color: var(--tu-teal); }
+.mini-btn.no.sel { background: var(--tu-danger); color: #fff; border-color: var(--tu-danger); }
+
+.quiz-opt {
+  display: block; width: 100%; text-align: right; padding: 12px 14px; margin: 8px 0;
+  border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 14px; font-weight: 600;
+}
+.quiz-opt.sel { border-color: var(--tu-royal); background: #EBF0FF; color: var(--tu-navy); }
+.quiz-opt.correct { border-color: var(--tu-teal); background: #E3F7F1; color: #065F46; }
+
+.matn-box {
+  background: #EDF1FF; border-right: 4px solid var(--tu-royal);
+  padding: 12px 14px; border-radius: 10px; font-family: var(--font-matn);
+  font-size: 20px; color: var(--tu-navy); margin-bottom: 10px;
+}
+.sharh-box {
+  background: #FCFBF7; border: 1px solid #E8E2D0; border-radius: 10px;
+  padding: 14px; font-size: 15.5px; line-height: 2; margin-bottom: 14px;
+}
+.seg-matn { font-weight: 700; color: var(--tu-navy); }
+.seg-quran { color: var(--tu-teal); font-weight: 700; }
+.seg-hadith { color: #8A4B08; font-weight: 600; }
+.seg-key { background: #FFF4CC; padding: 1px 5px; border-radius: 5px; }
+.has-note { cursor: pointer; border-bottom: 2px dotted var(--tu-royal); }
+.note-drawer {
+  margin: 10px 0; background: #F0F5FF; border: 1px solid #C8D6FF;
+  border-radius: 10px; padding: 12px 14px; font-size: 13.5px;
+}
+.err { color: var(--tu-danger); font-size: 13px; margin: 8px 0; font-weight: 600; }
+.toast {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  background: var(--tu-navy); color: #fff; padding: 10px 18px; border-radius: 999px;
+  font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 40; white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header class="m-header">
+  <div class="m-brand">
+    <img src="./core/assets/taibah-emblem.svg" alt="شعار جامعة طيبة">
+    <div>
+      <h1>تطبيق الطالب — فقه طيبة</h1>
+      <small id="hdrSub">ISLM 124 · باب أحكام المياه</small>
+    </div>
+  </div>
+  <span class="status-chip" id="hdrChip">غير متصل</span>
+</header>
+
+<main class="wrap" id="appWrap"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  const DATA = window.LESSON_01_DATA;
+  const STATIONS = [
+    "١. التهيئة القبلية",
+    "٢. النص الحرفي وعدسة الشرح",
+    "٣. مختبر السوائل المعاصرة",
+    "٤. التقويم المؤصّل الحي"
+  ];
+
+  let currentStudent = null;
+  let joinedCode = null;
+  let warmDraft = new Set();
+  let labDraft = {};
+  let quizDraft = {};
+  let selectedNote = null;
+  let sentFlags = {};
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function renderSharh(segs) {
+    return segs.map((p) => `<p style="margin:0 0 8px">${p.map((s) => {
+      const [type, txt, noteId] = s;
+      const cls = type === "matn" ? "seg-matn" : type === "quran" ? "seg-quran" : type === "hadith" ? "seg-hadith" : type === "key" ? "seg-key" : "";
+      if (noteId) return `<span class="${cls} has-note" data-note="${noteId}">${txt}</span>`;
+      return cls ? `<span class="${cls}">${txt}</span>` : txt;
+    }).join("")}</p>`).join("");
+  }
+
+  function renderJoinScreen(prefillCode, errMsg = "") {
+    const mode = FiqhCore.getMode();
+    document.getElementById("hdrChip").textContent = mode === "supabase" ? "بث حي" : "محلي";
+    const wrap = document.getElementById("appWrap");
+    wrap.innerHTML = `
+      <div class="card">
+        <h2>الدخول إلى الجلسة الصفية</h2>
+        <p class="sub">أدخل كود القاعة الظاهر على شاشة العرض مع رقمك الجامعي لتسجيل مشاركتك.</p>
+        <form id="joinForm">
+          <div class="field">
+            <label>كود القاعة</label>
+            <input type="text" id="inCode" required inputmode="numeric" value="${prefillCode || ""}" placeholder="مثال: 4829">
+          </div>
+          <div class="field">
+            <label>الرقم الجامعي</label>
+            <input type="text" id="inSid" required inputmode="numeric" placeholder="مثال: 4410101">
+          </div>
+          <div class="field">
+            <label>الاسم (اختياري في وضع التجربة المفتوح)</label>
+            <input type="text" id="inName" placeholder="يُجلب تلقائيًّا إذا كنت في كشف الشعبة">
+          </div>
+          ${errMsg ? `<div class="err">${errMsg}</div>` : ""}
+          <button type="submit" class="btn primary">انضمام للدرس الآن</button>
+        </form>
+        ${mode === "local" ? `
+          <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
+            <div style="font-size:12px;color:var(--ink-soft);font-weight:700">دخول سريع للتجربة المحلية:</div>
+            <div class="quick-chips">
+              ${(FiqhCore.getState().roster || []).map((s) =>
+                `<button type="button" class="chip-btn" data-sid="${s.student_id}">${s.name} (${s.student_id})</button>`
+              ).join("")}
+            </div>
+          </div>` : ""}
+      </div>`;
+
+    document.getElementById("joinForm").onsubmit = async (e) => {
+      e.preventDefault();
+      await attemptJoin(
+        document.getElementById("inCode").value.trim(),
+        document.getElementById("inSid").value.trim(),
+        document.getElementById("inName").value.trim()
+      );
+    };
+
+    wrap.querySelectorAll(".chip-btn").forEach((b) => {
+      b.onclick = () => {
+        const code = document.getElementById("inCode").value.trim() || FiqhCore.getState().sessionCode || "4829";
+        attemptJoin(code, b.dataset.sid, "");
+      };
+    });
+  }
+
+  async function attemptJoin(code, sid, name) {
+    const res = await FiqhCore.joinAsStudent(code, sid, name);
+    if (!res.ok) {
+      const msgs = {
+        session_not_found: "لم يُعثر على جلسة نشطة بهذا الكود. تأكد من الكود الظاهر على شاشة الأستاذ.",
+        not_in_roster: "رقمك الجامعي غير مدرج في كشف الشعبة لهذه الجلسة.",
+        missing_fields: "يرجى إدخال كود القاعة والرقم الجامعي."
+      };
+      renderJoinScreen(code, msgs[res.reason] || res.error || "تعذر الانضمام للجلسة.");
+      return;
+    }
+    currentStudent = res.student;
+    joinedCode = code;
+    try {
+      sessionStorage.setItem("fiqh_student_session", JSON.stringify({ code, student: currentStudent }));
+    } catch {}
+    toast(`مرحبًا ${currentStudent.name}`);
+    renderStudentWorkspace(FiqhCore.getState());
+  }
+
+  function renderStudentWorkspace(st) {
+    if (!currentStudent) return;
+    document.getElementById("hdrSub").textContent = `${currentStudent.name} (${currentStudent.student_id})`;
+    document.getElementById("hdrChip").textContent = `قاعة ${st.sessionCode}`;
+
+    const wrap = document.getElementById("appWrap");
+    const locked = Boolean(st.isLocked);
+    const reveal = Boolean(st.revealAnswer);
+
+    let bodyHtml = `
+      <div class="banner info">
+        <span>المحطة الحالية: ${STATIONS[st.currentStation] || ""}</span>
+        <button type="button" id="btnLeave" style="background:none;border:none;color:var(--tu-royal);font-weight:700;font-size:12px">خروج</button>
+      </div>
+      ${locked ? `<div class="banner lock">تم قفل الإجابات من قِبل الأستاذ حاليًّا</div>` : ""}`;
+
+    if (st.currentStation === 0) {
+      bodyHtml += `
+        <div class="card">
+          <h2>التهيئة القبلية (٩ سوائل)</h2>
+          <p class="sub">اختر السوائل التي تعتقد أنها تصلح للوضوء أو إزالة النجاسة، ثم اضغط إرسال.</p>
+          <div class="grid-picks">
+            ${DATA.warmup.map((w) => {
+              const sel = warmDraft.has(w.id);
+              let cls = sel ? "sel" : "";
+              if (reveal) cls = w.ok ? "ok" : (sel ? "bad" : "");
+              return `<button type="button" class="pick-btn ${cls}" data-wid="${w.id}" ${locked ? "disabled" : ""}>${w.lbl}</button>`;
+            }).join("")}
+          </div>
+          <button type="button" class="btn primary" id="btnSendWarm" ${locked ? "disabled" : ""}>
+            ${sentFlags.warmup ? "تحديث إجابتي للأستاذ ✓" : "إرسال إجابتي للأستاذ"}
+          </button>
+          ${sentFlags.warmup ? `<div class="banner ok" style="margin-top:10px">تم إرسال اختيارك إلى شاشة الأستاذ ✓</div>` : ""}
+        </div>`;
+    } else if (st.currentStation === 1) {
+      const m1 = DATA.text.masail["1"];
+      const m2 = DATA.text.masail["2"];
+      const allNotes = Object.assign({}, m1.notes, m2.notes);
+      bodyHtml += `
+        <div class="card">
+          <h2>النص الحرفي وعدسة الشرح</h2>
+          <p class="sub">تابع مع الأستاذ؛ اضغط على أي عبارة مُعلّمة بخط منقّط لعرض الحاشية التأصيلية.</p>
+          <div class="matn-box">(${m1.num}) ${m1.matn}</div>
+          <div class="sharh-box">${renderSharh(m1.sharh)}</div>
+          <div class="matn-box">(${m2.num}) ${m2.matn}</div>
+          <div class="sharh-box">${renderSharh(m2.sharh)}</div>
+          ${selectedNote && allNotes[selectedNote] ? `
+            <div class="note-drawer">
+              <strong>${allNotes[selectedNote].title}</strong> — ${allNotes[selectedNote].body}
+            </div>` : ""}
+        </div>`;
+    } else if (st.currentStation === 2) {
+      bodyHtml += `
+        <div class="card">
+          <h2>مختبر السوائل المعاصرة</h2>
+          <p class="sub">حدّد لكل سائل: هل يصحّ التطهر به (ماء طهور) أم لا يصح؟</p>
+          ${DATA.labLiquids.map((liq) => {
+            const v = labDraft[liq.id];
+            return `
+              <div class="lab-row">
+                <div>
+                  <strong style="font-size:14px">${liq.lbl}</strong>
+                  ${reveal ? `<div style="font-size:12px;color:${liq.water ? "var(--tu-teal)" : "var(--tu-danger)"}">${liq.water ? "✓ يصحّ (ماء طهور)" : "✗ لا يصحّ (مائع غير الماء)"}</div>` : ""}
+                </div>
+                <div class="lab-btns">
+                  <button type="button" class="mini-btn yes ${v === "yes" ? "sel" : ""}" data-lid="${liq.id}" data-val="yes" ${locked ? "disabled" : ""}>يصح</button>
+                  <button type="button" class="mini-btn no ${v === "no" ? "sel" : ""}" data-lid="${liq.id}" data-val="no" ${locked ? "disabled" : ""}>لا يصح</button>
+                </div>
+              </div>`;
+          }).join("")}
+          <button type="button" class="btn primary" id="btnSendLab" style="margin-top:8px" ${locked ? "disabled" : ""}>
+            ${sentFlags.lab ? "تحديث نتائج المختبر ✓" : "إرسال نتائج المختبر"}
+          </button>
+        </div>`;
+    } else {
+      bodyHtml += DATA.quiz.map((q, qi) => {
+        const chosen = quizDraft[q.id];
+        return `
+          <div class="card">
+            <h2>س${qi + 1}: ${q.q}</h2>
+            ${q.o.map((opt, oi) => {
+              let cls = chosen === oi ? "sel" : "";
+              if (reveal && oi === q.a) cls = "correct";
+              return `<button type="button" class="quiz-opt ${cls}" data-qid="${q.id}" data-oi="${oi}" ${locked ? "disabled" : ""}>${opt}</button>`;
+            }).join("")}
+            ${reveal ? `<div class="note-drawer"><strong>التعليل:</strong> ${q.f}</div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    wrap.innerHTML = bodyHtml;
+
+    // Bind events
+    document.getElementById("btnLeave").onclick = () => {
+      currentStudent = null;
+      sessionStorage.removeItem("fiqh_student_session");
+      renderJoinScreen(joinedCode);
+    };
+
+    wrap.querySelectorAll(".pick-btn").forEach((b) => {
+      b.onclick = () => {
+        const id = b.dataset.wid;
+        if (warmDraft.has(id)) warmDraft.delete(id); else warmDraft.add(id);
+        renderStudentWorkspace(FiqhCore.getState());
+      };
+    });
+
+    const btnSendWarm = document.getElementById("btnSendWarm");
+    if (btnSendWarm) {
+      btnSendWarm.onclick = async () => {
+        const arr = [...warmDraft];
+        const okIds = DATA.warmup.filter((w) => w.ok).map((w) => w.id);
+        const exact = arr.length === okIds.length && okIds.every((id) => warmDraft.has(id));
+        const res = await FiqhCore.submitResponse(currentStudent, "warmup", arr, exact);
+        if (res.ok) {
+          sentFlags.warmup = true;
+          toast("تم إرسال اختيارك للأستاذ ✓");
+          renderStudentWorkspace(FiqhCore.getState());
+        } else {
+          toast("تعذر الإرسال: الإجابات مقفلة");
+        }
+      };
+    }
+
+    wrap.querySelectorAll(".has-note").forEach((el) => {
+      el.onclick = () => { selectedNote = el.dataset.note; renderStudentWorkspace(FiqhCore.getState()); };
+    });
+
+    wrap.querySelectorAll(".mini-btn").forEach((b) => {
+      b.onclick = () => {
+        labDraft[b.dataset.lid] = b.dataset.val;
+        renderStudentWorkspace(FiqhCore.getState());
+      };
+    });
+
+    const btnSendLab = document.getElementById("btnSendLab");
+    if (btnSendLab) {
+      btnSendLab.onclick = async () => {
+        const allRight = DATA.labLiquids.every((l) => labDraft[l.id] === (l.water ? "yes" : "no"));
+        const res = await FiqhCore.submitResponse(currentStudent, "lab", Object.assign({}, labDraft), allRight);
+        if (res.ok) {
+          sentFlags.lab = true;
+          toast("تم إرسال نتائج المختبر ✓");
+          renderStudentWorkspace(FiqhCore.getState());
+        } else {
+          toast("تعذر الإرسال: الإجابات مقفلة");
+        }
+      };
+    }
+
+    wrap.querySelectorAll(".quiz-opt").forEach((b) => {
+      b.onclick = async () => {
+        const qid = b.dataset.qid;
+        const oi = Number(b.dataset.oi);
+        const qObj = DATA.quiz.find((x) => x.id === qid);
+        quizDraft[qid] = oi;
+        const res = await FiqhCore.submitResponse(currentStudent, qid, oi, oi === qObj.a);
+        if (res.ok) {
+          toast("تم حفظ إجابتك ✓");
+          renderStudentWorkspace(FiqhCore.getState());
+        } else {
+          toast("الإجابات مقفلة حاليًّا");
+        }
+      };
+    });
+  }
+
+  FiqhCore.onSessionState((st) => {
+    if (currentStudent) renderStudentWorkspace(st);
+  });
+
+  // Auto-restore or prefill code from QR URL
+  const urlCode = new URLSearchParams(window.location.search).get("code") || FiqhCore.getState().sessionCode || "4829";
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("fiqh_student_session") || "null");
+    if (saved && saved.student && saved.code) {
+      attemptJoin(saved.code, saved.student.student_id, saved.student.name);
+    } else {
+      renderJoinScreen(urlCode);
+    }
+  } catch {
+    renderJoinScreen(urlCode);
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
