@@ -1,4 +1,4 @@
-const CACHE = "fiqh-taibah-v2";
+const CACHE = "fiqh-taibah-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,9 @@ const ASSETS = [
   "./core/js/fiqh-core.js",
   "./core/js/blackboard-bridge.js",
   "./core/assets/taibah-emblem.svg",
-  "./courses/islm-124/lessons/lesson-01/lesson.js"
+  "./courses/islm-124/lessons/lesson-01/lesson.js",
+  "./courses/islm-124/lessons/lesson-01/style.css",
+  "./courses/islm-124/lessons/lesson-01/app.js"
 ];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))));
 self.addEventListener("activate", (e) => {

@@ -42,6 +42,7 @@ input[type="text"], input[type="number"], input[type="email"], input[type="passw
 }
 .btn.primary { background: var(--tu-royal); color: #fff; border-color: var(--tu-royal); }
 .btn.teal { background: var(--tu-teal); color: #fff; border-color: var(--tu-teal); }
+.btn.danger { background: var(--tu-danger); color: #fff; border-color: var(--tu-danger); }
 .btn.active-f { background: var(--tu-navy); color: #fff; border-color: var(--tu-navy); }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 12px; }
 th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; }
@@ -99,6 +100,7 @@ th { background: var(--surface-2); color: var(--tu-navy); }
       <div class="row">
         <input type="file" id="csvFile" accept=".csv,text/csv">
         <button class="btn" id="btnSampleCSV">تنزيل نموذج CSV</button>
+        <button class="btn danger" id="btnClearRoster">تفريغ الكشف</button>
       </div>
     </section>
   </div>
@@ -201,7 +203,7 @@ th { background: var(--surface-2); color: var(--tu-navy); }
     const avg = partCount ? Math.round(rows.filter((r) => r.participated).reduce((s, r) => s + r.total, 0) / partCount) : 0;
 
     document.getElementById("kpiGrid").innerHTML = `
-      <div class="kpi"><small>إجمالي طلاب الكشف</small><strong>${total}</strong></div>
+      <div class="kpi"><small>إجمالي الطلاب في الجلسة</small><strong>${total}</strong></div>
       <div class="kpi"><small>المشاركون فعليًّا</small><strong style="color:var(--tu-teal)">${partCount}</strong></div>
       <div class="kpi"><small>لم يشاركوا بعد</small><strong style="color:var(--tu-danger)">${absentCount}</strong></div>
       <div class="kpi"><small>متوسط درجة المشاركين</small><strong style="color:var(--tu-royal)">${avg}</strong></div>`;
@@ -222,7 +224,7 @@ th { background: var(--surface-2); color: var(--tu-navy); }
             <td>${r.mastScore}</td>
             <td><strong>${r.total}</strong></td>
           </tr>`).join("")
-      : `<tr><td colspan="8" style="text-align:center;color:var(--ink-soft)">لا توجد سجلات مطابقة للفلتر المحدد.</td></tr>`;
+      : `<tr><td colspan="8" style="text-align:center;color:var(--ink-soft)">لا يوجد طلاب في الكشف بعد. ارفع ملف CSV من البلاك بورد أو اسمح بانضمام الطلاب في الوضع المفتوح.</td></tr>`;
   }
 
   document.querySelectorAll("[data-filter]").forEach((b) => {
@@ -268,6 +270,12 @@ th { background: var(--surface-2); color: var(--tu-navy); }
 
   document.getElementById("btnSampleCSV").onclick = () => {
     downloadText("blackboard-roster-sample.csv", BlackboardBridge.sampleRosterCSV());
+  };
+
+  document.getElementById("btnClearRoster").onclick = async () => {
+    if (!confirm("هل تريد تفريغ كشف الشعبة المحفوظ لهذه الجلسة؟")) return;
+    await FiqhCore.setRoster([]);
+    toast("تم تفريغ كشف الشعبة بنجاح ✓");
   };
 
   document.getElementById("btnExport").onclick = () => {

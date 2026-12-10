@@ -1,21 +1,13 @@
-/* FiqhCore v2 — النواة المشتركة لمنصة دروس الفقه التفاعلية
- * يعمل تلقائيًّا بوضعين:
- * 1) الوضع المحلي (BroadcastChannel + localStorage): يعمل فورًا بين النوافذ دون خادم خارجي.
- * 2) الوضع الحي (Supabase Realtime + Auth + RPC): يعمل عبر الإنترنت بين البروجكتر وجوالات الطلاب.
+/* FiqhCore v3 — النواة المشتركة لمنصة دروس الفقه التفاعلية
+ * - في وضع الإنتاج يبدأ كشف الشعبة فارغًا تمامًا [] دون أي أسماء تجريبية افتراضية.
+ * - يعمل تلقائيًّا بوضعين: البث الحي (Supabase Realtime + Auth + RPC) أو الوضع المحلي (BroadcastChannel).
  */
 (function () {
   "use strict";
 
-  const CHANNEL_NAME = "fiqh-live-classroom-v2";
-  const STORAGE_KEY = "fiqh_live_state_v2";
+  const CHANNEL_NAME = "fiqh-live-classroom-v3";
+  const STORAGE_KEY = "fiqh_live_state_v3";
   const CFG = window.FIQH_CONFIG || {};
-
-  const DEFAULT_ROSTER = [
-    { student_id: "4410101", username: "s4410101", name: "عبدالله محمد الحربي" },
-    { student_id: "4410102", username: "s4410102", name: "سلمان فهد الجهني" },
-    { student_id: "4410103", username: "s4410103", name: "خالد عبدالرحمن العوفي" },
-    { student_id: "4410104", username: "s4410104", name: "عمر سعيد الصاعدي" }
-  ];
 
   const defaultState = {
     sessionCode: CFG.defaultSessionCode || "4829",
@@ -24,7 +16,7 @@
     isLocked: false,
     revealAnswer: false,
     allowOpenJoin: true,
-    roster: DEFAULT_ROSTER,
+    roster: [],
     responses: {} // key: `${student_id}::${activity_id}`
   };
 
@@ -53,7 +45,6 @@
   }
 
   let state = loadLocalState();
-  let role = "observer"; // "instructor" | "student" | "observer"
   let activeChannels = [];
   const stateListeners = new Set();
   const aggListeners = new Map();
@@ -113,9 +104,7 @@
       state.isLocked = Boolean(sess.is_locked);
       state.revealAnswer = Boolean(sess.reveal_answer);
       state.allowOpenJoin = sess.allow_open_join !== false;
-      if (Array.isArray(sess.roster) && sess.roster.length > 0) {
-        state.roster = sess.roster;
-      }
+      state.roster = Array.isArray(sess.roster) ? sess.roster : [];
     }
 
     if (includeResponses) {
@@ -157,9 +146,7 @@
           state.isLocked = Boolean(row.is_locked);
           state.revealAnswer = Boolean(row.reveal_answer);
           state.allowOpenJoin = row.allow_open_join !== false;
-          if (Array.isArray(row.roster) && row.roster.length > 0) {
-            state.roster = row.roster;
-          }
+          state.roster = Array.isArray(row.roster) ? row.roster : [];
           notifyAll();
         }
       )
@@ -241,7 +228,6 @@
       return () => aggListeners.get(activityId).delete(cb);
     },
 
-    // --- مصادقة الأستاذ (مطلوبة فقط في وضع Supabase) ---
     async getInstructorUser() {
       if (engineMode === "local") return { email: "local@taibah.edu.sa", local: true };
       const { data } = await sb.auth.getUser();
@@ -260,9 +246,7 @@
       clearSupabaseChannels();
     },
 
-    // --- بدء أو ربط جلسة الأستاذ ---
     async initInstructorSession(sessionCode, lessonId = "lesson-01") {
-      role = "instructor";
       const code = String(sessionCode || state.sessionCode || CFG.defaultSessionCode || "4829").trim();
       state.sessionCode = code;
       state.lessonId = lessonId;
@@ -289,8 +273,8 @@
           current_station: 0,
           is_locked: false,
           reveal_answer: false,
-          allow_open_join: state.allowOpenJoin,
-          roster: state.roster,
+          allow_open_join: true,
+          roster: [],
           is_active: true
         });
         if (error) return { ok: false, error: error.message };
@@ -322,7 +306,7 @@
     },
 
     async setRoster(rosterArray) {
-      return pushSessionPatch({ roster: rosterArray });
+      return pushSessionPatch({ roster: Array.isArray(rosterArray) ? rosterArray : [] });
     },
 
     async resetResponses() {
@@ -339,9 +323,7 @@
       return error ? { ok: false, error: error.message } : { ok: true };
     },
 
-    // --- انضمام الطالب وإرسال استجاباته ---
     async joinAsStudent(sessionCode, studentId, studentName = "") {
-      role = "student";
       const code = String(sessionCode || "").trim();
       const cleanId = String(studentId || "").trim();
       const cleanName = String(studentName || "").trim();
@@ -350,22 +332,15 @@
 
       if (engineMode === "local") {
         state = loadLocalState();
-        if (code !== state.sessionCode) {
-          return { ok: false, reason: "session_not_found" };
-        }
-        const match = state.roster.find((s) => s.student_id === cleanId);
-        if (match) {
-          return { ok: true, student: match, session: state };
-        }
-        if (!state.allowOpenJoin) {
-          return { ok: false, reason: "not_in_roster" };
-        }
-        const guest = {
-          student_id: cleanId,
-          username: "s" + cleanId,
-          name: cleanName || `طالب #${cleanId}`
+        if (code !== state.sessionCode) return { ok: false, reason: "session_not_found" };
+        const match = (state.roster || []).find((s) => s.student_id === cleanId);
+        if (match) return { ok: true, student: match, session: state };
+        if (!state.allowOpenJoin) return { ok: false, reason: "not_in_roster" };
+        return {
+          ok: true,
+          student: { student_id: cleanId, username: "s" + cleanId, name: cleanName || `طالب #${cleanId}` },
+          session: state
         };
-        return { ok: true, student: guest, session: state };
       }
 
       const { data, error } = await sb.rpc("join_live_session", {
