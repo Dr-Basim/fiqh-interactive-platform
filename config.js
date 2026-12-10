@@ -8,7 +8,7 @@ window.FIQH_CONFIG = {
   courseCode: "ISLM 124",
   courseTitle: "فقه الطهارة والصلاة",
   mode: "auto", // "auto" | "local" | "supabase"
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://shmjbqfkqjgqkomvctpk.supabase.co",
+  supabaseAnonKey: "sb_publishable_V9DdWOuVOHCj6J_frT6ryg_dTOsIvdD",
   defaultSessionCode: "4829"
 };
