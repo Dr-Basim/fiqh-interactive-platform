@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة الأستاذ وجسر البلاك بورد — منصة دروس الفقه التفاعلية</title>
+<title>لوحة الأستاذ وكشف الشعب والمتميزين — منصة دروس الفقه التفاعلية</title>
 <link rel="stylesheet" href="./core/css/tokens-taibah.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
@@ -38,17 +38,40 @@ input[type="text"], input[type="number"], input[type="email"], input[type="passw
 .btn {
   border: 1px solid var(--line); background: #fff; color: var(--ink);
   padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
-  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-family: inherit;
 }
 .btn.primary { background: var(--tu-royal); color: #fff; border-color: var(--tu-royal); }
 .btn.teal { background: var(--tu-teal); color: #fff; border-color: var(--tu-teal); }
 .btn.danger { background: var(--tu-danger); color: #fff; border-color: var(--tu-danger); }
+.btn.gold { background: #D99B00; color: #fff; border-color: #D99B00; }
 .btn.active-f { background: var(--tu-navy); color: #fff; border-color: var(--tu-navy); }
+
+.rooms-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.room-chip {
+  border: 1.5px solid var(--line); background: var(--surface-2); color: var(--tu-navy);
+  padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+}
+.room-chip.active { background: var(--tu-navy); color: #fff; border-color: var(--tu-navy); }
+
+.honor-box {
+  background: linear-gradient(135deg, #FFFDF5, #EFFBF7);
+  border: 2px solid #D99B00; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+}
+.honor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.honor-chip {
+  background: #fff; border: 1.5px solid #0A8E6E; color: #065F46;
+  padding: 7px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+}
+
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 12px; }
 th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; }
 th { background: var(--surface-2); color: var(--tu-navy); }
 .ok { color: var(--tu-teal); font-weight: 700; }
 .no { color: var(--tu-danger); font-weight: 700; }
+.star-tag {
+  display: inline-block; background: #FFF4CC; color: #8A5A00; border: 1px solid #E6B800;
+  padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+}
 .modal-bg {
   position: fixed; inset: 0; background: rgba(17,17,68,.58);
   display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
@@ -66,11 +89,12 @@ th { background: var(--surface-2); color: var(--tu-navy); }
 
 <header class="topbar">
   <div>
-    <h1>لوحة الأستاذ وكشف التفاعل — جسر البلاك بورد</h1>
+    <h1>لوحة الأستاذ وكشف الشعب والمتميزين — جسر البلاك بورد</h1>
     <small id="topMode">جامعة طيبة · فقه الطهارة والصلاة (ISLM 124)</small>
   </div>
   <div class="row" style="margin-top:0">
-    <a class="btn" href="./presenter.html" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">فتح شاشة البروجكتر</a>
+    <button type="button" class="btn teal" id="btnTopLock">قفل الإجابات وكشف الصواب</button>
+    <a class="btn" id="lnkPresenter" href="./presenter.html" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">فتح شاشة البروجكتر</a>
     <a class="btn" href="./index.html" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">الرئيسية</a>
   </div>
 </header>
@@ -78,51 +102,75 @@ th { background: var(--surface-2); color: var(--tu-navy); }
 <main class="wrap">
   <section class="kpis" id="kpiGrid"></section>
 
+  <section class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+      <h2 style="margin:0">شُعَبي وقاعاتي المحفوظة (كل شعبة بكشفها الخاص)</h2>
+      <button type="button" class="btn" id="btnRefreshRooms">تحديث القائمة</button>
+    </div>
+    <p style="margin:6px 0 0;font-size:13px;color:var(--ink-soft)">اختر كود الشعبة للتبديل الفوري إلى قاعتها وكشف طلابها المحفوظ، أو أنشئ كوداً جديداً لشعبة أخرى.</p>
+    <div class="rooms-bar" id="savedRoomsBar"></div>
+  </section>
+
   <div class="grid-2">
     <section class="card">
-      <h2>إعدادات الجلسة والانضمام</h2>
+      <h2>إعدادات القاعة والانضمام</h2>
       <div class="row">
-        <label style="font-size:13px;font-weight:700">كود الجلسة:</label>
-        <input type="text" id="inSessionCode" style="width:110px;text-align:center;font-weight:700">
-        <button class="btn primary" id="btnSwitchSession">تفعيل الكود</button>
+        <label style="font-size:13px;font-weight:700">كود الشعبة / القاعة:</label>
+        <input type="text" id="inSessionCode" style="width:120px;text-align:center;font-weight:700" placeholder="مثال: 1011">
+        <button type="button" class="btn primary" id="btnSwitchSession">فتح / إنشاء القاعة</button>
       </div>
       <div class="row" style="margin-top:14px">
         <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer">
           <input type="checkbox" id="chkOpenJoin">
-          <span><strong>الوضع المفتوح للتجربة:</strong> السماح بدخول أي رقم جامعي حتى لو لم يكن في الكشف</span>
+          <span><strong>الدخول المفتوح للتجربة:</strong> السماح بدخول أي رقم جامعي (عطّله لحصر الدخول على كشف الشعبة المستورد فقط)</span>
         </label>
       </div>
     </section>
 
     <section class="card">
       <h2>استيراد كشف الشعبة من بلاك بورد (CSV)</h2>
-      <p style="margin:0;font-size:13px;color:var(--ink-soft)">ارفع ملف CSV المُصدَّر من مركز التقديرات في Blackboard Learn Ultra لربط الأرقام الجامعية وأسماء المستخدمين.</p>
+      <p style="margin:0;font-size:13px;color:var(--ink-soft)">استورد ملف CSV مرة واحدة في بداية الفصل لهذه القاعة، ليُحفظ تلقائياً ويجلب اسم الطالب فوراً عند إدخاله رقمه الجامعي عبر الباركود.</p>
       <div class="row">
         <input type="file" id="csvFile" accept=".csv,text/csv">
-        <button class="btn" id="btnSampleCSV">تنزيل نموذج CSV</button>
-        <button class="btn danger" id="btnClearRoster">تفريغ الكشف</button>
+        <button type="button" class="btn" id="btnSampleCSV">تنزيل نموذج CSV</button>
+        <button type="button" class="btn danger" id="btnClearRoster">تفريغ الكشف</button>
       </div>
     </section>
   </div>
 
+  <section class="honor-box" id="honorSection">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+      <div>
+        <h2 style="margin:0;color:#111144">🏆 المتميزون في التقويم الختامي (إجابة كاملة ١٠٠٪ — ٨/٨)</h2>
+        <small style="color:#4A5073">يُحتسب التميّز حصراً من أسئلة المراجعة بعد الدرس (دون التهيئة القبلية أو المختبر) ويُحفظ تلقائياً لمكافأتهم.</small>
+      </div>
+      <div class="row" style="margin-top:0">
+        <button type="button" class="btn" id="btnCopyHonors">نسخ الأسماء</button>
+        <button type="button" class="btn gold" id="btnExportHonors">تصدير قائمة المتميزين (CSV)</button>
+      </div>
+    </div>
+    <div class="honor-chips" id="honorChips"></div>
+  </section>
+
   <section class="card">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
-      <h2 style="margin:0">كشف المشاركين وغير المشاركين وتصدير الدرجات</h2>
+      <h2 style="margin:0">كشف المشاركة والدرجات وتصدير البلاك بورد</h2>
       <div class="row" style="margin-top:0">
-        <button class="btn active-f" data-filter="all">الكل</button>
-        <button class="btn" data-filter="yes">المشاركون فقط</button>
-        <button class="btn" data-filter="no">لم يشاركوا بعد</button>
+        <button type="button" class="btn active-f" data-filter="all">الكل</button>
+        <button type="button" class="btn" data-filter="yes">المشاركون فقط</button>
+        <button type="button" class="btn" data-filter="honor">المتميزون (١٠٠٪)</button>
+        <button type="button" class="btn" data-filter="no">لم يشاركوا بعد</button>
       </div>
     </div>
 
     <div class="row" style="margin-top:14px;background:var(--surface-2);padding:12px;border-radius:12px">
-      <label style="font-size:13px;font-weight:700">وزن المشاركة:</label>
-      <input type="number" id="wPart" value="50" min="0" max="100" style="width:74px">
-      <label style="font-size:13px;font-weight:700">وزن الإتقان:</label>
-      <input type="number" id="wMast" value="50" min="0" max="100" style="width:74px">
-      <label style="font-size:13px;font-weight:700">عنوان العمود في البلاك بورد:</label>
-      <input type="text" id="colTitle" value="تفاعل الدرس الأول [Total Pts: 100 Score]" style="flex:1;min-width:220px">
-      <button class="btn teal" id="btnExport">تصدير CSV للبلاك بورد</button>
+      <label style="font-size:13px;font-weight:700">درجة المشاركة (لكل من شارك):</label>
+      <input type="number" id="wPart" value="100" min="0" max="100" style="width:74px">
+      <label style="font-size:13px;font-weight:700">درجة إضافية للمتميزين (١٠٠٪):</label>
+      <input type="number" id="wBonus" value="0" min="0" max="20" style="width:74px">
+      <label style="font-size:13px;font-weight:700">عنوان العمود:</label>
+      <input type="text" id="colTitle" value="مشاركة الدرس الأول [Total Pts: 100 Score]" style="flex:1;min-width:210px">
+      <button type="button" class="btn teal" id="btnExport">تصدير CSV للبلاك بورد</button>
     </div>
 
     <div style="overflow-x:auto">
@@ -132,11 +180,11 @@ th { background: var(--surface-2); color: var(--tu-navy); }
             <th>الرقم الجامعي</th>
             <th>اسم الطالب</th>
             <th>الحالة</th>
-            <th>الأنشطة المنجزة</th>
-            <th>الإجابات الصحيحة</th>
-            <th>المشاركة</th>
-            <th>الإتقان</th>
-            <th>الدرجة النهائية</th>
+            <th>الأنشطة</th>
+            <th>التقويم الختامي (بعد الدرس)</th>
+            <th>درجة المشاركة</th>
+            <th>إضافي التميّز</th>
+            <th>الإجمالي</th>
           </tr>
         </thead>
         <tbody id="rosterBody"></tbody>
@@ -169,6 +217,7 @@ th { background: var(--surface-2); color: var(--tu-navy); }
 (function () {
   "use strict";
   let currentFilter = "all";
+  let savedRooms = [];
 
   function toast(msg) {
     const el = document.getElementById("toast");
@@ -186,45 +235,87 @@ th { background: var(--surface-2); color: var(--tu-navy); }
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+  async function refreshSavedRooms() {
+    savedRooms = await FiqhCore.listSavedSessions();
+    renderSavedRooms(FiqhCore.getState());
+  }
+
+  function renderSavedRooms(st) {
+    const bar = document.getElementById("savedRoomsBar");
+    if (!savedRooms.length) {
+      bar.innerHTML = `<span style="font-size:13px;color:var(--ink-soft)">لا توجد قاعات محفوظة بعد — اكتب كود الشعبة أدناه واضغط «فتح / إنشاء القاعة».</span>`;
+      return;
+    }
+    bar.innerHTML = savedRooms.map((r) => `
+      <button type="button" class="room-chip ${r.session_code === st.sessionCode ? "active" : ""}" data-code="${r.session_code}">
+        قاعة ${r.session_code} · ${r.roster_count} طالب
+      </button>`).join("");
+
+    bar.querySelectorAll(".room-chip").forEach((btn) => {
+      btn.onclick = async () => {
+        const code = btn.dataset.code;
+        const res = await FiqhCore.initInstructorSession(code, "lesson-01");
+        if (res.ok) {
+          toast(`تم الانتقال إلى القاعة ${code} ✓`);
+          renderSavedRooms(FiqhCore.getState());
+        }
+      };
+    });
+  }
+
   function render(st) {
     const mode = FiqhCore.getMode();
     document.getElementById("topMode").textContent =
-      `جامعة طيبة · ISLM 124 · الوضع الحالي: ${mode === "supabase" ? "تزامن حي عبر Supabase" : "وضع المحاكاة المحلي"}`;
+      `جامعة طيبة · ISLM 124 · القاعة النشطة: ${st.sessionCode} · ${mode === "supabase" ? "تزامن حي عبر Supabase" : "وضع المحاكاة المحلي"}`;
     document.getElementById("inSessionCode").value = st.sessionCode;
     document.getElementById("chkOpenJoin").checked = st.allowOpenJoin !== false;
+    document.getElementById("lnkPresenter").href = `./presenter.html?code=${encodeURIComponent(st.sessionCode)}`;
 
-    const wPart = Number(document.getElementById("wPart").value || 50);
-    const wMast = Number(document.getElementById("wMast").value || 50);
-    const rows = BlackboardBridge.computeGrades(st, wPart, wMast);
+    const btnLock = document.getElementById("btnTopLock");
+    btnLock.textContent = st.isLocked ? "فتح الإجابات (جولة جديدة)" : "قفل الإجابات وكشف الصواب";
+    btnLock.className = "btn " + (st.isLocked ? "danger" : "teal");
+
+    const wPart = Number(document.getElementById("wPart").value || 100);
+    const wBonus = Number(document.getElementById("wBonus").value || 0);
+    const rows = BlackboardBridge.computeGrades(st, wPart, wBonus, 8);
+    const honors = rows.filter((r) => r.isHonorRoll);
 
     const total = rows.length;
     const partCount = rows.filter((r) => r.participated).length;
     const absentCount = total - partCount;
-    const avg = partCount ? Math.round(rows.filter((r) => r.participated).reduce((s, r) => s + r.total, 0) / partCount) : 0;
 
     document.getElementById("kpiGrid").innerHTML = `
-      <div class="kpi"><small>إجمالي الطلاب في الجلسة</small><strong>${total}</strong></div>
-      <div class="kpi"><small>المشاركون فعليًّا</small><strong style="color:var(--tu-teal)">${partCount}</strong></div>
+      <div class="kpi"><small>إجمالي طلاب القاعة</small><strong>${total}</strong></div>
+      <div class="kpi"><small>المشاركون (ينالون درجة المشاركة كاملة)</small><strong style="color:var(--tu-teal)">${partCount}</strong></div>
       <div class="kpi"><small>لم يشاركوا بعد</small><strong style="color:var(--tu-danger)">${absentCount}</strong></div>
-      <div class="kpi"><small>متوسط درجة المشاركين</small><strong style="color:var(--tu-royal)">${avg}</strong></div>`;
+      <div class="kpi"><small>المتميزون في التقويم الختامي (١٠٠٪)</small><strong style="color:#B77900">${honors.length}</strong></div>`;
+
+    document.getElementById("honorChips").innerHTML = honors.length
+      ? honors.map((h) => `<span class="honor-chip">🏆 ${h.name} (${h.student_id}) — ٨/٨</span>`).join("")
+      : `<span style="font-size:13.5px;color:#4A5073">لم يحقق أي طالب الإجابة الكاملة (٨/٨) في التقويم الختامي بعد.</span>`;
 
     const filtered = rows.filter((r) =>
-      currentFilter === "all" ? true : currentFilter === "yes" ? r.participated : !r.participated
+      currentFilter === "all" ? true
+      : currentFilter === "yes" ? r.participated
+      : currentFilter === "honor" ? r.isHonorRoll
+      : !r.participated
     );
 
     document.getElementById("rosterBody").innerHTML = filtered.length
       ? filtered.map((r) => `
           <tr>
             <td>${r.student_id}</td>
-            <td>${r.name} ${r.isGuest ? '<span style="font-size:11px;color:var(--tu-royal)">(دخول مفتوح)</span>' : ""}</td>
+            <td>${r.name} ${r.isHonorRoll ? '<span class="star-tag">🏆 متميز ١٠٠٪</span>' : ""} ${r.isGuest ? '<span style="font-size:11px;color:var(--tu-royal)">(دخول مفتوح)</span>' : ""}</td>
             <td class="${r.participated ? "ok" : "no"}">${r.participated ? "شارك ✓" : "لم يشارك"}</td>
             <td>${r.count}</td>
-            <td>${r.correctCount} / ${r.gradedCount}</td>
+            <td>${r.quizCorrect} / ${r.quizTotal} (${r.quizPct}%)</td>
             <td>${r.partScore}</td>
-            <td>${r.mastScore}</td>
+            <td>${r.bonusScore ? `+${r.bonusScore}` : "0"}</td>
             <td><strong>${r.total}</strong></td>
           </tr>`).join("")
-      : `<tr><td colspan="8" style="text-align:center;color:var(--ink-soft)">لا يوجد طلاب في الكشف بعد. ارفع ملف CSV من البلاك بورد أو اسمح بانضمام الطلاب في الوضع المفتوح.</td></tr>`;
+      : `<tr><td colspan="8" style="text-align:center;color:var(--ink-soft)">لا يوجد طلاب في هذا العرض بعد.</td></tr>`;
+
+    renderSavedRooms(st);
   }
 
   document.querySelectorAll("[data-filter]").forEach((b) => {
@@ -236,15 +327,21 @@ th { background: var(--surface-2); color: var(--tu-navy); }
     };
   });
 
-  ["wPart", "wMast"].forEach((id) => {
+  ["wPart", "wBonus"].forEach((id) => {
     document.getElementById(id).oninput = () => render(FiqhCore.getState());
   });
+
+  document.getElementById("btnTopLock").onclick = () => FiqhCore.toggleLock();
+  document.getElementById("btnRefreshRooms").onclick = () => refreshSavedRooms();
 
   document.getElementById("btnSwitchSession").onclick = async () => {
     const code = document.getElementById("inSessionCode").value.trim();
     if (!code) return;
     const res = await FiqhCore.initInstructorSession(code, "lesson-01");
-    if (res.ok) toast(`تم الربط بالجلسة ${code}`);
+    if (res.ok) {
+      toast(`تم تفعيل القاعة ${code} ✓`);
+      refreshSavedRooms();
+    }
   };
 
   document.getElementById("chkOpenJoin").onchange = async (e) => {
@@ -263,7 +360,8 @@ th { background: var(--surface-2); color: var(--tu-navy); }
         return;
       }
       await FiqhCore.setRoster(parsed);
-      toast(`تم استيراد ${parsed.length} طالبًا بنجاح ✓`);
+      toast(`تم حفظ كشف ${parsed.length} طالبًا لهذه القاعة ✓`);
+      refreshSavedRooms();
     };
     reader.readAsText(file, "utf-8");
   };
@@ -273,16 +371,30 @@ th { background: var(--surface-2); color: var(--tu-navy); }
   };
 
   document.getElementById("btnClearRoster").onclick = async () => {
-    if (!confirm("هل تريد تفريغ كشف الشعبة المحفوظ لهذه الجلسة؟")) return;
+    if (!confirm("هل تريد تفريغ كشف الشعبة المحفوظ لهذه القاعة؟")) return;
     await FiqhCore.setRoster([]);
     toast("تم تفريغ كشف الشعبة بنجاح ✓");
+    refreshSavedRooms();
+  };
+
+  document.getElementById("btnCopyHonors").onclick = () => {
+    const honors = BlackboardBridge.getHonorRoll(FiqhCore.getState(), 8);
+    if (!honors.length) { toast("لا يوجد متميزون للنسخ بعد"); return; }
+    const txt = honors.map((h, i) => `${i + 1}. ${h.name} (${h.student_id}) — 8/8`).join("\n");
+    navigator.clipboard.writeText(txt).then(() => toast("تم نسخ قائمة المتميزين ✓"));
+  };
+
+  document.getElementById("btnExportHonors").onclick = () => {
+    const csv = BlackboardBridge.exportHonorRollCSV(FiqhCore.getState(), 8);
+    downloadText(`honor-roll-${FiqhCore.getState().sessionCode}.csv`, csv);
+    toast("تم تصدير قائمة المتميزين (CSV) ✓");
   };
 
   document.getElementById("btnExport").onclick = () => {
-    const wPart = Number(document.getElementById("wPart").value || 50);
-    const wMast = Number(document.getElementById("wMast").value || 50);
-    const title = document.getElementById("colTitle").value.trim() || "تفاعل الدرس الأول [Total Pts: 100 Score]";
-    const csv = BlackboardBridge.exportBlackboardCSV(FiqhCore.getState(), title, wPart, wMast);
+    const wPart = Number(document.getElementById("wPart").value || 100);
+    const wBonus = Number(document.getElementById("wBonus").value || 0);
+    const title = document.getElementById("colTitle").value.trim() || "مشاركة الدرس الأول [Total Pts: 100 Score]";
+    const csv = BlackboardBridge.exportBlackboardCSV(FiqhCore.getState(), title, wPart, wBonus, 8);
     downloadText(`blackboard-grades-${FiqhCore.getState().sessionCode}.csv`, csv);
     toast("تم تصدير ملف الدرجات الجاهز للبلاك بورد ✓");
   };
@@ -302,10 +414,14 @@ th { background: var(--surface-2); color: var(--tu-navy); }
   };
 
   async function boot() {
-    const res = await FiqhCore.initInstructorSession(FiqhCore.getState().sessionCode || "4829", "lesson-01");
+    const urlCode = new URLSearchParams(window.location.search).get("code");
+    const code = urlCode || FiqhCore.getState().sessionCode || "4829";
+    const res = await FiqhCore.initInstructorSession(code, "lesson-01");
     if (!res.ok && res.reason === "auth_required") {
       document.getElementById("authModal").classList.add("open");
+      return;
     }
+    refreshSavedRooms();
   }
 
   FiqhCore.onSessionState(render);

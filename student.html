@@ -43,30 +43,57 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
 .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--tu-navy); }
 .field input {
   width: 100%; padding: 12px 14px; border: 1.5px solid var(--line);
-  border-radius: 12px; font-family: inherit; font-size: 15px; background: #FAFBFD;
+  border-radius: 12px; font-family: inherit; font-size: 16px; background: #FAFBFD;
 }
 .field input:focus { outline: none; border-color: var(--tu-royal); background: #fff; }
 .btn {
   border: 1.5px solid var(--line); background: #fff; color: var(--ink);
   padding: 12px 16px; border-radius: 12px; font-size: 14.5px; font-weight: 700;
-  width: 100%; transition: .15s;
+  width: 100%; transition: .15s; cursor: pointer; font-family: inherit;
 }
 .btn.primary { background: var(--tu-royal); color: #fff; border-color: var(--tu-royal); }
 .btn.teal { background: var(--tu-teal); color: #fff; border-color: var(--tu-teal); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
+.link-btn {
+  background: none; border: none; color: var(--tu-royal); font-family: inherit;
+  font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 4px 0; text-decoration: underline;
+}
 
+.room-badge {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #EDF1FF; border: 1px solid #C8D6FF; border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 14px; font-size: 13.5px; color: var(--tu-navy);
+}
 .banner {
   padding: 10px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
   margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-.banner.lock { background: #FDE8E8; color: var(--tu-danger); border: 1px solid #F5B7B7; }
+.banner.lock { background: #E3F7F1; color: #065F46; border: 1px solid #A7E3CF; }
 .banner.ok { background: #E3F7F1; color: #065F46; border: 1px solid #A7E3CF; }
 .banner.info { background: #EDF1FF; color: var(--tu-navy); border: 1px solid #C8D6FF; }
+
+.result-card {
+  border-radius: 14px; padding: 14px 16px; margin-top: 12px; margin-bottom: 12px;
+  background: linear-gradient(135deg, #F4F7FF, #FFFFFF); border: 2px solid var(--tu-royal);
+}
+.result-card h3 { margin: 0 0 8px; font-size: 15.5px; color: var(--tu-navy); }
+.rw-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.rw-pill {
+  flex: 1; min-width: 125px; padding: 9px 12px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 700; text-align: center;
+}
+.rw-pill.ok { background: #E3F7F1; color: #065F46; border: 1px solid #A7E3CF; }
+.rw-pill.bad { background: #FDE8E8; color: #9B1C1C; border: 1px solid #F5B7B7; }
+.honor-banner {
+  margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, #FFF8E1, #E3F7F1);
+  border: 2px solid #D99B00; color: #111144; font-weight: 700; font-size: 14px; line-height: 1.7;
+}
 
 .grid-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
 .pick-btn {
   padding: 12px 6px; border: 1.5px solid var(--line); border-radius: 12px;
-  background: #fff; font-size: 13px; font-weight: 700; text-align: center;
+  background: #fff; font-size: 13px; font-weight: 700; text-align: center; font-family: inherit;
 }
 .pick-btn.sel { border-color: var(--tu-royal); background: #EBF0FF; color: var(--tu-navy); }
 .pick-btn.ok { border-color: var(--tu-teal); background: #E3F7F1; color: #065F46; }
@@ -76,20 +103,30 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: #FAFBFD;
 }
+.lab-row.row-ok { border-color: #0A8E6E; background: #EFFBF7; }
+.lab-row.row-bad { border-color: #E53E3E; background: #FFF5F5; }
 .lab-btns { display: flex; gap: 6px; }
 .mini-btn {
   padding: 7px 12px; border-radius: 9px; border: 1.5px solid var(--line);
-  background: #fff; font-size: 12.5px; font-weight: 700;
+  background: #fff; font-size: 12.5px; font-weight: 700; font-family: inherit;
 }
 .mini-btn.yes.sel { background: var(--tu-teal); color: #fff; border-color: var(--tu-teal); }
 .mini-btn.no.sel { background: var(--tu-danger); color: #fff; border-color: var(--tu-danger); }
 
+.q-status-tag {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; margin-bottom: 8px;
+}
+.q-status-tag.ok { background: #E3F7F1; color: #065F46; }
+.q-status-tag.bad { background: #FDE8E8; color: #9B1C1C; }
+.q-status-tag.skip { background: #EEF2FA; color: #4A5073; }
 .quiz-opt {
   display: block; width: 100%; text-align: right; padding: 12px 14px; margin: 8px 0;
-  border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 14px; font-weight: 600;
+  border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 14px; font-weight: 600; font-family: inherit;
 }
 .quiz-opt.sel { border-color: var(--tu-royal); background: #EBF0FF; color: var(--tu-navy); }
 .quiz-opt.correct { border-color: var(--tu-teal); background: #E3F7F1; color: #065F46; }
+.quiz-opt.wrong { border-color: var(--tu-danger); background: #FDE8E8; color: #9B1C1C; }
 
 .matn-box {
   background: #EDF1FF; border-right: 4px solid var(--tu-royal);
@@ -109,20 +146,20 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
   margin: 10px 0; background: #F0F5FF; border: 1px solid #C8D6FF;
   border-radius: 10px; padding: 12px 14px; font-size: 13.5px;
 }
-.pill-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
-.pill-item {
-  background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
-  padding: 7px 11px; font-size: 13px; font-weight: 600; color: var(--tu-navy);
-}
 .term-card {
-  background: #FAFBFD; border-right: 3.5px solid var(--tu-teal);
-  border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 13.5px;
+  background: #FAFBFD; border: 1px solid var(--line); border-radius: 12px;
+  padding: 11px 13px; margin-bottom: 8px; font-size: 13.5px; line-height: 1.75;
 }
-.err { color: var(--tu-danger); font-size: 13px; margin: 8px 0; font-weight: 600; }
+.pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pill-item {
+  background: #EDF1FF; color: var(--tu-navy); border: 1px solid #C8D6FF;
+  border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 700;
+}
+.err { color: var(--tu-danger); font-size: 13px; margin-bottom: 10px; font-weight: 600; }
 .toast {
   position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
   background: var(--tu-navy); color: #fff; padding: 10px 18px; border-radius: 999px;
-  font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 40; white-space: nowrap;
+  font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 40;
 }
 .toast.show { opacity: 1; }
 </style>
@@ -133,11 +170,11 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
   <div class="m-brand">
     <img src="./core/assets/taibah-emblem.svg" alt="شعار جامعة طيبة">
     <div>
-      <h1>تطبيق الطالب — فقه طيبة</h1>
-      <small id="hdrSub">ISLM 124 · باب أحكام المياه</small>
+      <h1>فقه طيبة — شاشة الطالب</h1>
+      <small id="hdrSub">فقه الطهارة والصلاة (ISLM 124)</small>
     </div>
   </div>
-  <span class="status-chip" id="hdrChip">غير متصل</span>
+  <span class="status-chip" id="hdrChip">جاهز</span>
 </header>
 
 <main class="wrap" id="appWrap"></main>
@@ -147,6 +184,7 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
 (function () {
   "use strict";
   const DATA = window.LESSON_01_DATA;
+  const SAVED_KEY = "fiqh_student_saved_v7";
   const STATIONS = [
     "٠. التمهيد ونواتج التعلم",
     "١. التهيئة القبلية (٩ سوائل)",
@@ -154,8 +192,11 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
     "٣. المسألة الثانية: المتن والبرهان",
     "٤. مختبر السوائل المعاصرة",
     "٥. الخريطة التركيبية الكلية",
-    "٦. التقويم المؤصّل الحي"
+    "٦. التقويم الختامي المؤصّل (٨ أسئلة)"
   ];
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const qrCodeFromUrl = (urlParams.get("code") || "").trim();
 
   let currentStudent = null;
   let joinedCode = null;
@@ -164,12 +205,38 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
   let quizDraft = {};
   let selectedNote = null;
   let sentFlags = {};
+  let showManualCode = !qrCodeFromUrl;
 
   function toast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.classList.add("show");
     setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function loadSavedIdentity(code) {
+    try {
+      const map = JSON.parse(localStorage.getItem(SAVED_KEY) || "{}");
+      return map[code] || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveIdentity(code, student) {
+    try {
+      const map = JSON.parse(localStorage.getItem(SAVED_KEY) || "{}");
+      map[code] = { student_id: student.student_id, name: student.name };
+      localStorage.setItem(SAVED_KEY, JSON.stringify(map));
+    } catch {}
+  }
+
+  function clearSavedIdentity(code) {
+    try {
+      const map = JSON.parse(localStorage.getItem(SAVED_KEY) || "{}");
+      delete map[code];
+      localStorage.setItem(SAVED_KEY, JSON.stringify(map));
+    } catch {}
   }
 
   function renderSharh(segs) {
@@ -183,36 +250,73 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
 
   function renderJoinScreen(prefillCode, errMsg = "") {
     const mode = FiqhCore.getMode();
+    const activeCode = (prefillCode || qrCodeFromUrl || FiqhCore.getState().sessionCode || "4829").trim();
     document.getElementById("hdrChip").textContent = mode === "supabase" ? "بث حي" : "محلي";
+    const saved = loadSavedIdentity(activeCode);
     const wrap = document.getElementById("appWrap");
+
     wrap.innerHTML = `
       <div class="card">
         <h2>الدخول إلى الجلسة الصفية</h2>
-        <p class="sub">أدخل كود القاعة الظاهر على شاشة العرض مع رقمك الجامعي لتسجيل مشاركتك.</p>
+        <p class="sub">أدخل رقمك الجامعي فقط؛ وسيجلب النظام اسمك تلقائيًّا من كشف الشعبة ويربط مشاركتك.</p>
+
+        ${!showManualCode ? `
+          <div class="room-badge">
+            <span>القاعة النشطة: <strong>${activeCode}</strong></span>
+            <button type="button" class="link-btn" id="btnToggleCode">تغيير الكود</button>
+          </div>` : ""}
+
+        ${saved && !errMsg ? `
+          <div style="background:#EFFBF7;border:1.5px solid #0A8E6E;border-radius:14px;padding:14px;margin-bottom:14px">
+            <div style="font-size:13px;color:#065F46;font-weight:700;margin-bottom:8px">دخول سريع محفوظ على جهازك:</div>
+            <button type="button" class="btn teal" id="btnQuickRejoin">متابعة باسم: ${saved.name} (${saved.student_id})</button>
+            <div style="text-align:center;margin-top:6px">
+              <button type="button" class="link-btn" id="btnForgetSaved">الدخول برقم جامعي آخر</button>
+            </div>
+          </div>` : ""}
+
         <form id="joinForm">
-          <div class="field">
-            <label>كود القاعة</label>
-            <input type="text" id="inCode" required inputmode="numeric" value="${prefillCode || ""}" placeholder="مثال: 4829">
-          </div>
+          ${showManualCode ? `
+            <div class="field">
+              <label>كود القاعة</label>
+              <input type="text" id="inCode" required inputmode="numeric" value="${activeCode}" placeholder="مثال: 4829">
+            </div>` : `<input type="hidden" id="inCode" value="${activeCode}">`}
           <div class="field">
             <label>الرقم الجامعي</label>
-            <input type="text" id="inSid" required inputmode="numeric" placeholder="أدخل رقمك الجامعي">
-          </div>
-          <div class="field">
-            <label>الاسم الثلاثي (اختياري إذا كنت مسجّلًا في كشف الشعبة)</label>
-            <input type="text" id="inName" placeholder="يُجلب تلقائيًّا من كشف الشعبة إن وُجد">
+            <input type="text" id="inSid" required inputmode="numeric" autocomplete="username" placeholder="أدخل رقمك الجامعي هنا">
           </div>
           ${errMsg ? `<div class="err">${errMsg}</div>` : ""}
-          <button type="submit" class="btn primary">انضمام للدرس الآن</button>
+          <button type="submit" class="btn primary">دخول للدرس الآن</button>
         </form>
       </div>`;
+
+    const btnToggle = document.getElementById("btnToggleCode");
+    if (btnToggle) {
+      btnToggle.onclick = () => {
+        showManualCode = true;
+        renderJoinScreen(activeCode, "");
+      };
+    }
+
+    const btnQuick = document.getElementById("btnQuickRejoin");
+    if (btnQuick && saved) {
+      btnQuick.onclick = () => attemptJoin(activeCode, saved.student_id, saved.name);
+    }
+
+    const btnForget = document.getElementById("btnForgetSaved");
+    if (btnForget) {
+      btnForget.onclick = () => {
+        clearSavedIdentity(activeCode);
+        renderJoinScreen(activeCode, "");
+      };
+    }
 
     document.getElementById("joinForm").onsubmit = async (e) => {
       e.preventDefault();
       await attemptJoin(
         document.getElementById("inCode").value.trim(),
         document.getElementById("inSid").value.trim(),
-        document.getElementById("inName").value.trim()
+        ""
       );
     };
   }
@@ -221,15 +325,16 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
     const res = await FiqhCore.joinAsStudent(code, sid, name);
     if (!res.ok) {
       const msgs = {
-        session_not_found: "لم يُعثر على جلسة نشطة بهذا الكود. تأكد من الكود الظاهر على شاشة الأستاذ.",
-        not_in_roster: "رقمك الجامعي غير مدرج في كشف الشعبة لهذه الجلسة.",
-        missing_fields: "يرجى إدخال كود القاعة والرقم الجامعي."
+        session_not_found: "لم يُعثر على قاعة نشطة بهذا الكود. تأكد من كود الشعبة الظاهر على شاشة العرض.",
+        not_in_roster: "رقمك الجامعي غير مدرج في كشف هذه الشعبة. تأكد من الرقم أو راجع أستاذ المقرر.",
+        missing_fields: "يرجى إدخال الرقم الجامعي."
       };
       renderJoinScreen(code, msgs[res.reason] || res.error || "تعذر الانضمام للجلسة.");
       return;
     }
     currentStudent = res.student;
     joinedCode = code;
+    saveIdentity(code, currentStudent);
     try {
       sessionStorage.setItem("fiqh_student_session", JSON.stringify({ code, student: currentStudent }));
     } catch {}
@@ -244,15 +349,15 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
 
     const wrap = document.getElementById("appWrap");
     const locked = Boolean(st.isLocked);
-    const reveal = Boolean(st.revealAnswer);
+    const reveal = Boolean(st.revealAnswer || st.isLocked);
     const station = Number(st.currentStation || 0);
 
     let bodyHtml = `
       <div class="banner info">
         <span>${STATIONS[station] || STATIONS[0]}</span>
-        <button type="button" id="btnLeave" style="background:none;border:none;color:var(--tu-royal);font-weight:700;font-size:12px">خروج</button>
+        <button type="button" id="btnLeave" style="background:none;border:none;color:var(--tu-royal);font-weight:700;font-size:12px;cursor:pointer">خروج</button>
       </div>
-      ${locked ? `<div class="banner lock">تم قفل الإجابات من قِبل الأستاذ حاليًّا</div>` : ""}`;
+      ${locked ? `<div class="banner lock">تم قفل الإجابات وكشف الصواب والخطأ أدناه ✓</div>` : ""}`;
 
     if (station === 0) {
       bodyHtml += `
@@ -264,22 +369,41 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
           <div class="term-card"><strong>المائع:</strong> كل سائل سوى الماء؛ كالخل والعصير واللبن وماء الورد والمعقمات الكحولية.</div>
         </div>`;
     } else if (station === 1) {
+      let warmRight = 0;
+      DATA.warmup.forEach((w) => {
+        if (warmDraft.has(w.id) === w.ok) warmRight++;
+      });
+      const warmWrong = DATA.warmup.length - warmRight;
+      const warmPct = Math.round((warmRight / DATA.warmup.length) * 100);
+
       bodyHtml += `
         <div class="card">
           <h2>التهيئة القبلية (٩ سوائل)</h2>
-          <p class="sub">اختر السوائل التي تعتقد أنها تصلح للوضوء أو إزالة النجاسة، ثم اضغط إرسال.</p>
+          <p class="sub">اختر السوائل التي تعتقد أنها تصلح للوضوء أو إزالة النجاسة، ثم اضغط إرسال. (نشاط تمهيدي — تُحتسب فيه المشاركة بغض النظر عن الصواب والخطأ).</p>
           <div class="grid-picks">
             ${DATA.warmup.map((w) => {
               const sel = warmDraft.has(w.id);
               let cls = sel ? "sel" : "";
-              if (reveal) cls = w.ok ? "ok" : (sel ? "bad" : "");
-              return `<button type="button" class="pick-btn ${cls}" data-wid="${w.id}" ${locked ? "disabled" : ""}>${w.lbl}</button>`;
+              let mark = "";
+              if (reveal) {
+                if (w.ok) { cls = "ok"; mark = " ✓"; }
+                else if (sel) { cls = "bad"; mark = " ✗"; }
+              }
+              return `<button type="button" class="pick-btn ${cls}" data-wid="${w.id}" ${locked ? "disabled" : ""}>${w.lbl}${mark}</button>`;
             }).join("")}
           </div>
           <button type="button" class="btn primary" id="btnSendWarm" ${locked ? "disabled" : ""}>
             ${sentFlags.warmup ? "تحديث إجابتي للأستاذ ✓" : "إرسال إجابتي للأستاذ"}
           </button>
-          ${sentFlags.warmup ? `<div class="banner ok" style="margin-top:10px">تم إرسال اختيارك إلى شاشة الأستاذ ✓</div>` : ""}
+          ${sentFlags.warmup && !reveal ? `<div class="banner ok" style="margin-top:10px">تم إرسال اختيارك بنجاح ✓ بانتظار قفل الأستاذ لكشف الصواب.</div>` : ""}
+          ${reveal ? `
+            <div class="result-card">
+              <h3>نتيجتك في التهيئة القبلية</h3>
+              <div class="rw-pills">
+                <div class="rw-pill ok">صحيح: ${warmRight} / ${DATA.warmup.length} (${warmPct}%)</div>
+                <div class="rw-pill bad">خطأ: ${warmWrong} / ${DATA.warmup.length} (${100 - warmPct}%)</div>
+              </div>
+            </div>` : ""}
         </div>`;
     } else if (station === 2) {
       const m1 = DATA.text.masail["1"];
@@ -320,17 +444,27 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
           <div class="term-card"><strong>دليل النجاسة:</strong> حديث أسماء (حُتّيه ← اقرصيه ← اغسليه بالماء)؛ فالأمر للوجوب وخصّ الماء بالذكر، مع القياس على الحدث.</div>
         </div>`;
     } else if (station === 4) {
+      let labRight = 0;
+      DATA.labLiquids.forEach((liq) => {
+        if (labDraft[liq.id] === (liq.water ? "yes" : "no")) labRight++;
+      });
+      const labWrong = DATA.labLiquids.length - labRight;
+      const labPct = Math.round((labRight / DATA.labLiquids.length) * 100);
+
       bodyHtml += `
         <div class="card">
           <h2>مختبر السوائل المعاصرة</h2>
-          <p class="sub">حدّد لكل سائل: هل يصحّ التطهر به (ماء طهور) أم لا يصح؟</p>
+          <p class="sub">حدّد لكل سائل: هل يصحّ التطهر به (ماء طهور) أم لا يصح؟ ثم اضغط إرسال.</p>
           ${DATA.labLiquids.map((liq) => {
             const v = labDraft[liq.id];
+            const expected = liq.water ? "yes" : "no";
+            const isOk = v === expected;
+            const rowCls = reveal ? (isOk ? "row-ok" : "row-bad") : "";
             return `
-              <div class="lab-row">
+              <div class="lab-row ${rowCls}">
                 <div>
                   <strong style="font-size:14px">${liq.lbl}</strong>
-                  ${reveal ? `<div style="font-size:12px;color:${liq.water ? "var(--tu-teal)" : "var(--tu-danger)"}">${liq.water ? "✓ يصحّ (ماء طهور)" : "✗ لا يصحّ (مائع غير الماء)"}</div>` : ""}
+                  ${reveal ? `<div style="font-size:12px;font-weight:700;color:${isOk ? "#065F46" : "#9B1C1C"}">${isOk ? "✓ إجابتك صحيحة" : "✗ إجابتك خاطئة"} — الصواب: ${liq.water ? "يصحّ (ماء طهور)" : "لا يصحّ (مائع غير الماء)"}</div>` : ""}
                 </div>
                 <div class="lab-btns">
                   <button type="button" class="mini-btn yes ${v === "yes" ? "sel" : ""}" data-lid="${liq.id}" data-val="yes" ${locked ? "disabled" : ""}>يصح</button>
@@ -341,29 +475,65 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
           <button type="button" class="btn primary" id="btnSendLab" style="margin-top:8px" ${locked ? "disabled" : ""}>
             ${sentFlags.lab ? "تحديث نتائج المختبر ✓" : "إرسال نتائج المختبر"}
           </button>
+          ${sentFlags.lab && !reveal ? `<div class="banner ok" style="margin-top:10px">تم إرسال نتائج المختبر ✓ بانتظار قفل الأستاذ لكشف الصواب.</div>` : ""}
+          ${reveal ? `
+            <div class="result-card">
+              <h3>نتيجتك في مختبر السوائل</h3>
+              <div class="rw-pills">
+                <div class="rw-pill ok">صحيح: ${labRight} / ${DATA.labLiquids.length} (${labPct}%)</div>
+                <div class="rw-pill bad">خطأ: ${labWrong} / ${DATA.labLiquids.length} (${100 - labPct}%)</div>
+              </div>
+            </div>` : ""}
         </div>`;
     } else if (station === 5) {
       bodyHtml += `
         <div class="card">
           <h2>الخريطة التركيبية الكلية للمسألتين (١–٢)</h2>
-          <p class="sub">راجع خلاصة الدرس مع الأستاذ على شاشة العرض استعدادًا للتقويم الحي.</p>
+          <p class="sub">راجع خلاصة الدرس مع الأستاذ على شاشة العرض استعدادًا للتقويم الختامي.</p>
           <div class="term-card"><strong>القاعدة الأولى (مسألة ١):</strong> الأصل في الماء الطهورية — كل ما نزل من السماء أو نبع من الأرض وبقي على أصل خلقته يرفع الحدث ويزيل النجاسة.</div>
           <div class="term-card"><strong>القاعدة الثانية (مسألة ٢):</strong> اختصاص الماء بالتطهير — لا يصحّ رفع الحدث ولا إزالة النجاسة بأي مائع غير الماء (كالعصير والخل وماء الورد والمعقّمات الكحولية).</div>
         </div>`;
     } else {
+      const qTotal = DATA.quiz.length;
+      const qRight = DATA.quiz.filter((q) => quizDraft[q.id] === q.a).length;
+      const qWrong = qTotal - qRight;
+      const qPct = Math.round((qRight / qTotal) * 100);
+      const isPerfect = qRight === qTotal;
+
+      const summaryCard = reveal ? `
+        <div class="result-card">
+          <h3>نتيجتك النهائية في التقويم الختامي</h3>
+          <div class="rw-pills">
+            <div class="rw-pill ok">صحيح: ${qRight} / ${qTotal} (${qPct}%)</div>
+            <div class="rw-pill bad">خطأ: ${qWrong} / ${qTotal} (${100 - qPct}%)</div>
+          </div>
+          ${isPerfect ? `<div class="honor-banner">🏆 متميز! أجبتَ على جميع أسئلة التقويم الختامي إجابة كاملة صحيحة (١٠٠٪)، وسُجّل اسمك تلقائيًّا في لوحة المتميزين لدى الأستاذ.</div>` : ""}
+        </div>` : "";
+
+      bodyHtml += summaryCard;
+
       bodyHtml += DATA.quiz.map((q, qi) => {
         const chosen = quizDraft[q.id];
+        const answered = chosen !== undefined;
+        const isOk = chosen === q.a;
         return `
           <div class="card">
+            ${reveal ? `<span class="q-status-tag ${!answered ? "skip" : isOk ? "ok" : "bad"}">${!answered ? "لم تُجَب" : isOk ? "✓ إجابة صحيحة" : "✗ إجابة خاطئة"}</span>` : ""}
             <h2>س${qi + 1}: ${q.q}</h2>
             ${q.o.map((opt, oi) => {
               let cls = chosen === oi ? "sel" : "";
-              if (reveal && oi === q.a) cls = "correct";
-              return `<button type="button" class="quiz-opt ${cls}" data-qid="${q.id}" data-oi="${oi}" ${locked ? "disabled" : ""}>${opt}</button>`;
+              let mark = "";
+              if (reveal) {
+                if (oi === q.a) { cls = "correct"; mark = " ✓"; }
+                else if (chosen === oi) { cls = "wrong"; mark = " ✗"; }
+              }
+              return `<button type="button" class="quiz-opt ${cls}" data-qid="${q.id}" data-oi="${oi}" ${locked ? "disabled" : ""}>${opt}${mark}</button>`;
             }).join("")}
             ${reveal ? `<div class="note-drawer"><strong>التعليل:</strong> ${q.f}</div>` : ""}
           </div>`;
       }).join("");
+
+      bodyHtml += summaryCard;
     }
 
     wrap.innerHTML = bodyHtml;
@@ -446,11 +616,11 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
     if (currentStudent) renderStudentWorkspace(st);
   });
 
-  const urlCode = new URLSearchParams(window.location.search).get("code") || FiqhCore.getState().sessionCode || "4829";
+  const urlCode = qrCodeFromUrl || FiqhCore.getState().sessionCode || "4829";
   try {
-    const saved = JSON.parse(sessionStorage.getItem("fiqh_student_session") || "null");
-    if (saved && saved.student && saved.code) {
-      attemptJoin(saved.code, saved.student.student_id, saved.student.name);
+    const savedSess = JSON.parse(sessionStorage.getItem("fiqh_student_session") || "null");
+    if (savedSess && savedSess.student && savedSess.code && (!qrCodeFromUrl || savedSess.code === qrCodeFromUrl)) {
+      attemptJoin(savedSess.code, savedSess.student.student_id, savedSess.student.name);
     } else {
       renderJoinScreen(urlCode);
     }

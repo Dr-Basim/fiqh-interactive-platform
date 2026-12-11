@@ -1,12 +1,13 @@
-/* FiqhCore v3 — النواة المشتركة لمنصة دروس الفقه التفاعلية
+/* FiqhCore v4 — النواة المشتركة لمنصة دروس الفقه التفاعلية
  * - في وضع الإنتاج يبدأ كشف الشعبة فارغًا تمامًا [] دون أي أسماء تجريبية افتراضية.
- * - يعمل تلقائيًّا بوضعين: البث الحي (Supabase Realtime + Auth + RPC) أو الوضع المحلي (BroadcastChannel).
+ * - زر القفل الموحّد: قفل الإجابات يكشف الصواب تلقائيًّا، وفتحها يخفيه لجولة جديدة.
+ * - دعم قائمة القاعات/الشعب المحفوظة في Supabase للتبديل بضغطة واحدة.
  */
 (function () {
   "use strict";
 
-  const CHANNEL_NAME = "fiqh-live-classroom-v3";
-  const STORAGE_KEY = "fiqh_live_state_v3";
+  const CHANNEL_NAME = "fiqh-live-classroom-v4";
+  const STORAGE_KEY = "fiqh_live_state_v4";
   const CFG = window.FIQH_CONFIG || {};
 
   const defaultState = {
@@ -102,7 +103,7 @@
       state.lessonId = sess.lesson_id || "lesson-01";
       state.currentStation = Number(sess.current_station || 0);
       state.isLocked = Boolean(sess.is_locked);
-      state.revealAnswer = Boolean(sess.reveal_answer);
+      state.revealAnswer = Boolean(sess.reveal_answer || sess.is_locked);
       state.allowOpenJoin = sess.allow_open_join !== false;
       state.roster = Array.isArray(sess.roster) ? sess.roster : [];
     }
@@ -144,7 +145,7 @@
           state.lessonId = row.lesson_id || "lesson-01";
           state.currentStation = Number(row.current_station || 0);
           state.isLocked = Boolean(row.is_locked);
-          state.revealAnswer = Boolean(row.reveal_answer);
+          state.revealAnswer = Boolean(row.reveal_answer || row.is_locked);
           state.allowOpenJoin = row.allow_open_join !== false;
           state.roster = Array.isArray(row.roster) ? row.roster : [];
           notifyAll();
@@ -246,6 +247,32 @@
       clearSupabaseChannels();
     },
 
+    async listSavedSessions() {
+      if (engineMode === "local") {
+        return [{
+          session_code: state.sessionCode,
+          lesson_id: state.lessonId,
+          roster_count: (state.roster || []).length,
+          allow_open_join: state.allowOpenJoin !== false,
+          updated_at: new Date().toISOString()
+        }];
+      }
+      const { data, error } = await sb
+        .from("live_sessions")
+        .select("session_code, lesson_id, roster, allow_open_join, is_active, updated_at")
+        .eq("is_active", true)
+        .order("updated_at", { ascending: false })
+        .limit(30);
+      if (error || !Array.isArray(data)) return [];
+      return data.map((row) => ({
+        session_code: row.session_code,
+        lesson_id: row.lesson_id || "lesson-01",
+        roster_count: Array.isArray(row.roster) ? row.roster.length : 0,
+        allow_open_join: row.allow_open_join !== false,
+        updated_at: row.updated_at
+      }));
+    },
+
     async initInstructorSession(sessionCode, lessonId = "lesson-01") {
       const code = String(sessionCode || state.sessionCode || CFG.defaultSessionCode || "4829").trim();
       state.sessionCode = code;
@@ -290,15 +317,17 @@
     },
 
     async setStation(index) {
-      return pushSessionPatch({ currentStation: index, revealAnswer: false });
+      return pushSessionPatch({ currentStation: index, isLocked: false, revealAnswer: false });
     },
 
     async toggleLock() {
-      return pushSessionPatch({ isLocked: !state.isLocked });
+      const nextLocked = !state.isLocked;
+      return pushSessionPatch({ isLocked: nextLocked, revealAnswer: nextLocked });
     },
 
     async toggleReveal() {
-      return pushSessionPatch({ revealAnswer: !state.revealAnswer });
+      const nextRev = !state.revealAnswer;
+      return pushSessionPatch({ revealAnswer: nextRev, isLocked: nextRev });
     },
 
     async setOpenJoin(allowed) {
@@ -356,7 +385,7 @@
       state.lessonId = data.session.lesson_id;
       state.currentStation = Number(data.session.current_station || 0);
       state.isLocked = Boolean(data.session.is_locked);
-      state.revealAnswer = Boolean(data.session.reveal_answer);
+      state.revealAnswer = Boolean(data.session.reveal_answer || data.session.is_locked);
 
       subscribeSupabase(code, false);
       notifyAll();

@@ -1,4 +1,4 @@
-/* جسر البلاك بورد v2 — استيراد كشف الشعبة وتصدير درجات المشاركة والإتقان بصيغة CSV متوافقة مع Blackboard Ultra */
+/* جسر البلاك بورد v3 — درجة المشاركة الكاملة لكل مشارك + لوحة المتميزين للتقويم الختامي (١٠٠٪) + تصدير CSV */
 window.BlackboardBridge = {
   splitCSVLine(line) {
     const out = [];
@@ -60,12 +60,16 @@ window.BlackboardBridge = {
     return out;
   },
 
-  computeGrades(state, participationWeight = 50, masteryWeight = 50) {
+  /**
+   * يحسب درجات الجلسة وفق الفلسفة التربوية المعتمدة:
+   * - كل طالب شارك في أي نشاط يحصل على درجة المشاركة كاملة (سواء أصاب أم أخطأ).
+   * - التميّز (لوحة المتميزين ١٠٠٪) يُحتسب حصراً من أسئلة التقويم الختامي بعد الدرس (q1..qN) دون التهيئة أو المختبر.
+   */
+  computeGrades(state, participationWeight = 100, bonusPoints = 0, quizTotal = 8) {
     const allResponses = Object.values(state.responses || {});
     const roster = Array.isArray(state.roster) ? [...state.roster] : [];
     const knownIds = new Set(roster.map((s) => s.student_id));
 
-    // إدراج أي طالب شارك في الوضع المفتوح حتى لو لم يكن في الكشف المبدئي
     allResponses.forEach((r) => {
       if (!knownIds.has(r.student_id)) {
         knownIds.add(r.student_id);
@@ -78,30 +82,42 @@ window.BlackboardBridge = {
       }
     });
 
+    const qTotal = Number(quizTotal || 8);
+
     return roster.map((st) => {
       const mine = allResponses.filter((r) => r.student_id === st.student_id);
       const participated = mine.length > 0;
-      const graded = mine.filter((r) => typeof r.is_correct === "boolean");
-      const correctCount = graded.filter((r) => r.is_correct).length;
+      const quizMine = mine.filter((r) => /^q\d+$/i.test(String(r.activity_id || "")));
+      const quizAnswered = quizMine.length;
+      const quizCorrect = quizMine.filter((r) => r.is_correct === true).length;
+      const quizPct = qTotal > 0 ? Math.round((quizCorrect / qTotal) * 100) : 0;
+      const isHonorRoll = qTotal > 0 && quizCorrect === qTotal;
+
       const partScore = participated ? Number(participationWeight) : 0;
-      const mastScore = graded.length ? Math.round((correctCount / graded.length) * Number(masteryWeight)) : 0;
-      const maxTotal = Number(participationWeight) + Number(masteryWeight);
+      const bonusScore = isHonorRoll ? Number(bonusPoints || 0) : 0;
 
       return {
         ...st,
         count: mine.length,
-        correctCount,
-        gradedCount: graded.length,
         participated,
+        quizAnswered,
+        quizCorrect,
+        quizTotal: qTotal,
+        quizPct,
+        isHonorRoll,
         partScore,
-        mastScore,
-        total: Math.min(maxTotal, partScore + mastScore)
+        bonusScore,
+        total: partScore + bonusScore
       };
     });
   },
 
-  exportBlackboardCSV(state, columnTitle = "تفاعل الدرس الأول [Total Pts: 100 Score]", participationWeight = 50, masteryWeight = 50) {
-    const rows = this.computeGrades(state, participationWeight, masteryWeight);
+  getHonorRoll(state, quizTotal = 8) {
+    return this.computeGrades(state, 100, 0, quizTotal).filter((r) => r.isHonorRoll);
+  },
+
+  exportBlackboardCSV(state, columnTitle = "مشاركة الدرس الأول [Total Pts: 100 Score]", participationWeight = 100, bonusPoints = 0, quizTotal = 8) {
+    const rows = this.computeGrades(state, participationWeight, bonusPoints, quizTotal);
     const header = `"Last Name","First Name","Username","Student ID","${columnTitle}"`;
     const body = rows.map((r) => {
       const parts = String(r.name || "").trim().split(/\s+/);
@@ -109,6 +125,15 @@ window.BlackboardBridge = {
       const last = parts.slice(1).join(" ") || "-";
       return `"${last}","${first}","${r.username}","${r.student_id}","${r.total}"`;
     });
+    return "\uFEFF" + [header, ...body].join("\r\n");
+  },
+
+  exportHonorRollCSV(state, quizTotal = 8) {
+    const honors = this.getHonorRoll(state, quizTotal);
+    const header = '"الرقم الجامعي","اسم الطالب","اسم المستخدم","نتيجة التقويم الختامي","النسبة","كود القاعة"';
+    const body = honors.map((r) =>
+      `"${r.student_id}","${r.name}","${r.username}","${r.quizCorrect} / ${r.quizTotal}","100%","${state.sessionCode || ""}"`
+    );
     return "\uFEFF" + [header, ...body].join("\r\n");
   },
 

@@ -168,6 +168,29 @@ svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
 .live-bar-track { height: 8px; background: #E4E9F7; border-radius: 999px; overflow: hidden; }
 .live-bar-fill { height: 100%; background: linear-gradient(90deg, #4056E3, #00AEDA); border-radius: 999px; transition: width .35s ease; }
 .live-bar-fill.teal { background: linear-gradient(90deg, #0A8E6E, #2ECC9B); }
+.live-bar-fill.bad { background: linear-gradient(90deg, #D93838, #F56565); }
+.rw-banner {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+}
+.rw-chip {
+  flex: 1; min-width: 120px; padding: 7px 10px; border-radius: 10px;
+  font-size: 13px; font-weight: 800; text-align: center;
+}
+.rw-chip.ok { background: rgba(10,142,110,.16); color: #0A8E6E; border: 1.5px solid #0A8E6E; }
+.rw-chip.bad { background: rgba(229,62,62,.14); color: #C53030; border: 1.5px solid #E53E3E; }
+html[data-theme="dark"] .rw-chip.ok { color: #5CE1B8; }
+html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
+.honor-stage-card {
+  margin-top: 14px; border-radius: 16px; padding: 16px 18px;
+  background: var(--surface); color: var(--ink);
+  border: 2px solid #D99B00; box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+.honor-stage-card h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+.honor-stage-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.honor-stage-chip {
+  background: rgba(10,142,110,.15); color: var(--ink); border: 1.5px solid #0A8E6E;
+  padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700;
+}
 
 /* ===== شريحة التقويم الحي سؤالًا بسؤال ===== */
 .quiz-nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
@@ -231,12 +254,11 @@ svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
     </div>
     <div class="hud-group">
       <button type="button" class="hud-btn primary" id="btnQR">رمز QR للطلاب</button>
-      <button type="button" class="hud-btn" id="btnLock">قفل الإجابات</button>
-      <button type="button" class="hud-btn teal" id="btnReveal">إظهار الدليل والترجيح</button>
+      <button type="button" class="hud-btn teal" id="btnLock">قفل الإجابات وكشف الصواب</button>
       <button type="button" class="hud-btn" id="btnTheme" aria-pressed="false">المظهر الداكن</button>
       <button type="button" class="hud-btn" id="btnFont" title="تكبير حجم الخط">أ+</button>
       <button type="button" class="hud-btn" id="btnFS">ملء الشاشة</button>
-      <a class="hud-btn" href="./dashboard.html" target="_blank">لوحة الأستاذ</a>
+      <a class="hud-btn" id="lnkDash" href="./dashboard.html" target="_blank">لوحة الأستاذ</a>
       <button type="button" class="hud-btn" id="btnReset">تصفير الإجابات</button>
     </div>
   </div>
@@ -287,12 +309,7 @@ svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
   <p class="teacher">إضاءة تدريسية للأستاذ: افتتح المحاضرة بسؤال قريب من حياة الطالب: «كم صورة من صور الماء والسوائل مرّت بك منذ استيقاظك اليوم؟ وأيّها يصلح لطهارة صلاتك؟» ثم وجّه الطلاب إلى التهيئة التفاعلية في أجهزتهم.</p>
   <!-- @ENDONLY:FULL -->
 
-  <!-- @ONLY:INTERACTIVE -->
   
-    <h1 style="font-size:clamp(1.85rem,4.5vw,2.6rem)">باب أحكام المياه (المسألتان ١–٢)</h1>
-    <p>تفاعل مع أستاذك عبر المحطات الأربع أدناه: اختبر حدسك، وتابع نصّ الكتاب، وجرّب المختبر، وأجب عن تحديات الواقع والتقويم.</p>
-  
-  <!-- @ENDONLY:INTERACTIVE -->
 </section>
 
 <!-- @ONLY:FULL -->
@@ -486,9 +503,7 @@ svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
   </div>
   <!-- @ENDONLY:FULL -->
 
-  <!-- @ONLY:INTERACTIVE -->
   
-  <!-- @ENDONLY:INTERACTIVE -->
 
   <div class="card">
     <h3 class="layer-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg></span>ميزان أوصاف المياه الثلاثة في ضوء تعريف الشارح</h3>
@@ -890,11 +905,7 @@ svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
   </div>
   <!-- @ENDONLY:FULL -->
 
-  <!-- @ONLY:INTERACTIVE -->
   
-  
-        <p id="warmScoreInteractive" style="font-weight:700;margin:.85rem 0 0"></p>
-  <!-- @ENDONLY:INTERACTIVE -->
 </section>
 
 <!-- ================= ١٣. التقويم الذاتي المربوط بنواتج التعلم ================= -->
@@ -1162,6 +1173,7 @@ svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
     const stageWrap = document.getElementById("liveQuizStage");
     if (!pillsWrap || !stageWrap) return;
 
+    const showAns = Boolean(st.isLocked || st.revealAnswer);
     const allResp = Object.values(st.responses || {});
     pillsWrap.innerHTML = DATA.quiz.map((q, i) => {
       const cnt = allResp.filter((r) => r.activity_id === q.id).length;
@@ -1175,6 +1187,12 @@ svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
     const q = DATA.quiz[activeQuizIdx];
     const qResp = allResp.filter((r) => r.activity_id === q.id);
     const total = Math.max(1, qResp.length);
+    const rightCnt = qResp.filter((r) => r.payload === q.a).length;
+    const wrongCnt = qResp.length - rightCnt;
+    const rightPct = qResp.length ? Math.round((rightCnt / qResp.length) * 100) : 0;
+    const wrongPct = qResp.length ? 100 - rightPct : 0;
+
+    const honors = BlackboardBridge.getHonorRoll(st, DATA.quiz.length);
 
     stageWrap.innerHTML = `
       <div class="q-card-stage">
@@ -1184,80 +1202,127 @@ svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
         </div>
         <h3 style="margin:0 0 12px;font-size:17px;color:var(--ink);line-height:1.6">${q.q}</h3>
         ${q.o.map((opt, oi) => {
-          const isAns = st.revealAnswer && oi === q.a;
+          const isAns = showAns && oi === q.a;
           return `<div class="q-opt-row ${isAns ? "correct" : ""}">${oi + 1}) ${opt} ${isAns ? "✓" : ""}</div>`;
         }).join("")}
-        ${st.revealAnswer ? `<div class="gloss-side-box" style="min-height:auto;margin-top:12px;padding:12px 14px"><strong>التعليل التأصيلي:</strong> ${q.f}</div>` : ""}
+        ${showAns ? `<div class="gloss-side-box" style="min-height:auto;margin-top:12px;padding:12px 14px"><strong>التعليل التأصيلي:</strong> ${q.f}</div>` : ""}
       </div>
       <div class="live-agg-card">
         <div class="live-agg-head">
           <strong>توزيع إجابات طلاب القاعة — س${activeQuizIdx + 1}</strong>
           <span class="live-agg-badge">${qResp.length} إجابة</span>
         </div>
+        ${showAns && qResp.length ? `
+          <div class="rw-banner">
+            <div class="rw-chip ok">✓ صحيح: ${rightPct}% (${rightCnt})</div>
+            <div class="rw-chip bad">✗ خطأ: ${wrongPct}% (${wrongCnt})</div>
+          </div>` : ""}
         ${q.o.map((opt, oi) => {
           const cnt = qResp.filter((r) => r.payload === oi).length;
           const pct = Math.round((cnt / total) * 100);
-          const isAns = st.revealAnswer && oi === q.a;
+          const isAns = showAns && oi === q.a;
+          const isWrongVote = showAns && oi !== q.a && cnt > 0;
           return `
-            <div class="live-bar-item ${isAns ? "ok-hi" : ""}" style="margin-bottom:8px">
+            <div class="live-bar-item ${isAns ? "ok-hi" : isWrongVote ? "bad-hi" : ""}" style="margin-bottom:8px">
               <div class="live-bar-lbl">
-                <span>${opt} ${isAns ? "✓" : ""}</span>
+                <span>${opt} ${showAns ? (oi === q.a ? "✓" : "✗") : ""}</span>
                 <span>${cnt} (${pct}%)</span>
               </div>
-              <div class="live-bar-track"><div class="live-bar-fill ${isAns ? "teal" : ""}" style="width:${pct}%"></div></div>
+              <div class="live-bar-track"><div class="live-bar-fill ${isAns ? "teal" : isWrongVote ? "bad" : ""}" style="width:${pct}%"></div></div>
             </div>`;
         }).join("")}
+        ${showAns ? `
+          <div class="honor-stage-card">
+            <h3>🏆 لوحة المتميزين في التقويم الختامي (إجابة كاملة ١٠٠٪ — ${DATA.quiz.length}/${DATA.quiz.length})</h3>
+            <div class="honor-stage-chips">
+              ${honors.length
+                ? honors.map((h) => `<span class="honor-stage-chip">⭐ ${h.name}</span>`).join("")
+                : `<span style="font-size:13.5px;opacity:.85">لم يكمل أي طالب جميع الأسئلة الثمانية بلا خطأ بعد.</span>`}
+            </div>
+          </div>` : ""}
       </div>`;
   }
 
   function renderLiveState(st) {
     const mode = FiqhCore.getMode();
+    const showAns = Boolean(st.isLocked || st.revealAnswer);
     document.getElementById("hudMode").textContent = mode === "supabase" ? "تزامن حي عبر Supabase" : "وضع المحاكاة المحلي";
     document.getElementById("hudDot").className = "hud-dot" + (mode === "local" ? " local" : "");
     document.getElementById("hudCode").textContent = st.sessionCode;
+    const lnkDash = document.getElementById("lnkDash");
+    if (lnkDash) lnkDash.href = `./dashboard.html?code=${encodeURIComponent(st.sessionCode)}`;
 
-    const grades = BlackboardBridge.computeGrades(st);
+    const grades = BlackboardBridge.computeGrades(st, 100, 0, DATA.quiz.length);
     const activeCount = grades.filter((g) => g.participated).length;
     document.getElementById("hudCount").textContent = grades.length ? `${activeCount} / ${grades.length}` : `${activeCount}`;
 
     const btnLock = document.getElementById("btnLock");
-    btnLock.textContent = st.isLocked ? "فتح الإجابات (مقفل)" : "قفل الإجابات";
-    btnLock.className = "hud-btn" + (st.isLocked ? " danger" : "");
-    document.getElementById("btnReveal").textContent = st.revealAnswer ? "إخفاء الدليل والترجيح" : "إظهار الدليل والترجيح";
+    btnLock.textContent = st.isLocked ? "فتح الإجابات (جولة جديدة)" : "قفل الإجابات وكشف الصواب";
+    btnLock.className = "hud-btn " + (st.isLocked ? "danger" : "teal");
 
     const allResp = Object.values(st.responses || {});
 
     const warmResp = allResp.filter((r) => r.activity_id === "warmup");
     const wTotal = Math.max(1, warmResp.length);
+    let wRightTotal = 0;
+    const wPossible = warmResp.length * DATA.warmup.length;
+    warmResp.forEach((r) => {
+      const arr = Array.isArray(r.payload) ? r.payload : [];
+      DATA.warmup.forEach((item) => {
+        if (arr.includes(item.id) === item.ok) wRightTotal++;
+      });
+    });
+    const wRightPct = wPossible ? Math.round((wRightTotal / wPossible) * 100) : 0;
+
     document.getElementById("liveWarmCount").textContent = `${warmResp.length} مشارك`;
-    document.getElementById("liveWarmBars").innerHTML = DATA.warmup.map((item) => {
+    document.getElementById("liveWarmBars").innerHTML = (showAns && warmResp.length ? `
+      <div class="rw-banner" style="grid-column:1 / -1">
+        <div class="rw-chip ok">✓ نسبة الصواب في القاعة: ${wRightPct}%</div>
+        <div class="rw-chip bad">✗ نسبة الخطأ: ${100 - wRightPct}%</div>
+      </div>` : "") + DATA.warmup.map((item) => {
       const votes = warmResp.filter((r) => Array.isArray(r.payload) && r.payload.includes(item.id)).length;
       const pct = Math.round((votes / wTotal) * 100);
-      const hi = st.revealAnswer ? (item.ok ? "ok-hi" : "bad-hi") : "";
+      const hi = showAns ? (item.ok ? "ok-hi" : "bad-hi") : "";
+      const fillCls = showAns ? (item.ok ? "teal" : "bad") : "";
       return `
         <div class="live-bar-item ${hi}">
           <div class="live-bar-lbl">
-            <span>${item.lbl} ${st.revealAnswer ? (item.ok ? "✓" : "✗") : ""}</span>
+            <span>${item.lbl} ${showAns ? (item.ok ? "✓" : "✗") : ""}</span>
             <span>${votes} (${pct}%)</span>
           </div>
-          <div class="live-bar-track"><div class="live-bar-fill ${st.revealAnswer && item.ok ? "teal" : ""}" style="width:${pct}%"></div></div>
+          <div class="live-bar-track"><div class="live-bar-fill ${fillCls}" style="width:${pct}%"></div></div>
         </div>`;
     }).join("");
 
     const labResp = allResp.filter((r) => r.activity_id === "lab");
     const lTotal = Math.max(1, labResp.length);
+    let lRightTotal = 0;
+    const lPossible = labResp.length * DATA.labLiquids.length;
+    labResp.forEach((r) => {
+      const p = r.payload || {};
+      DATA.labLiquids.forEach((liq) => {
+        if (p[liq.id] === (liq.water ? "yes" : "no")) lRightTotal++;
+      });
+    });
+    const lRightPct = lPossible ? Math.round((lRightTotal / lPossible) * 100) : 0;
+
     document.getElementById("liveLabCount").textContent = `${labResp.length} مشارك`;
-    document.getElementById("liveLabBars").innerHTML = DATA.labLiquids.map((liq) => {
+    document.getElementById("liveLabBars").innerHTML = (showAns && labResp.length ? `
+      <div class="rw-banner" style="grid-column:1 / -1">
+        <div class="rw-chip ok">✓ نسبة الصواب في المختبر: ${lRightPct}%</div>
+        <div class="rw-chip bad">✗ نسبة الخطأ: ${100 - lRightPct}%</div>
+      </div>` : "") + DATA.labLiquids.map((liq) => {
       const yesCount = labResp.filter((r) => r.payload && r.payload[liq.id] === "yes").length;
       const pct = Math.round((yesCount / lTotal) * 100);
-      const hi = st.revealAnswer ? (liq.water ? "ok-hi" : "bad-hi") : "";
+      const hi = showAns ? (liq.water ? "ok-hi" : "bad-hi") : "";
+      const fillCls = showAns ? (liq.water ? "teal" : "bad") : "";
       return `
         <div class="live-bar-item ${hi}">
           <div class="live-bar-lbl">
-            <span>${liq.lbl} ${st.revealAnswer ? (liq.water ? "✓" : "✗") : ""}</span>
+            <span>${liq.lbl} ${showAns ? (liq.water ? "✓" : "✗") : ""}</span>
             <span>أجازوه: ${yesCount} (${pct}%)</span>
           </div>
-          <div class="live-bar-track"><div class="live-bar-fill ${st.revealAnswer && liq.water ? "teal" : ""}" style="width:${pct}%"></div></div>
+          <div class="live-bar-track"><div class="live-bar-fill ${fillCls}" style="width:${pct}%"></div></div>
         </div>`;
     }).join("");
 
@@ -1284,7 +1349,6 @@ svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
     navigator.clipboard.writeText(document.getElementById("qrUrlText").textContent).then(() => toast("تم نسخ رابط الانضمام"));
   };
   document.getElementById("btnLock").onclick = () => FiqhCore.toggleLock();
-  document.getElementById("btnReveal").onclick = () => FiqhCore.toggleReveal();
   document.getElementById("btnFS").onclick = () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     else document.exitFullscreen().catch(() => {});
