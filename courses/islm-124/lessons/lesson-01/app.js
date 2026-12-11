@@ -103,24 +103,27 @@
   });
 
   /* ---------------- ٢. تبويبات التمهيد المنهجي وشجرة الطهارة ---------------- */
-  const tabBtns = $$('[role="tab"]');
-  tabBtns.forEach((btn, idx) => {
-    const activate = targetBtn => {
-      tabBtns.forEach(b => {
-        const on = b === targetBtn;
-        b.setAttribute("aria-selected", String(on));
-        const panel = document.getElementById(b.getAttribute("aria-controls"));
-        if (panel) panel.hidden = !on;
+  $$('[role="tablist"]').forEach(tablist => {
+    const tabBtns = $$('[role="tab"]', tablist);
+    tabBtns.forEach((btn, idx) => {
+      const activate = targetBtn => {
+        tabBtns.forEach(b => {
+          const on = b === targetBtn;
+          b.setAttribute("aria-selected", String(on));
+          b.classList.toggle("active", on);
+          const panel = document.getElementById(b.getAttribute("aria-controls"));
+          if (panel) panel.hidden = !on;
+        });
+      };
+      btn.addEventListener("click", () => activate(btn));
+      btn.addEventListener("keydown", e => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const dir = e.key === "ArrowLeft" ? 1 : -1;
+          const next = tabBtns[(idx + dir + tabBtns.length) % tabBtns.length];
+          next.focus(); activate(next);
+        }
       });
-    };
-    btn.addEventListener("click", () => activate(btn));
-    btn.addEventListener("keydown", e => {
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        e.preventDefault();
-        const next = tabBtns[(idx + (e.key === "ArrowLeft" ? 1 : tabBtns.length - 1)) % tabBtns.length];
-        next.focus();
-        activate(next);
-      }
     });
   });
 
@@ -337,6 +340,58 @@
 
   bindHot("#treeSvg", "tree", TREE, "#treeInfo", d => `<h4>${d.h}</h4><p>${d.b}</p><p>${d.p}</p>`, "root");
   bindHot("#cmpSvg", "cmp", CMP, "#cmpInfo", d => `<h4>${d.h}</h4><p>${d.b}</p><p>${d.p}</p>`, "tahur");
+  const QULLA_HOT = {
+    drop: {
+      h: "أثر ملاقاة النجاسة للماء (مفتاح الباب)",
+      b: "إذا وقعت نجاسة في ماء ننظر أولاً إلى التغيّر (اللون أو الطعم أو الريح)؛ فإن تغيّر نجس بالإجماع، وإن لم يتغيّر ننظر: هل بلغ القلتين أو كان جارياً أم لا؟",
+      p: "القاعدة الجامعة: التغيّر يُنجّس مطلقاً (م٤)، وعدم التغيّر يُفرّق فيه بين الكثير والجاري (م٣) والقليل الراكد (م٥)."
+    },
+    small: {
+      h: "الماء القليل الراكد (دون القلتين — أقل من ١٦٠ لتراً)",
+      b: "في المعتمد بالمذهب (مسألة ٥): ينجس الماء القليل بمجرد مخالطة النجاسة ولو لم يتغيّر أحد أوصافه، لحديث ولوغ الكلب ومفهوم حديث القلتين.",
+      p: "وفي الرواية الثانية عن أحمد (واختيار ابن تيمية): لا ينجس إلا بالتغيّر، عملاً بعموم حديث بئر بضاعة."
+    },
+    large: {
+      h: "الماء الكثير (قلتان فأكثر — ١٦٠ إلى ٢٧٠ لتراً) والماء الجاري",
+      b: "لا ينجسه شيء بمجرد الملاقاة ما لم يتغيّر لونه أو طعمه أو ريحه، لحديث القلتين «لم يحمل الخبث» وحديث بئر بضاعة في الجاري (مسألة ٣).",
+      p: "تُقدّر القلتان بنحو ١٠٨ أرطال بالدمشقي (٥٠٠ رطل بالعراقي)، أي ما يقارب ٨ إلى ١٣ قارورة مياه كبيرة سعة ١٩ لتراً (مسألة ٦)."
+    },
+    change: {
+      h: "تغيّر أحد الأوصاف الثلاثة بالنجاسة (إجماع — مسألة ٤)",
+      b: "إذا تغيّر لون الماء أو طعمه أو ريحه بالنجاسة نجس على كل حال: قليلاً كان أو كثيراً، راكداً كان أو جارياً، وهذا محل إجماع بين أهل العلم.",
+      p: "استند الإمام أحمد إلى تحريم الميتة؛ فمتى ظهر طعمها أو ريحها في الماء فقد خالطته أجزاؤها المحرّمة."
+    }
+  };
+  const DOUBT_HOT = {
+    m8: {
+      h: "المسألة ٨: الشك في الطهارة والنجاسة",
+      b: "من تيقّن الطهارة وشك في طروء النجاسة (أو العكس) بنى على اليقين السابق ولم يلتفت إلى الشك الطارئ.",
+      p: "القاعدة الكبرى: «اليقين لا يزول بالشك»؛ والأصل في المياه والأشياء الطهارة."
+    },
+    m9: {
+      h: "المسألة ٩: خفاء موضع النجاسة في الثوب",
+      b: "إذا تيقّن إصابة النجاسة لثوبه وخفي موضعها (كأحد الكمّين) غسل القدر الذي يتيقّن معه إزالة النجاسة، وإن لم ينحصر غسل الثوب كله.",
+      p: "القاعدة الأصولية: «ما لا يتم الواجب إلا به فهو واجب»، فلا تبرأ الذمة إلا بيقين."
+    },
+    m10: {
+      h: "المسألة ١٠: اشتباه الماء الطاهر بالنجس",
+      b: "إذا اشتبه إناء ماء طهور بإناء نجس ولم يجد غيرهما: تركهما وتيمم على المعتمد في العدة (لئلا يتلوّث بالنجس).",
+      p: "وفي القول الثاني: يتحرّى بالعلامات والقرائن ويتوضأ بما غلب على ظنه طهارته."
+    },
+    m11: {
+      h: "المسألة ١١: اشتباه الطهور بالطاهر غير المطهّر",
+      b: "إذا اشتبه ماء طهور بماء طاهر (كمستعمل أو ماء ورد): توضأ من كل واحد منهما وضوءاً واحداً وصلى صلاة واحدة.",
+      p: "الفرق عن مسألة ١٠: كلا الإناءين طاهر لا يُنجّس البدن، فيتحقق رفع الحدث بيقين دون ضرر."
+    },
+    m12: {
+      h: "المسألة ١٢: اشتباه الثياب الطاهرة بالنجسة",
+      b: "صلى على المذهب في كل ثوب صلاةً بعدد الثياب النجسة وزاد صلاة واحدة (عدد النجس + ١) ليقطع بصحة صلاة واحدة على الأقل.",
+      p: "مثال: ثوبان نجسان + ثوبان طاهران ← يصلي ٣ صلوات في ٣ أثواب مختلفة. وفي القول الثاني: يتحرّى ويصلي مرة واحدة."
+    }
+  };
+  bindHot("#qullaSvg", "qulla", QULLA_HOT, "#qullaInfo", d => `<h4>${d.h}</h4><p>${d.b}</p><p>${d.p}</p>`, "large");
+  bindHot("#doubtSvg", "doubt", DOUBT_HOT, "#doubtInfo", d => `<h4>${d.h}</h4><p>${d.b}</p><p>${d.p}</p>`, "m8");
+
   bindHot("#srcSvg", "src", SRC, "#srcInfo", d =>
     `<h4>${d.h} <span class="badge mid">${d.tag}</span></h4><p>${d.p}</p><p><b>في واقعنا المعاصر:</b> ${d.now}</p>`, "rain");
 
@@ -467,7 +522,7 @@
     stepState[id] = b.dataset.dir === "1" ? Math.min(len, (stepState[id] ?? 1) + 1) : 1;
     drawSteps(id);
   }));
-  ["stepsA", "stepsB"].forEach(drawSteps);
+  $$(".steps[id]").forEach(el => drawSteps(el.id));
 
   /* ---------------- ٨. مختبر السوائل التفاعلي ---------------- */
   const LIQ_FALLBACK = [

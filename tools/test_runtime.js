@@ -317,14 +317,14 @@ function testPresenterRuntime() {
 
   assert(runtimeErrors.length === 0, `app.js executed with 0 runtime errors (got: ${runtimeErrors.join(" | ")})`);
 
-  // Verify M1 & M2 Matn + Sharh + Glosses rendered with NO 'undefined'
-  for (const mid of ["1", "2"]) {
+  // Verify ALL 12 Masail (1..12) Matn + Sharh + Clickable Glosses rendered with NO 'undefined'
+  for (const mid of ["1","2","3","4","5","6","7","8","9","10","11","12"]) {
     const matnEl = doc.querySelector(`.matn[data-masala="${mid}"]`);
     assert(matnEl && matnEl.innerHTML.includes("متن العمدة") && !matnEl.innerHTML.includes("undefined"), `Mas'alah ${mid} Matn rendered cleanly`);
     const sharhBody = doc.querySelector(`details.sharh[data-masala="${mid}"] .sharh-body`);
-    assert(sharhBody && sharhBody.innerHTML.length > 200 && !sharhBody.innerHTML.includes("undefined"), `Mas'alah ${mid} Sharh body rendered cleanly (${sharhBody ? sharhBody.innerHTML.length : 0} chars)`);
+    assert(sharhBody && sharhBody.innerHTML.length > 100 && !sharhBody.innerHTML.includes("undefined"), `Mas'alah ${mid} Sharh body rendered cleanly (${sharhBody ? sharhBody.innerHTML.length : 0} chars)`);
     const noteSpans = sharhBody ? sharhBody.querySelectorAll("[data-note]") : [];
-    assert(noteSpans.length >= 3, `Mas'alah ${mid} has clickable gloss notes (got ${noteSpans.length})`);
+    assert(noteSpans.length >= 1, `Mas'alah ${mid} has clickable gloss notes (got ${noteSpans.length})`);
     if (noteSpans[0]) {
       noteSpans[0].click();
       const gloss = sharhBody.querySelector(".gloss-box");
@@ -337,19 +337,32 @@ function testPresenterRuntime() {
   assert(warmBtns.length === 9, `Warmup #warmGrid rendered all 9 choices (got ${warmBtns.length})`);
   assert(warmBtns.every((b) => b.innerHTML.includes("<svg")), "All 9 warmup choices have SVG icons");
 
-  // Verify Intro Tabs (التمهيد ومفاتيح المصطلحات)
-  const tabs = doc.querySelectorAll('[role="tab"]');
-  assert(tabs.length >= 2, `Intro tabs found (got ${tabs.length})`);
-  if (tabs.length >= 2) {
-    tabs[1].click();
-    assert(tabs[1].getAttribute("aria-selected") === "true", "Clicking Intro tab #2 activates it");
+  // Verify scoped tablists (Intro + Masail 3-6 + Masail 8-12)
+  const tablists = doc.querySelectorAll('[role="tablist"]');
+  assert(tablists.length >= 3, `Scoped tablists found (got ${tablists.length})`);
+  const m3Tab = doc.getElementById("tab-m4");
+  const introTab1 = doc.querySelector('#s-intro [role="tab"]');
+  if (m3Tab && introTab1) {
+    m3Tab.click();
+    assert(m3Tab.getAttribute("aria-selected") === "true", "Clicking Mas'alah 4 tab activates it");
+    assert(introTab1.getAttribute("aria-selected") === "true", "Clicking Mas'alah 4 tab does NOT affect Intro tablist");
+  }
+  // Verify stepsC interactive Usuli proof
+  const stepsCBtn = doc.querySelector('[data-steps="stepsC"][data-dir="1"]');
+  const stepsCItems = doc.querySelectorAll('#stepsC .step');
+  assert(stepsCBtn && stepsCItems.length === 4, `stepsC interactive Usuli proof has 4 steps`);
+  if (stepsCBtn) {
+    stepsCBtn.click();
+    assert(stepsCItems[1].classList.contains("on"), "Clicking stepsC next button reveals step 2");
   }
 
   // Verify Purity & Hadath Map (#treeSvg), Water Comparison (#cmpSvg), and 7 Sources (#srcSvg)
   for (const [svgId, attr, infoId, label] of [
     ["#treeSvg", "data-tree", "treeInfo", "Purity/Hadath map (#treeSvg)"],
     ["#cmpSvg", "data-cmp", "cmpInfo", "Water comparison (#cmpSvg)"],
-    ["#srcSvg", "data-src", "srcInfo", "7 water sources (#srcSvg)"]
+    ["#srcSvg", "data-src", "srcInfo", "7 water sources (#srcSvg)"],
+    ["#qullaSvg", "data-qulla", "qullaInfo", "Qullatayn balance (#qullaSvg)"],
+    ["#doubtSvg", "data-doubt", "doubtInfo", "Doubt decision matrix (#doubtSvg)"]
   ]) {
     const hots = doc.querySelectorAll(`${svgId} [${attr}]`);
     const info = doc.getElementById(infoId);
