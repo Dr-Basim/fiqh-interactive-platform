@@ -9,6 +9,7 @@
 <script src="./config.js"></script>
 <script src="./core/js/fiqh-core.js"></script>
 <script src="./core/js/blackboard-bridge.js"></script>
+  <script src="./courses/islm-124/lessons/lesson-01/lesson.js"></script>
 <style>
 .topbar {
   background: linear-gradient(135deg, var(--tu-navy), #1e2470);
@@ -141,7 +142,7 @@ th { background: var(--surface-2); color: var(--tu-navy); }
   <section class="honor-box" id="honorSection">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
       <div>
-        <h2 style="margin:0;color:#111144">🏆 المتميزون في التقويم الختامي (إجابة كاملة ١٠٠٪ — ٨/٨)</h2>
+        <h2 style="margin:0;color:#111144">🏆 المتميزون في التقويم الختامي (إجابة كاملة ١٠٠٪ — ١٠/١٠)</h2>
         <small style="color:#4A5073">يُحتسب التميّز حصراً من أسئلة المراجعة بعد الدرس (دون التهيئة القبلية أو المختبر) ويُحفظ تلقائياً لمكافأتهم.</small>
       </div>
       <div class="row" style="margin-top:0">
@@ -275,9 +276,10 @@ th { background: var(--surface-2); color: var(--tu-navy); }
     btnLock.textContent = st.isLocked ? "فتح الإجابات (جولة جديدة)" : "قفل الإجابات وكشف الصواب";
     btnLock.className = "btn " + (st.isLocked ? "danger" : "teal");
 
+    const QUIZ_TOTAL = (window.LESSON_01_DATA && Array.isArray(window.LESSON_01_DATA.quiz)) ? window.LESSON_01_DATA.quiz.length : 10;
     const wPart = Number(document.getElementById("wPart").value || 100);
     const wBonus = Number(document.getElementById("wBonus").value || 0);
-    const rows = BlackboardBridge.computeGrades(st, wPart, wBonus, 8);
+    const rows = BlackboardBridge.computeGrades(st, wPart, wBonus, QUIZ_TOTAL);
     const honors = rows.filter((r) => r.isHonorRoll);
 
     const total = rows.length;
@@ -291,8 +293,8 @@ th { background: var(--surface-2); color: var(--tu-navy); }
       <div class="kpi"><small>المتميزون في التقويم الختامي (١٠٠٪)</small><strong style="color:#B77900">${honors.length}</strong></div>`;
 
     document.getElementById("honorChips").innerHTML = honors.length
-      ? honors.map((h) => `<span class="honor-chip">🏆 ${h.name} (${h.student_id}) — ٨/٨</span>`).join("")
-      : `<span style="font-size:13.5px;color:#4A5073">لم يحقق أي طالب الإجابة الكاملة (٨/٨) في التقويم الختامي بعد.</span>`;
+      ? honors.map((h) => `<span class="honor-chip">🏆 ${h.name} (${h.student_id}) — ${h.quizCorrect}/${h.quizTotal}</span>`).join("")
+      : `<span style="font-size:13.5px;color:#4A5073">لم يحقق أي طالب الإجابة الكاملة (${QUIZ_TOTAL}/${QUIZ_TOTAL}) في التقويم الختامي بعد.</span>`;
 
     const filtered = rows.filter((r) =>
       currentFilter === "all" ? true
@@ -378,14 +380,14 @@ th { background: var(--surface-2); color: var(--tu-navy); }
   };
 
   document.getElementById("btnCopyHonors").onclick = () => {
-    const honors = BlackboardBridge.getHonorRoll(FiqhCore.getState(), 8);
+    const honors = BlackboardBridge.getHonorRoll(FiqhCore.getState(), (window.LESSON_01_DATA && window.LESSON_01_DATA.quiz ? window.LESSON_01_DATA.quiz.length : 10));
     if (!honors.length) { toast("لا يوجد متميزون للنسخ بعد"); return; }
-    const txt = honors.map((h, i) => `${i + 1}. ${h.name} (${h.student_id}) — 8/8`).join("\n");
+    const txt = honors.map((h, i) => `${i + 1}. ${h.name} (${h.student_id}) — ${h.quizCorrect}/${h.quizTotal}`).join("\n");
     navigator.clipboard.writeText(txt).then(() => toast("تم نسخ قائمة المتميزين ✓"));
   };
 
   document.getElementById("btnExportHonors").onclick = () => {
-    const csv = BlackboardBridge.exportHonorRollCSV(FiqhCore.getState(), 8);
+    const csv = BlackboardBridge.exportHonorRollCSV(FiqhCore.getState(), (window.LESSON_01_DATA && window.LESSON_01_DATA.quiz ? window.LESSON_01_DATA.quiz.length : 10));
     downloadText(`honor-roll-${FiqhCore.getState().sessionCode}.csv`, csv);
     toast("تم تصدير قائمة المتميزين (CSV) ✓");
   };
@@ -394,7 +396,7 @@ th { background: var(--surface-2); color: var(--tu-navy); }
     const wPart = Number(document.getElementById("wPart").value || 100);
     const wBonus = Number(document.getElementById("wBonus").value || 0);
     const title = document.getElementById("colTitle").value.trim() || "مشاركة الدرس الأول [Total Pts: 100 Score]";
-    const csv = BlackboardBridge.exportBlackboardCSV(FiqhCore.getState(), title, wPart, wBonus, 8);
+    const csv = BlackboardBridge.exportBlackboardCSV(FiqhCore.getState(), title, wPart, wBonus, (window.LESSON_01_DATA && window.LESSON_01_DATA.quiz ? window.LESSON_01_DATA.quiz.length : 10));
     downloadText(`blackboard-grades-${FiqhCore.getState().sessionCode}.csv`, csv);
     toast("تم تصدير ملف الدرجات الجاهز للبلاك بورد ✓");
   };

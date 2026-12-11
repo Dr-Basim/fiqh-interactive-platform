@@ -65,7 +65,7 @@ window.BlackboardBridge = {
    * - كل طالب شارك في أي نشاط يحصل على درجة المشاركة كاملة (سواء أصاب أم أخطأ).
    * - التميّز (لوحة المتميزين ١٠٠٪) يُحتسب حصراً من أسئلة التقويم الختامي بعد الدرس (q1..qN) دون التهيئة أو المختبر.
    */
-  computeGrades(state, participationWeight = 100, bonusPoints = 0, quizTotal = 8) {
+  computeGrades(state, participationWeight = 100, bonusPoints = 0, quizTotal = 10) {
     const allResponses = Object.values(state.responses || {});
     const roster = Array.isArray(state.roster) ? [...state.roster] : [];
     const knownIds = new Set(roster.map((s) => s.student_id));
@@ -82,7 +82,7 @@ window.BlackboardBridge = {
       }
     });
 
-    const qTotal = Number(quizTotal || 8);
+    const qTotal = Number(quizTotal || 10);
 
     return roster.map((st) => {
       const mine = allResponses.filter((r) => r.student_id === st.student_id);
@@ -112,11 +112,11 @@ window.BlackboardBridge = {
     });
   },
 
-  getHonorRoll(state, quizTotal = 8) {
+  getHonorRoll(state, quizTotal = 10) {
     return this.computeGrades(state, 100, 0, quizTotal).filter((r) => r.isHonorRoll);
   },
 
-  exportBlackboardCSV(state, columnTitle = "مشاركة الدرس الأول [Total Pts: 100 Score]", participationWeight = 100, bonusPoints = 0, quizTotal = 8) {
+  exportBlackboardCSV(state, columnTitle = "مشاركة الدرس الأول [Total Pts: 100 Score]", participationWeight = 100, bonusPoints = 0, quizTotal = 10) {
     const rows = this.computeGrades(state, participationWeight, bonusPoints, quizTotal);
     const header = `"Last Name","First Name","Username","Student ID","${columnTitle}"`;
     const body = rows.map((r) => {
@@ -128,7 +128,7 @@ window.BlackboardBridge = {
     return "\uFEFF" + [header, ...body].join("\r\n");
   },
 
-  exportHonorRollCSV(state, quizTotal = 8) {
+  exportHonorRollCSV(state, quizTotal = 10) {
     const honors = this.getHonorRoll(state, quizTotal);
     const header = '"الرقم الجامعي","اسم الطالب","اسم المستخدم","نتيجة التقويم الختامي","النسبة","كود القاعة"';
     const body = honors.map((r) =>
