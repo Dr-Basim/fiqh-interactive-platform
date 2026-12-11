@@ -413,8 +413,8 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
             ${["1", "2", "7"].map((k) => `<button type="button" class="tab-pill ${activeMasalaTab === k ? "active" : ""}" data-mt="${k}">مسألة ${DATA.text.masail[k].num}</button>`).join("")}
           </div>
           <div class="matn-box">(${m.num}) ${m.matn}</div>
-          <div class="sharh-box">${m.sharh.map((p) => `<p style="margin:0 0 8px">${p}</p>`).join("")}</div>
-          ${m.notes.map((n) => `<div class="note-drawer"><strong>${n.title}:</strong> ${n.body}</div>`).join("")}
+          <div class="sharh-box">${(Array.isArray(m.sharh) ? m.sharh : []).map((p) => `<p style="margin:0 0 8px">${Array.isArray(p) ? p.map((seg) => seg[1]).join("") : p}</p>`).join("")}</div>
+          ${(Array.isArray(m.notes) ? m.notes : Object.values(m.notes || {})).map((n) => `<div class="note-drawer"><strong>${n.title}:</strong> ${n.body}</div>`).join("")}
         </div>`;
     } else if (station === 3) {
       let labRight = 0;

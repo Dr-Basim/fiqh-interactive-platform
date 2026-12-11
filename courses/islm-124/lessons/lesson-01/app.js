@@ -5,7 +5,11 @@
  */
 (() => {
   "use strict";
-  const T = window.LESSON_TEXT;
+  const DATA = window.LESSON_01_DATA || {};
+  const T = window.LESSON_TEXT || DATA.text || { kitab: "كتاب الطهارة", bab: "باب أحكام المياه", masail: {} };
+  const safeRun = (label, fn) => {
+    try { fn(); } catch (err) { console.error("[fiqh app.js] Error in " + label + ":", err); }
+  };
   const SCORM = window.SCORM_BRIDGE || null;
   const isInteractive = document.documentElement.dataset.pageMode === "interactive";
 
@@ -25,6 +29,7 @@
   const quizState = (scormSaved.q && typeof scormSaved.q === "object") ? { ...scormSaved.q } : store.get("quiz2", {});
 
   /* ---------------- ١. عرض نص المتن والشرح (حرفيًّا) + عدسة التحليل والهامش ---------------- */
+  safeRun("matn-sharh", () => {
   $$(".matn[data-masala]").forEach(el => {
     const m = T.masail[el.dataset.masala];
     if (!m) return;
@@ -37,14 +42,17 @@
     const body = $(".sharh-body", el);
     if (!m || !body) return;
 
-    const paragraphsHTML = m.sharh.map(par =>
-      "<p>" + par.map(([type, text, noteId]) => {
-        const allowNote = !isInteractive && Boolean(noteId);
-        const cls = [type !== "txt" ? `seg-${type}` : "", allowNote ? "has-note" : ""].filter(Boolean).join(" ");
-        const attrs = allowNote ? ` tabindex="0" role="button" data-note="${esc(noteId)}"` : "";
-        return cls ? `<span class="${cls}"${attrs}>${esc(text)}</span>` : esc(text);
-      }).join("") + "</p>"
-    ).join("");
+    const paragraphsHTML = (Array.isArray(m.sharh) ? m.sharh : []).map(par => {
+      if (Array.isArray(par)) {
+        return "<p>" + par.map(([type, text, noteId]) => {
+          const allowNote = !isInteractive && Boolean(noteId);
+          const cls = [type !== "txt" ? `seg-${type}` : "", allowNote ? "has-note" : ""].filter(Boolean).join(" ");
+          const attrs = allowNote ? ` tabindex="0" role="button" data-note="${esc(noteId)}"` : "";
+          return cls ? `<span class="${cls}"${attrs}>${esc(text)}</span>` : esc(text);
+        }).join("") + "</p>";
+      }
+      return "<p>" + esc(par) + "</p>";
+    }).join("");
 
     const glossHTML = isInteractive
       ? ""
@@ -52,9 +60,12 @@
         `<span class="muted">انقر على أي عبارة تحتها تنقيط في نص الشرح لفتح بيانها اللغوي أو الأصولي دون المساس بحروف النص.</span>` +
         `</div>`;
 
+    const kitabLbl = T.kitab || "كتاب الطهارة";
+    const babLbl = T.bab || "باب أحكام المياه";
+    const pageLbl = m.page ? `، ص${esc(m.page)}` : "";
     body.innerHTML = paragraphsHTML + glossHTML +
       `<div class="source-note">` +
-      `<span>المصدر: العدة شرح العمدة، ${esc(T.kitab)}، ${esc(T.bab)}، ص${esc(m.page)}</span>` +
+      `<span>المصدر: العدة شرح العمدة، ${esc(kitabLbl)}، ${esc(babLbl)}${pageLbl}</span>` +
       `<span>النص مطابق للأصل حرفيًّا</span>` +
       `</div>`;
 
@@ -87,6 +98,8 @@
         $$("[data-set-lens]", el).forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       });
     });
+  });
+
   });
 
   /* ---------------- ٢. تبويبات التمهيد المنهجي وشجرة الطهارة ---------------- */
@@ -171,9 +184,11 @@
     milk: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h24v8l6 10v34a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V22l6-10z" fill="#FFFFFF" stroke="#7C86A8" stroke-width="2.5"/><path d="M14 30h36v12H14z" fill="#4056E3"/></svg>`,
     solvent: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="14" width="32" height="46" rx="5" fill="#E5E7F0" stroke="#7C86A8" stroke-width="2.5"/><rect x="26" y="6" width="12" height="8" rx="2" fill="#C2312F"/><path d="M24 34h16l-8 14z" fill="#FFB300" stroke="#8A4B0F" stroke-width="1.5"/></svg>`
   };
+  ICON.desal = ICON.tap;
+  ICON.alcohol = ICON.sanitizer;
 
   /* ---------------- ٤. التهيئة القبلية ومراجعتها ---------------- */
-  const WARM = [
+  const WARM_FALLBACK = [
     { id: "rain", lbl: "ماء المطر", ok: true, why: "نزل من السماء وبقي على أصل خلقته (م١)." },
     { id: "sea", lbl: "ماء البحر", ok: true, why: "نبع من الأرض على أصل خلقته، و«هو الطهور ماؤه»." },
     { id: "tap", lbl: "ماء الشبكة المحلّى", ok: true, why: "أصله ماء بحر طهور وبقي عليه اسم الماء المطلق." },
@@ -184,6 +199,7 @@
     { id: "juice", lbl: "عصير البرتقال", ok: false, why: "مائع معتصر من الفاكهة غير الماء (م٢)." },
     { id: "tea", lbl: "الشاي المطبوخ", ok: false, why: "طُبخ فيه غير طهور فسلب طهوريته (يمهّد لمسألة ٧)." }
   ];
+  const WARM = (Array.isArray(DATA.warmup) && DATA.warmup.length) ? DATA.warmup : WARM_FALLBACK;
   const warmGrid = $("#warmGrid");
   const pickHTML = (it, extra = "") => `${ICON[it.id] || ""}<span class="lbl">${it.lbl}</span>${extra}`;
 
@@ -218,7 +234,7 @@
         d.className = "pick " + (it.ok ? "right" : "wrong");
         d.innerHTML = pickHTML(
           it,
-          `<span class="why">${it.why}</span>` +
+          `<span class="why">${it.why || ""}</span>` +
           `<span class="badge ${chosen === it.ok ? "ok" : "no"}">${chosen ? "اخترتَه" : "لم تختره"} ${chosen === it.ok ? "✓" : "✗"}</span>`
         );
         box.appendChild(d);
@@ -454,7 +470,7 @@
   ["stepsA", "stepsB"].forEach(drawSteps);
 
   /* ---------------- ٨. مختبر السوائل التفاعلي ---------------- */
-  const LIQ = [
+  const LIQ_FALLBACK = [
     { id: "tap", lbl: "ماء الشبكة المحلّى", water: true },
     { id: "sea", lbl: "ماء البحر", water: true },
     { id: "zamzam", lbl: "ماء زمزم", water: true },
@@ -464,6 +480,7 @@
     { id: "milk", lbl: "اللبن / الحليب", water: false },
     { id: "solvent", lbl: "مذيب التنظيف الجاف", water: false }
   ];
+  const LIQ = (Array.isArray(DATA.labLiquids) && DATA.labLiquids.length) ? DATA.labLiquids : LIQ_FALLBACK;
   let labLiq = null, labAct = null;
   const labGrid = $("#labLiquids");
   if (labGrid) {
@@ -520,7 +537,7 @@
   }
 
   /* ---------------- ٩. التقويم الذاتي + تتبع المحطات + ربط SCORM بالبلاك بورد ---------------- */
-  const QUIZ = [
+  const QUIZ_FALLBACK = [
     {
       lo: "1.1",
       q: "ما الحدّ الدقيق لـ«الطَّهُور» كما قرّره الشارح في المسألة الأولى؟",
@@ -604,6 +621,7 @@
     }
   ];
 
+  const QUIZ = (Array.isArray(DATA.quiz) && DATA.quiz.length) ? DATA.quiz : QUIZ_FALLBACK;
   const quiz = $("#quiz");
   if (quiz) {
     QUIZ.forEach((item, qi) => {

@@ -30,8 +30,11 @@ def main():
         item = masail[k]
         matn = norm(item["matn"])
         # For masala 7, matn joins 3 parenthesized clauses; verify each clause & every sharh paragraph verbatim
+        def para_str(p):
+            return "".join(seg[1] for seg in p) if isinstance(p, list) else str(p)
+
         if k == "7":
-            for part in re.findall(r"\(([^)]+)\)", item["sharh"][0]):
+            for part in re.findall(r"\(([^)]+)\)", para_str(item["sharh"][0])):
                 if norm(part) not in full_book:
                     print(f"FAIL: مسألة {k} (متن): غير مطابق")
                     failed = True
@@ -41,7 +44,7 @@ def main():
                 failed = True
 
         for idx, para in enumerate(item["sharh"], 1):
-            if norm(para) not in full_book:
+            if norm(para_str(para)) not in full_book:
                 print(f"FAIL: مسألة {k} (شرح فقرة {idx}): غير مطابق")
                 failed = True
 
