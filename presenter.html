@@ -1,16 +1,17 @@
-<!doctype html>
-<html lang="ar" dir="rtl" data-page-mode="full">
+<!DOCTYPE html>
+
+<html data-page-mode="full" dir="rtl" lang="ar">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="light" name="color-scheme"/>
 <script>try{if(!localStorage.getItem("fiqh01:color-scheme"))localStorage.setItem("fiqh01:color-scheme","light");}catch{}</script>
 <title>شاشة العرض للأستاذ (البروجكتر) — باب أحكام المياه | جامعة طيبة</title>
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="./courses/islm-124/lessons/lesson-01/style.css">
+<link href="./manifest.webmanifest" rel="manifest"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="./courses/islm-124/lessons/lesson-01/style.css" rel="stylesheet"/>
 <style>
 /* ===== بنية شاشة البروجكتر الأحادية (100vh Zero-Overlap Stage) ===== */
 html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
@@ -244,767 +245,622 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 </style>
 </head>
 <body>
-
 <div class="live-hud" id="liveHud">
-  <div class="live-hud-row">
-    <div class="hud-group">
-      <span class="hud-pill"><span class="hud-dot" id="hudDot"></span><span id="hudMode">جاري الاتصال...</span></span>
-      <span class="hud-pill">كود القاعة: <strong id="hudCode" style="font-size:15px;letter-spacing:2px">----</strong></span>
-      <span class="hud-pill">المشاركون: <strong id="hudCount">0</strong></span>
-    </div>
-    <div class="hud-group">
-      <button type="button" class="hud-btn primary" id="btnQR">رمز QR للطلاب</button>
-      <button type="button" class="hud-btn teal" id="btnLock">قفل الإجابات وكشف الصواب</button>
-      <button type="button" class="hud-btn" id="btnTheme" aria-pressed="false">المظهر الداكن</button>
-      <button type="button" class="hud-btn" id="btnFont" title="تكبير حجم الخط">أ+</button>
-      <button type="button" class="hud-btn" id="btnFS">ملء الشاشة</button>
-      <a class="hud-btn" id="lnkDash" href="./dashboard.html" target="_blank">لوحة الأستاذ</a>
-      <button type="button" class="hud-btn" id="btnReset">تصفير الإجابات</button>
-    </div>
-  </div>
-  <div class="hud-slides">
-    <button type="button" class="hud-btn" id="btnSlidePrev">→ السابق</button>
-    <div class="hud-slide-pills" id="hudSlides"></div>
-    <button type="button" class="hud-btn primary" id="btnSlideNext">التالي ←</button>
-  </div>
+<div class="live-hud-row">
+<div class="hud-group">
+<span class="hud-pill"><span class="hud-dot" id="hudDot"></span><span id="hudMode">جاري الاتصال...</span></span>
+<span class="hud-pill">كود القاعة: <strong id="hudCode" style="font-size:15px;letter-spacing:2px">----</strong></span>
+<span class="hud-pill">المشاركون: <strong id="hudCount">0</strong></span>
 </div>
-
+<div class="hud-group">
+<button class="hud-btn primary" id="btnQR" type="button">رمز QR للطلاب</button>
+<button class="hud-btn teal" id="btnLock" type="button">قفل الإجابات وكشف الصواب</button>
+<button aria-pressed="false" class="hud-btn" id="btnTheme" type="button">المظهر الداكن</button>
+<button class="hud-btn" id="btnFont" title="تكبير حجم الخط" type="button">أ+</button>
+<button class="hud-btn" id="btnFS" type="button">ملء الشاشة</button>
+<a class="hud-btn" href="./dashboard.html" id="lnkDash" target="_blank">لوحة الأستاذ</a>
+<button class="hud-btn" id="btnReset" type="button">تصفير الإجابات</button>
+</div>
+</div>
+<div class="hud-slides">
+<button class="hud-btn" id="btnSlidePrev" type="button">→ السابق</button>
+<div class="hud-slide-pills" id="hudSlides"></div>
+<button class="hud-btn primary" id="btnSlideNext" type="button">التالي ←</button>
+</div>
+</div>
 <div class="stage-viewport" id="stageViewport">
-
-
 <!-- ================= الشريط العلوي بهوية جامعة طيبة ================= -->
-
-
 <main id="main">
-
 <!-- ================= ١. غلاف الدرس ================= -->
-<section class="slide" id="s-hero" aria-label="غلاف الدرس">
-  <!-- @ONLY:FULL -->
-  <div class="hero">
-    <div class="crumbs">المحاضرة الأولى · كتاب الطهارة · العدة شرح العمدة (نسخة الشرح والمراجعة الكاملة)</div>
-    <h1>باب أحكام المياه</h1>
-    <p>رحلة تأصيلية تطبيقية تنطلق من نصّ «العمدة» وشرح «العدة» لفهم حقيقة الماء الطهور، ومصادره، واختصاصه برفع الأحداث وإزالة الأنجاس، وتنزيل أحكامه على مستجدات حياتنا المعاصرة.</p>
-    <div class="meta">
-      <span>النموذج التجريبي: المسألتان (١) و(٢)</span>
-      <span>المستوى الثاني · بكالوريوس الدراسات الإسلامية</span>
-      <span>دمج المتن والشرح والتأصيل بالواقع</span>
-    </div>
-    <svg class="hero-art" viewBox="0 0 300 300" aria-hidden="true">
-      <defs>
-        <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#84ECFF"/><stop offset="0.6" stop-color="#00AEDA"/><stop offset="1" stop-color="#0A8E6E"/>
-        </linearGradient>
-        <clipPath id="dropClip"><path d="M150 28 C150 28 68 130 68 186 a82 82 0 0 0 164 0 C232 130 150 28 150 28Z"/></clipPath>
-      </defs>
-      <path d="M150 28 C150 28 68 130 68 186 a82 82 0 0 0 164 0 C232 130 150 28 150 28Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.85)" stroke-width="3"/>
-      <g clip-path="url(#dropClip)">
-        <g class="wave">
-          <path d="M0 186 q20 -14 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V300 H0Z" fill="url(#hg)" opacity=".92"/>
-        </g>
-      </g>
-      <path d="M116 158 q-12 24 -5 48" stroke="#fff" stroke-width="6.5" stroke-linecap="round" fill="none" opacity=".72"/>
-      <circle cx="246" cy="72" r="6" fill="#fff" opacity=".7"/><circle cx="62" cy="96" r="4.5" fill="#fff" opacity=".6"/>
-    </svg>
-  </div>
-  <p class="teacher">إضاءة تدريسية للأستاذ: افتتح المحاضرة بسؤال قريب من حياة الطالب: «كم صورة من صور الماء والسوائل مرّت بك منذ استيقاظك اليوم؟ وأيّها يصلح لطهارة صلاتك؟» ثم وجّه الطلاب إلى التهيئة التفاعلية في أجهزتهم.</p>
-  <!-- @ENDONLY:FULL -->
-
-  
+<section aria-label="غلاف الدرس" class="slide" id="s-hero">
+<!-- @ONLY:FULL -->
+<div class="hero">
+<div class="crumbs">المحاضرة الأولى · كتاب الطهارة · العدة شرح العمدة (نسخة الشرح والمراجعة الكاملة)</div>
+<h1>باب أحكام المياه</h1>
+<p>رحلة تأصيلية تطبيقية تنطلق من نصّ «العمدة» وشرح «العدة» لفهم حقيقة الماء الطهور، ومصادره، واختصاصه برفع الأحداث وإزالة الأنجاس، وتنزيل أحكامه على مستجدات حياتنا المعاصرة.</p>
+<div class="meta">
+<span>النموذج التجريبي: المسألتان (١) و(٢)</span>
+<span>المستوى الثاني · بكالوريوس الدراسات الإسلامية</span>
+<span>دمج المتن والشرح والتأصيل بالواقع</span>
+</div>
+<svg aria-hidden="true" class="hero-art" viewbox="0 0 300 300">
+<defs>
+<lineargradient id="hg" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0" stop-color="#84ECFF"></stop><stop offset="0.6" stop-color="#00AEDA"></stop><stop offset="1" stop-color="#0A8E6E"></stop>
+</lineargradient>
+<clippath id="dropClip"><path d="M150 28 C150 28 68 130 68 186 a82 82 0 0 0 164 0 C232 130 150 28 150 28Z"></path></clippath>
+</defs>
+<path d="M150 28 C150 28 68 130 68 186 a82 82 0 0 0 164 0 C232 130 150 28 150 28Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.85)" stroke-width="3"></path>
+<g clip-path="url(#dropClip)">
+<g class="wave">
+<path d="M0 186 q20 -14 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V300 H0Z" fill="url(#hg)" opacity=".92"></path>
+</g>
+</g>
+<path d="M116 158 q-12 24 -5 48" fill="none" opacity=".72" stroke="#fff" stroke-linecap="round" stroke-width="6.5"></path>
+<circle cx="246" cy="72" fill="#fff" opacity=".7" r="6"></circle><circle cx="62" cy="96" fill="#fff" opacity=".6" r="4.5"></circle>
+</svg>
+</div>
+<p class="teacher">إضاءة تدريسية للأستاذ: افتتح المحاضرة بسؤال قريب من حياة الطالب: «كم صورة من صور الماء والسوائل مرّت بك منذ استيقاظك اليوم؟ وأيّها يصلح لطهارة صلاتك؟» ثم وجّه الطلاب إلى التهيئة التفاعلية في أجهزتهم.</p>
+<!-- @ENDONLY:FULL -->
 </section>
-
 <!-- @ONLY:FULL -->
 <!-- ================= ٢. نواتج التعلم ومفتاح منهجية العرض ================= -->
-<section class="slide" id="s-goals" aria-labelledby="t-goals">
-  <h2 class="section-title" id="t-goals">نواتج التعلم المستهدفة ومنهجية القراءة <span class="chip teal">توصيف المقرر ISLM 124</span></h2>
-  <div class="card">
-    <ul class="outcomes">
-      <li><span class="lo-code">1.1</span><span>تعرّف <b>الطهارة</b> و<b>الحدث</b> بنوعيه و<b>الماء الطهور</b>، وتفرّق بدقة بين أقسام المياه الثلاثة: الطهور، والطاهر، والنجس.</span></li>
-      <li><span class="lo-code">1.2</span><span>تبيّن وظيفة الماء الطهور في <b>رفع الأحداث</b> و<b>إزالة النجاسات</b>، وتستعرض حكم الطهارة بالمائعات غير الماء.</span></li>
-      <li><span class="lo-code teal">تأصيل</span><span>تستخلص من نص «العدة» <b>الأدلة</b> من الكتاب والسنة والقياس، و<b>وجه الدلالة</b>، و<b>القواعد الأصولية</b> الحاكمة للمسألتين.</span></li>
-      <li><span class="lo-code">2.1</span><span>تربط عناصر المسألتين في خريطة مفاهيمية منظّمة تمهّد لما بعدها من مسائل الباب.</span></li>
-      <li><span class="lo-code">2.2</span><span>تُنزّل الأحكام الفقهية على الوقائع المعاصرة: مياه التحلية، والمياه المعدنية، والمعقمات الطبية، ومغاسل التنظيف الجاف.</span></li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <h3 class="layer-title" style="margin-top:0">كيف صُمّم هذا المنتج حول نصّ الكتاب؟</h3>
-    <p class="muted" style="margin-top:0">الأصل المحفوظ هو نصّ الكتاب بعبارته الدقيقة دون تصرّف: <b>متن «العمدة»</b> للإمام موفق الدين ابن قدامة المقدسي (ت ٦٢٠هـ) في لوحة الصدارة، يليه <b>شرح «العدة»</b> للإمام بهاء الدين المقدسي (ت ٦٢٤هـ) مع عدسة تحليلية تفاعلية وهوامش بيانية تُظهر المعنى دون أن تمسّ حرفًا من النص، وكل فائدة أو نازلة من خارج الكتاب مُفرَدة في بطاقة موسومة بوضوح.</p>
-    <div class="legend">
-      <span><i style="background:var(--matn-bg);border:2px solid var(--accent)"></i>متن العمدة (حرفيًّا)</span>
-      <span><i style="background:var(--sharh-bg);border-inline-start:4px solid var(--hadith)"></i>شرح العدة (حرفيًّا)</span>
-      <span><i style="background:var(--quran)"></i>آية قرآنية</span>
-      <span><i style="background:var(--hadith)"></i>حديث نبوي</span>
-      <span><i style="background:var(--key-bg)"></i>تعريف أو قاعدة أصولية</span>
-      <span><i style="background:var(--enrich-bg);border:2px dashed var(--enrich)"></i>تمهيد أو إثراء معاصر (خارج نص الكتاب)</span>
-    </div>
-  </div>
+<section aria-labelledby="t-goals" class="slide" id="s-goals">
+<h2 class="section-title" id="t-goals">نواتج التعلم المستهدفة ومنهجية القراءة <span class="chip teal">توصيف المقرر ISLM 124</span></h2>
+<div class="card">
+<ul class="outcomes">
+<li><span class="lo-code">1.1</span><span>تعرّف <b>الطهارة</b> و<b>الحدث</b> بنوعيه و<b>الماء الطهور</b>، وتفرّق بدقة بين أقسام المياه الثلاثة: الطهور، والطاهر، والنجس.</span></li>
+<li><span class="lo-code">1.2</span><span>تبيّن وظيفة الماء الطهور في <b>رفع الأحداث</b> و<b>إزالة النجاسات</b>، وتستعرض حكم الطهارة بالمائعات غير الماء.</span></li>
+<li><span class="lo-code teal">تأصيل</span><span>تستخلص من نص «العدة» <b>الأدلة</b> من الكتاب والسنة والقياس، و<b>وجه الدلالة</b>، و<b>القواعد الأصولية</b> الحاكمة للمسألتين.</span></li>
+<li><span class="lo-code">2.1</span><span>تربط عناصر المسألتين في خريطة مفاهيمية منظّمة تمهّد لما بعدها من مسائل الباب.</span></li>
+<li><span class="lo-code">2.2</span><span>تُنزّل الأحكام الفقهية على الوقائع المعاصرة: مياه التحلية، والمياه المعدنية، والمعقمات الطبية، ومغاسل التنظيف الجاف.</span></li>
+</ul>
+</div>
+<div class="card">
+<h3 class="layer-title" style="margin-top:0">كيف صُمّم هذا المنتج حول نصّ الكتاب؟</h3>
+<p class="muted" style="margin-top:0">الأصل المحفوظ هو نصّ الكتاب بعبارته الدقيقة دون تصرّف: <b>متن «العمدة»</b> للإمام موفق الدين ابن قدامة المقدسي (ت ٦٢٠هـ) في لوحة الصدارة، يليه <b>شرح «العدة»</b> للإمام بهاء الدين المقدسي (ت ٦٢٤هـ) مع عدسة تحليلية تفاعلية وهوامش بيانية تُظهر المعنى دون أن تمسّ حرفًا من النص، وكل فائدة أو نازلة من خارج الكتاب مُفرَدة في بطاقة موسومة بوضوح.</p>
+<div class="legend">
+<span><i style="background:var(--matn-bg);border:2px solid var(--accent)"></i>متن العمدة (حرفيًّا)</span>
+<span><i style="background:var(--sharh-bg);border-inline-start:4px solid var(--hadith)"></i>شرح العدة (حرفيًّا)</span>
+<span><i style="background:var(--quran)"></i>آية قرآنية</span>
+<span><i style="background:var(--hadith)"></i>حديث نبوي</span>
+<span><i style="background:var(--key-bg)"></i>تعريف أو قاعدة أصولية</span>
+<span><i style="background:var(--enrich-bg);border:2px dashed var(--enrich)"></i>تمهيد أو إثراء معاصر (خارج نص الكتاب)</span>
+</div>
+</div>
 </section>
 <!-- @ENDONLY:FULL -->
-
 <!-- ================= ٣. التهيئة القبلية ================= -->
-<section class="slide" id="s-warmup" aria-labelledby="t-warm">
-  <h2 class="section-title" id="t-warm">تهيئة قبلية: بأيّ هذه التسعة يصحّ الوضوء؟ <span class="chip">اختبر معرفتك القبلية</span></h2>
-  <div class="card">
-    <p style="margin-top:0">انقر على كل ما تظن أنه يصحّ الوضوء به شرعًا. سنحتفظ باختياراتك الآن، ثم نعرضها لك في ختام الدرس لتقارن حدسك الأول بما تأصّل لديك بالدليل.</p>
-    <div class="pick-grid" id="warmGrid"></div>
-    <p class="muted" id="warmSaved" style="margin:.75rem 0 0"></p>
-  </div>
-
-  <div class="live-agg-card" id="liveWarmupBox">
-    <div class="live-agg-head">
-      <strong>تصويت طلاب القاعة الآن (تحديث لحظي من الجوالات)</strong>
-      <span class="live-agg-badge" id="liveWarmCount">0 طالب</span>
-    </div>
-    <div class="live-agg-grid" id="liveWarmBars"></div>
-  </div>
+<section aria-labelledby="t-warm" class="slide" id="s-warmup">
+<h2 class="section-title" id="t-warm">تهيئة قبلية: بأيّ هذه التسعة يصحّ الوضوء؟ <span class="chip">اختبر معرفتك القبلية</span></h2>
+<div class="card">
+<p style="margin-top:0">انقر على كل ما تظن أنه يصحّ الوضوء به شرعًا. سنحتفظ باختياراتك الآن، ثم نعرضها لك في ختام الدرس لتقارن حدسك الأول بما تأصّل لديك بالدليل.</p>
+<div class="pick-grid" id="warmGrid"></div>
+<p class="muted" id="warmSaved" style="margin:.75rem 0 0"></p>
+</div>
+<div class="live-agg-card" id="liveWarmupBox">
+<div class="live-agg-head">
+<strong>تصويت طلاب القاعة الآن (تحديث لحظي من الجوالات)</strong>
+<span class="live-agg-badge" id="liveWarmCount">0 طالب</span>
+</div>
+<div class="live-agg-grid" id="liveWarmBars"></div>
+</div>
 </section>
-
 <!-- @ONLY:FULL -->
 <!-- ================= ٤. التمهيد المنهجي من مفردات التوصيف ================= -->
-<section class="slide" id="s-intro" aria-labelledby="t-intro">
-  <h2 class="section-title" id="t-intro">تمهيد منهجي قبل قراءة المتن <span class="chip teal">من مفردات التوصيف — إثراء مميز عن النص</span></h2>
-
-  <div class="enrich">
-    <span class="tag">تمهيد منهجي: من مفردات توصيف المقرر (خارج نص المتن والشرح)</span>
-    <div class="tabs-bar" role="tablist" aria-label="محاور التمهيد المنهجي">
-      <button class="tab-btn" role="tab" type="button" id="tabBtn1" aria-selected="true" aria-controls="tabP1">١. العبادة والنية والقواعد الحاكمة</button>
-      <button class="tab-btn" role="tab" type="button" id="tabBtn2" aria-selected="false" aria-controls="tabP2">٢. خريطة الطهارة والحدث والخبث</button>
-      <button class="tab-btn" role="tab" type="button" id="tabBtn3" aria-selected="false" aria-controls="tabP3">٣. مفاتيح المصطلحات</button>
-    </div>
-
-    <div class="tab-panel" id="tabP1" role="tabpanel" aria-labelledby="tabBtn1">
-      <div class="pillars">
-        <div class="pillar">
-          <h4>مفهوم العبادة</h4>
-          <p>اسمٌ جامع لكل ما يحبه الله ويرضاه من الأقوال والأعمال الظاهرة والباطنة؛ ومن أجلّها الصلاة ومفتاحها <b>الطهارة</b>.</p>
-        </div>
-        <div class="pillar">
-          <h4>النية وأثرها في الطهارة</h4>
-          <p>لقوله ﷺ: «إنما الأعمال بالنيات»؛ فالنية تميّز <b>العبادة عن العادة</b> (كمن يغتسل لرفع الجنابة في مقابل من يغتسل للتبرّد)، فتشترط لرفع الحدث ولا تشترط لإزالة النجاسة لأنها من باب التروك.</p>
-        </div>
-        <div class="pillar">
-          <h4>قاعدة: الأصل في العبادات التوقيف</h4>
-          <p>لا يُتعبَّد لله إلا بما شرعه؛ ولذلك لمّا جعل الشارع <b>الماء</b> آلةً لرفع الحدث لم يجز لنا إبداله بسائل آخر بالرأي أو الاستحسان.</p>
-        </div>
-        <div class="pillar">
-          <h4>قاعدة: اليقين لا يزول بالشك</h4>
-          <p>الأصل في المياه الطهارة والطهورية بيقين، فلا تنتقل عن هذا الأصل بمجرد الوهم أو الشك حتى يثبت التغير أو النجاسة بيقين.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="tab-panel" id="tabP2" role="tabpanel" aria-labelledby="tabBtn2" hidden>
-      <p style="margin-top:0">الطهارة لغةً: النظافة والنزاهة عن الأقذار. واصطلاحًا: <b>ارتفاع الحدث، وزوال الخبث</b>. انقر على أي عنصر في الشجرة التفاعلية لترى تعريفه وحكمه:</p>
-      <figure class="viz">
-        <svg viewBox="0 0 900 330" role="img" aria-labelledby="treeT" id="treeSvg">
-          <title id="treeT">شجرة أقسام الطهارة الشرعية: طهارة من الحدث الأصغر والأكبر، وطهارة من الخبث في البدن والثوب والمكان</title>
-          <g fill="none" stroke="var(--accent)" stroke-width="3" class="flow">
-            <path d="M450 78 V112 H680 V148"/><path d="M450 112 H220 V148"/>
-            <path d="M680 205 V234 H770 V254"/><path d="M680 234 H590 V254"/>
-            <path d="M220 205 V234 H330 V254"/><path d="M220 234 V254"/><path d="M220 234 H110 V254"/>
-          </g>
-          <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
-            <g class="svg-hot active" tabindex="0" role="button" data-tree="root" aria-label="الطهارة الشرعية">
-              <rect x="335" y="18" width="230" height="60" rx="16" fill="var(--tu-navy)"/>
-              <text x="450" y="56" fill="#fff" font-size="24" font-weight="700">الطهارة الشرعية</text>
-            </g>
-
-            <g class="svg-hot" tabindex="0" role="button" data-tree="hadath" aria-label="طهارة من الحدث">
-              <rect x="555" y="148" width="250" height="56" rx="14" fill="var(--matn-bg)" stroke="var(--accent)" stroke-width="2"/>
-              <text x="680" y="183" fill="var(--matn-ink)" font-size="20" font-weight="700">طهارة من الحَدَث (حكمية)</text>
-            </g>
-            <g class="svg-hot" tabindex="0" role="button" data-tree="khabath" aria-label="طهارة من الخبث">
-              <rect x="95" y="148" width="250" height="56" rx="14" fill="var(--sharh-bg)" stroke="var(--hadith)" stroke-width="2"/>
-              <text x="220" y="183" fill="var(--hadith)" font-size="20" font-weight="700">طهارة من الخَبَث (حسّية)</text>
-            </g>
-
-            <g class="svg-hot" tabindex="0" role="button" data-tree="asghar" aria-label="الحدث الأصغر">
-              <rect x="700" y="254" width="142" height="62" rx="12" fill="var(--surface)"/>
-              <rect x="700" y="254" width="142" height="62" rx="12" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
-              <text x="771" y="280" fill="var(--ink)" font-size="17" font-weight="700">حدث أصغر</text>
-              <text x="771" y="304" fill="var(--ink-soft)" font-size="14">يرفعه الوضوء</text>
-            </g>
-            <g class="svg-hot" tabindex="0" role="button" data-tree="akbar" aria-label="الحدث الأكبر">
-              <rect x="518" y="254" width="142" height="62" rx="12" fill="var(--surface)"/>
-              <rect x="518" y="254" width="142" height="62" rx="12" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
-              <text x="589" y="280" fill="var(--ink)" font-size="17" font-weight="700">حدث أكبر</text>
-              <text x="589" y="304" fill="var(--ink-soft)" font-size="14">يرفعه الغسل</text>
-            </g>
-
-            <g class="svg-hot" tabindex="0" role="button" data-tree="badan" aria-label="تطهير البدن">
-              <rect x="276" y="254" width="108" height="62" rx="12" fill="var(--surface)" stroke="var(--hadith)" stroke-width="1.5"/>
-              <text x="330" y="291" fill="var(--ink)" font-size="17" font-weight="700">في البدن</text>
-            </g>
-            <g class="svg-hot" tabindex="0" role="button" data-tree="thawb" aria-label="تطهير الثوب">
-              <rect x="166" y="254" width="108" height="62" rx="12" fill="var(--surface)" stroke="var(--hadith)" stroke-width="1.5"/>
-              <text x="220" y="291" fill="var(--ink)" font-size="17" font-weight="700">في الثوب</text>
-            </g>
-            <g class="svg-hot" tabindex="0" role="button" data-tree="makan" aria-label="تطهير المكان">
-              <rect x="56" y="254" width="108" height="62" rx="12" fill="var(--surface)" stroke="var(--hadith)" stroke-width="1.5"/>
-              <text x="110" y="291" fill="var(--ink)" font-size="17" font-weight="700">في المكان</text>
-            </g>
-          </g>
-        </svg>
-      </figure>
-      <div class="info-panel" id="treeInfo" aria-live="polite"></div>
-    </div>
-
-    <div class="tab-panel" id="tabP3" role="tabpanel" aria-labelledby="tabBtn3" hidden>
-      <div class="terms">
-        <div class="term"><b>الطَّهُور (بفتح الطاء)</b><span>اسمٌ للماء الذي يُتطهَّر به، جامِعٌ بين طهارة ذاته وتطهيره لغيره.</span></div>
-        <div class="term"><b>الحَدَث</b><span>وصفٌ حكمي معنوي يقوم بالبدن يمنع من الصلاة ونحوها مما تُشترط له الطهارة.</span></div>
-        <div class="term"><b>النجاسة (الخَبَث)</b><span>عينٌ قذرة شرعًا كالبول والدم المسفوح، أوجب الشارع إزالتها عن البدن والثوب والمكان.</span></div>
-        <div class="term"><b>المائع</b><span>كل سائل غير الماء؛ كالخل والعصير واللبن والزيت وماء الورد والمعقمات السائلة.</span></div>
-        <div class="term"><b>الصعيد الطيب</b><span>وجه الأرض الطاهر من التراب ونحوه، شُرع التيمم به بديلًا عن الماء عند فقده أو العجز عنه.</span></div>
-      </div>
-    </div>
-
-    <div class="ref">توثيق التمهيد: المغني لابن قدامة (١/ ١٢)، شرح العمدة لابن تيمية (١/ ٤٧)، الشرح الممتع لابن عثيمين (١/ ٢١) — من المراجع المساندة المعتمدة في توصيف المقرر.</div>
-  </div>
-  <p class="teacher">إضاءة تدريسية للأستاذ: يغطي هذا التمهيد المفردات التأسيسية في توصيف الأسبوع الأول (مفهوم العبادة، النية، القواعد العامة، معنى الطهارة والحدث وأقسامهما) في ٥ دقائق دون خلطها بنص الكتاب.</p>
+<section aria-labelledby="t-intro" class="slide" id="s-intro">
+<h2 class="section-title" id="t-intro">تمهيد منهجي قبل قراءة المتن <span class="chip teal">من مفردات التوصيف — إثراء مميز عن النص</span></h2>
+<div class="enrich">
+<span class="tag">تمهيد منهجي: من مفردات توصيف المقرر (خارج نص المتن والشرح)</span>
+<div aria-label="محاور التمهيد المنهجي" class="tabs-bar" role="tablist">
+<button aria-controls="tabP1" aria-selected="true" class="tab-btn" id="tabBtn1" role="tab" type="button">١. العبادة والنية والقواعد الحاكمة</button>
+<button aria-controls="tabP2" aria-selected="false" class="tab-btn" id="tabBtn2" role="tab" type="button">٢. خريطة الطهارة والحدث والخبث</button>
+<button aria-controls="tabP3" aria-selected="false" class="tab-btn" id="tabBtn3" role="tab" type="button">٣. مفاتيح المصطلحات</button>
+</div>
+<div aria-labelledby="tabBtn1" class="tab-panel" id="tabP1" role="tabpanel">
+<div class="pillars">
+<div class="pillar">
+<h4>مفهوم العبادة</h4>
+<p>اسمٌ جامع لكل ما يحبه الله ويرضاه من الأقوال والأعمال الظاهرة والباطنة؛ ومن أجلّها الصلاة ومفتاحها <b>الطهارة</b>.</p>
+</div>
+<div class="pillar">
+<h4>النية وأثرها في الطهارة</h4>
+<p>لقوله ﷺ: «إنما الأعمال بالنيات»؛ فالنية تميّز <b>العبادة عن العادة</b> (كمن يغتسل لرفع الجنابة في مقابل من يغتسل للتبرّد)، فتشترط لرفع الحدث ولا تشترط لإزالة النجاسة لأنها من باب التروك.</p>
+</div>
+<div class="pillar">
+<h4>قاعدة: الأصل في العبادات التوقيف</h4>
+<p>لا يُتعبَّد لله إلا بما شرعه؛ ولذلك لمّا جعل الشارع <b>الماء</b> آلةً لرفع الحدث لم يجز لنا إبداله بسائل آخر بالرأي أو الاستحسان.</p>
+</div>
+<div class="pillar">
+<h4>قاعدة: اليقين لا يزول بالشك</h4>
+<p>الأصل في المياه الطهارة والطهورية بيقين، فلا تنتقل عن هذا الأصل بمجرد الوهم أو الشك حتى يثبت التغير أو النجاسة بيقين.</p>
+</div>
+</div>
+</div>
+<div aria-labelledby="tabBtn2" class="tab-panel" hidden="" id="tabP2" role="tabpanel">
+<p style="margin-top:0">الطهارة لغةً: النظافة والنزاهة عن الأقذار. واصطلاحًا: <b>ارتفاع الحدث، وزوال الخبث</b>. انقر على أي عنصر في الشجرة التفاعلية لترى تعريفه وحكمه:</p>
+<figure class="viz">
+<svg aria-labelledby="treeT" id="treeSvg" role="img" viewbox="0 0 900 330">
+<title id="treeT">شجرة أقسام الطهارة الشرعية: طهارة من الحدث الأصغر والأكبر، وطهارة من الخبث في البدن والثوب والمكان</title>
+<g class="flow" fill="none" stroke="var(--accent)" stroke-width="3">
+<path d="M450 78 V112 H680 V148"></path><path d="M450 112 H220 V148"></path>
+<path d="M680 205 V234 H770 V254"></path><path d="M680 234 H590 V254"></path>
+<path d="M220 205 V234 H330 V254"></path><path d="M220 234 V254"></path><path d="M220 234 H110 V254"></path>
+</g>
+<g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
+<g aria-label="الطهارة الشرعية" class="svg-hot active" data-tree="root" role="button" tabindex="0">
+<rect fill="var(--tu-navy)" height="60" rx="16" width="230" x="335" y="18"></rect>
+<text fill="#fff" font-size="24" font-weight="700" x="450" y="56">الطهارة الشرعية</text>
+</g>
+<g aria-label="طهارة من الحدث" class="svg-hot" data-tree="hadath" role="button" tabindex="0">
+<rect fill="var(--matn-bg)" height="56" rx="14" stroke="var(--accent)" stroke-width="2" width="250" x="555" y="148"></rect>
+<text fill="var(--matn-ink)" font-size="20" font-weight="700" x="680" y="183">طهارة من الحَدَث (حكمية)</text>
+</g>
+<g aria-label="طهارة من الخبث" class="svg-hot" data-tree="khabath" role="button" tabindex="0">
+<rect fill="var(--sharh-bg)" height="56" rx="14" stroke="var(--hadith)" stroke-width="2" width="250" x="95" y="148"></rect>
+<text fill="var(--hadith)" font-size="20" font-weight="700" x="220" y="183">طهارة من الخَبَث (حسّية)</text>
+</g>
+<g aria-label="الحدث الأصغر" class="svg-hot" data-tree="asghar" role="button" tabindex="0">
+<rect fill="var(--surface)" height="62" rx="12" width="142" x="700" y="254"></rect>
+<rect fill="none" height="62" rx="12" stroke="var(--accent)" stroke-width="1.5" width="142" x="700" y="254"></rect>
+<text fill="var(--ink)" font-size="17" font-weight="700" x="771" y="280">حدث أصغر</text>
+<text fill="var(--ink-soft)" font-size="14" x="771" y="304">يرفعه الوضوء</text>
+</g>
+<g aria-label="الحدث الأكبر" class="svg-hot" data-tree="akbar" role="button" tabindex="0">
+<rect fill="var(--surface)" height="62" rx="12" width="142" x="518" y="254"></rect>
+<rect fill="none" height="62" rx="12" stroke="var(--accent)" stroke-width="1.5" width="142" x="518" y="254"></rect>
+<text fill="var(--ink)" font-size="17" font-weight="700" x="589" y="280">حدث أكبر</text>
+<text fill="var(--ink-soft)" font-size="14" x="589" y="304">يرفعه الغسل</text>
+</g>
+<g aria-label="تطهير البدن" class="svg-hot" data-tree="badan" role="button" tabindex="0">
+<rect fill="var(--surface)" height="62" rx="12" stroke="var(--hadith)" stroke-width="1.5" width="108" x="276" y="254"></rect>
+<text fill="var(--ink)" font-size="17" font-weight="700" x="330" y="291">في البدن</text>
+</g>
+<g aria-label="تطهير الثوب" class="svg-hot" data-tree="thawb" role="button" tabindex="0">
+<rect fill="var(--surface)" height="62" rx="12" stroke="var(--hadith)" stroke-width="1.5" width="108" x="166" y="254"></rect>
+<text fill="var(--ink)" font-size="17" font-weight="700" x="220" y="291">في الثوب</text>
+</g>
+<g aria-label="تطهير المكان" class="svg-hot" data-tree="makan" role="button" tabindex="0">
+<rect fill="var(--surface)" height="62" rx="12" stroke="var(--hadith)" stroke-width="1.5" width="108" x="56" y="254"></rect>
+<text fill="var(--ink)" font-size="17" font-weight="700" x="110" y="291">في المكان</text>
+</g>
+</g>
+</svg>
+</figure>
+<div aria-live="polite" class="info-panel" id="treeInfo"></div>
+</div>
+<div aria-labelledby="tabBtn3" class="tab-panel" hidden="" id="tabP3" role="tabpanel">
+<div class="terms">
+<div class="term"><b>الطَّهُور (بفتح الطاء)</b><span>اسمٌ للماء الذي يُتطهَّر به، جامِعٌ بين طهارة ذاته وتطهيره لغيره.</span></div>
+<div class="term"><b>الحَدَث</b><span>وصفٌ حكمي معنوي يقوم بالبدن يمنع من الصلاة ونحوها مما تُشترط له الطهارة.</span></div>
+<div class="term"><b>النجاسة (الخَبَث)</b><span>عينٌ قذرة شرعًا كالبول والدم المسفوح، أوجب الشارع إزالتها عن البدن والثوب والمكان.</span></div>
+<div class="term"><b>المائع</b><span>كل سائل غير الماء؛ كالخل والعصير واللبن والزيت وماء الورد والمعقمات السائلة.</span></div>
+<div class="term"><b>الصعيد الطيب</b><span>وجه الأرض الطاهر من التراب ونحوه، شُرع التيمم به بديلًا عن الماء عند فقده أو العجز عنه.</span></div>
+</div>
+</div>
+<div class="ref">توثيق التمهيد: المغني لابن قدامة (١/ ١٢)، شرح العمدة لابن تيمية (١/ ٤٧)، الشرح الممتع لابن عثيمين (١/ ٢١) — من المراجع المساندة المعتمدة في توصيف المقرر.</div>
+</div>
+<p class="teacher">إضاءة تدريسية للأستاذ: يغطي هذا التمهيد المفردات التأسيسية في توصيف الأسبوع الأول (مفهوم العبادة، النية، القواعد العامة، معنى الطهارة والحدث وأقسامهما) في ٥ دقائق دون خلطها بنص الكتاب.</p>
 </section>
 <!-- @ENDONLY:FULL -->
-
 <!-- ================= ٥. المسألة الأولى: نص المتن والشرح ================= -->
-<section class="slide" id="s-m1-text" aria-labelledby="t-m1">
-  <div class="masala-head">
-    <div class="num" aria-hidden="true">١</div>
-    <h2 id="t-m1">المسألة الأولى <small>أصل الطهورية في الماء: حقيقته، ومصادره، ووظيفته الشرعية</small></h2>
-  </div>
-
-  <div class="matn" data-masala="1"></div>
-
-  <details class="sharh" data-masala="1" data-lens="all" open>
-    <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
-    <div class="sharh-tools" role="toolbar" aria-label="عدسة تحليل شرح المسألة الأولى">
-      <span class="lbl">عدسة التحليل:</span>
-      <button type="button" class="lens-btn" data-set-lens="all" aria-pressed="true">كل الدلالات</button>
-      <button type="button" class="lens-btn" data-set-lens="dalil" aria-pressed="false">الأدلة الشرعية</button>
-      <button type="button" class="lens-btn" data-set-lens="usul" aria-pressed="false">التعريفات والضوابط</button>
-      <button type="button" class="lens-btn" data-set-lens="plain" aria-pressed="false">قراءة مجردة</button>
-    </div>
-    <div class="sharh-body"></div>
-  </details>
-  <!-- @ONLY:FULL -->
-  <p class="teacher">إضاءة تدريسية للأستاذ: اقرأ متن المسألة الأولى، ثم اطلب من الطلاب استخدام «عدسة التحليل» في جوالاتهم لاستخراج: (١) الدليل القرآني، (٢) الدليل النبوي، (٣) تعريف الطهور، (٤) ضابط مصادره.</p>
-  <!-- @ENDONLY:FULL -->
+<section aria-labelledby="t-m1" class="slide" id="s-m1-text">
+<div class="masala-head">
+<div aria-hidden="true" class="num">١</div>
+<h2 id="t-m1">المسألة الأولى <small>أصل الطهورية في الماء: حقيقته، ومصادره، ووظيفته الشرعية</small></h2>
+</div>
+<div class="matn" data-masala="1"></div>
+<details class="sharh" data-lens="all" data-masala="1" open="">
+<summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
+<div aria-label="عدسة تحليل شرح المسألة الأولى" class="sharh-tools" role="toolbar">
+<span class="lbl">عدسة التحليل:</span>
+<button aria-pressed="true" class="lens-btn" data-set-lens="all" type="button">كل الدلالات</button>
+<button aria-pressed="false" class="lens-btn" data-set-lens="dalil" type="button">الأدلة الشرعية</button>
+<button aria-pressed="false" class="lens-btn" data-set-lens="usul" type="button">التعريفات والضوابط</button>
+<button aria-pressed="false" class="lens-btn" data-set-lens="plain" type="button">قراءة مجردة</button>
+</div>
+<div class="sharh-body"></div>
+</details>
+<!-- @ONLY:FULL -->
+<p class="teacher">إضاءة تدريسية للأستاذ: اقرأ متن المسألة الأولى، ثم اطلب من الطلاب استخدام «عدسة التحليل» في جوالاتهم لاستخراج: (١) الدليل القرآني، (٢) الدليل النبوي، (٣) تعريف الطهور، (٤) ضابط مصادره.</p>
+<!-- @ENDONLY:FULL -->
 </section>
-
 <!-- ================= ٦. المسألة الأولى: التفكيك والمصفوفة التفاعلية ================= -->
-<section class="slide" id="s-m1-analysis" aria-labelledby="t-m1a">
-  <!-- @ONLY:FULL -->
-  <h2 class="section-title" id="t-m1a">تفكيك المسألة الأولى وتأصيلها <span class="chip">الحكم · الدليل · الضابط</span></h2>
-  <div class="tafkik">
-    <div class="tk"><h4>الحكم الفقهي</h4><p>الماء الباقي على أصل خلقته <b>طهورٌ</b>؛ يرفع الأحداث المعنوية ويزيل النجاسات الحسية.</p></div>
-    <div class="tk dalil"><h4>الدليل من الكتاب</h4><p>قوله تعالى: ﴿وَيُنَزِّلُ عَلَيْكُمْ مِنَ السَّمَاءِ مَاءً لِيُطَهِّرَكُمْ بِهِ﴾ [الأنفال: ١١].</p></div>
-    <div class="tk dalil"><h4>الدليل من السنة</h4><p>قوله ﷺ: «اللهم طهرني بالماء والثلج والبرد» متفق عليه.</p></div>
-    <div class="tk wajh"><h4>وجه الدلالة</h4><p>اللام في ﴿لِيُطَهِّرَكُمْ﴾ للتعليل والامتنان، والتطهير عامٌّ يشمل رفع الحدث وإزالة النجس؛ والحديث نصٌّ في طهورية الثلج والبرد كالماء.</p></div>
-    <div class="tk taalil"><h4>الحدّ والضابط</h4><p>«الطاهر في نفسه المطهر لغيره»، وضابطه: ما نزل من السماء أو نبع من الأرض <b>وبقي على أصل خلقته</b>.</p></div>
-  </div>
-  <!-- @ENDONLY:FULL -->
-
-  
-
-  <div class="card">
-    <h3 class="layer-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg></span>ميزان أوصاف المياه الثلاثة في ضوء تعريف الشارح</h3>
-    <p class="muted" style="margin-top:0">عرّف الشارح الطهور بجمع صفتين: <b>طاهر في نفسه + مطهِّر لغيره</b>. انقر على كل قطرة لترى موقعها:</p>
-    <figure class="viz">
-      <svg viewBox="0 0 900 350" role="img" aria-labelledby="cmpT" id="cmpSvg">
-        <title id="cmpT">مقارنة أقسام المياه الثلاثة: الطهور يجمع الطهارة والتطهير، والطاهر طاهر غير مطهر، والنجس فاقد للوصفين</title>
-        <defs>
-          <linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BE6FF"/><stop offset="1" stop-color="#00AEDA"/></linearGradient>
-          <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6A8"/><stop offset="1" stop-color="#E9A93A"/></linearGradient>
-          <linearGradient id="gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9A58C"/><stop offset="1" stop-color="#6E5A44"/></linearGradient>
-          <path id="drop" d="M0 -60 C0 -60 -42 -8 -42 21 a42 42 0 0 0 84 0 C42 -8 0 -60 0 -60Z"/>
-        </defs>
-        <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
-          <rect x="690" y="196" width="180" height="40" rx="10" fill="var(--surface-2)"/>
-          <text x="780" y="222" font-size="17" fill="var(--ink)" font-weight="700">طاهرٌ في نفسه؟</text>
-
-          <rect x="690" y="262" width="180" height="40" rx="10" fill="var(--surface-2)"/>
-          <text x="780" y="288" font-size="17" fill="var(--ink)" font-weight="700">مطهِّرٌ لغيره؟</text>
-
-          <line x1="40" y1="248" x2="870" y2="248" stroke="var(--line)" stroke-width="2"/>
-
-          <g class="svg-hot active" tabindex="0" role="button" data-cmp="tahur" aria-label="الماء الطهور">
-            <use href="#drop" x="550" y="88" fill="url(#gT)" stroke="#0089AD" stroke-width="2"/>
-            <text x="550" y="124" font-size="14" fill="#fff" font-weight="700">ماء مطلق</text>
-            <text x="550" y="172" font-size="23" fill="var(--brand)" font-weight="700">طَهُور</text>
-          </g>
-          <g class="svg-hot" tabindex="0" role="button" data-cmp="tahir" aria-label="الماء الطاهر غير المطهر">
-            <use href="#drop" x="345" y="88" fill="url(#gS)" stroke="#B87F15" stroke-width="2"/>
-            <text x="345" y="124" font-size="14" fill="#5A3B00" font-weight="700">مطبوخ / مستعمل</text>
-            <text x="345" y="172" font-size="23" fill="var(--brand)" font-weight="700">طاهر</text>
-          </g>
-          <g class="svg-hot" tabindex="0" role="button" data-cmp="najis" aria-label="الماء النجس">
-            <use href="#drop" x="140" y="88" fill="url(#gN)" stroke="#4A3B2A" stroke-width="2"/>
-            <text x="140" y="124" font-size="14" fill="#fff" font-weight="700">تأثّر بنجاسة</text>
-            <text x="140" y="172" font-size="23" fill="var(--brand)" font-weight="700">نجس</text>
-          </g>
-
-          <g font-size="30" font-weight="700">
-            <text x="550" y="227" fill="var(--ok)">✓</text><text x="550" y="293" fill="var(--ok)">✓</text>
-            <text x="345" y="227" fill="var(--ok)">✓</text><text x="345" y="293" fill="var(--no)">✗</text>
-            <text x="140" y="227" fill="var(--no)">✗</text><text x="140" y="293" fill="var(--no)">✗</text>
-          </g>
-          <text x="450" y="334" font-size="14" fill="var(--ink-soft)">المسألة (١) تُؤصّل قسم «الطهور»، ويأتي «النجس» في المسائل (٣–٥)، و«مسلوب الطهورية» في المسألة (٧)</text>
-        </g>
-      </svg>
-    </figure>
-    <div class="info-panel" id="cmpInfo" aria-live="polite"></div>
-  </div>
+<section aria-labelledby="t-m1a" class="slide" id="s-m1-analysis">
+<!-- @ONLY:FULL -->
+<h2 class="section-title" id="t-m1a">تفكيك المسألة الأولى وتأصيلها <span class="chip">الحكم · الدليل · الضابط</span></h2>
+<div class="tafkik">
+<div class="tk"><h4>الحكم الفقهي</h4><p>الماء الباقي على أصل خلقته <b>طهورٌ</b>؛ يرفع الأحداث المعنوية ويزيل النجاسات الحسية.</p></div>
+<div class="tk dalil"><h4>الدليل من الكتاب</h4><p>قوله تعالى: ﴿وَيُنَزِّلُ عَلَيْكُمْ مِنَ السَّمَاءِ مَاءً لِيُطَهِّرَكُمْ بِهِ﴾ [الأنفال: ١١].</p></div>
+<div class="tk dalil"><h4>الدليل من السنة</h4><p>قوله ﷺ: «اللهم طهرني بالماء والثلج والبرد» متفق عليه.</p></div>
+<div class="tk wajh"><h4>وجه الدلالة</h4><p>اللام في ﴿لِيُطَهِّرَكُمْ﴾ للتعليل والامتنان، والتطهير عامٌّ يشمل رفع الحدث وإزالة النجس؛ والحديث نصٌّ في طهورية الثلج والبرد كالماء.</p></div>
+<div class="tk taalil"><h4>الحدّ والضابط</h4><p>«الطاهر في نفسه المطهر لغيره»، وضابطه: ما نزل من السماء أو نبع من الأرض <b>وبقي على أصل خلقته</b>.</p></div>
+</div>
+<!-- @ENDONLY:FULL -->
+<div class="card">
+<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"></path></svg></span>ميزان أوصاف المياه الثلاثة في ضوء تعريف الشارح</h3>
+<p class="muted" style="margin-top:0">عرّف الشارح الطهور بجمع صفتين: <b>طاهر في نفسه + مطهِّر لغيره</b>. انقر على كل قطرة لترى موقعها:</p>
+<figure class="viz">
+<svg aria-labelledby="cmpT" id="cmpSvg" role="img" viewbox="0 0 900 350">
+<title id="cmpT">مقارنة أقسام المياه الثلاثة: الطهور يجمع الطهارة والتطهير، والطاهر طاهر غير مطهر، والنجس فاقد للوصفين</title>
+<defs>
+<lineargradient id="gT" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8BE6FF"></stop><stop offset="1" stop-color="#00AEDA"></stop></lineargradient>
+<lineargradient id="gS" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFE6A8"></stop><stop offset="1" stop-color="#E9A93A"></stop></lineargradient>
+<lineargradient id="gN" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#B9A58C"></stop><stop offset="1" stop-color="#6E5A44"></stop></lineargradient>
+<path d="M0 -60 C0 -60 -42 -8 -42 21 a42 42 0 0 0 84 0 C42 -8 0 -60 0 -60Z" id="drop"></path>
+</defs>
+<g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
+<rect fill="var(--surface-2)" height="40" rx="10" width="180" x="690" y="196"></rect>
+<text fill="var(--ink)" font-size="17" font-weight="700" x="780" y="222">طاهرٌ في نفسه؟</text>
+<rect fill="var(--surface-2)" height="40" rx="10" width="180" x="690" y="262"></rect>
+<text fill="var(--ink)" font-size="17" font-weight="700" x="780" y="288">مطهِّرٌ لغيره؟</text>
+<line stroke="var(--line)" stroke-width="2" x1="40" x2="870" y1="248" y2="248"></line>
+<g aria-label="الماء الطهور" class="svg-hot active" data-cmp="tahur" role="button" tabindex="0">
+<use fill="url(#gT)" href="#drop" stroke="#0089AD" stroke-width="2" x="550" y="88"></use>
+<text fill="#fff" font-size="14" font-weight="700" x="550" y="124">ماء مطلق</text>
+<text fill="var(--brand)" font-size="23" font-weight="700" x="550" y="172">طَهُور</text>
+</g>
+<g aria-label="الماء الطاهر غير المطهر" class="svg-hot" data-cmp="tahir" role="button" tabindex="0">
+<use fill="url(#gS)" href="#drop" stroke="#B87F15" stroke-width="2" x="345" y="88"></use>
+<text fill="#5A3B00" font-size="14" font-weight="700" x="345" y="124">مطبوخ / مستعمل</text>
+<text fill="var(--brand)" font-size="23" font-weight="700" x="345" y="172">طاهر</text>
+</g>
+<g aria-label="الماء النجس" class="svg-hot" data-cmp="najis" role="button" tabindex="0">
+<use fill="url(#gN)" href="#drop" stroke="#4A3B2A" stroke-width="2" x="140" y="88"></use>
+<text fill="#fff" font-size="14" font-weight="700" x="140" y="124">تأثّر بنجاسة</text>
+<text fill="var(--brand)" font-size="23" font-weight="700" x="140" y="172">نجس</text>
+</g>
+<g font-size="30" font-weight="700">
+<text fill="var(--ok)" x="550" y="227">✓</text><text fill="var(--ok)" x="550" y="293">✓</text>
+<text fill="var(--ok)" x="345" y="227">✓</text><text fill="var(--no)" x="345" y="293">✗</text>
+<text fill="var(--no)" x="140" y="227">✗</text><text fill="var(--no)" x="140" y="293">✗</text>
+</g>
+<text fill="var(--ink-soft)" font-size="14" x="450" y="334">المسألة (١) تُؤصّل قسم «الطهور»، ويأتي «النجس» في المسائل (٣–٥)، و«مسلوب الطهورية» في المسألة (٧)</text>
+</g>
+</svg>
+</figure>
+<div aria-live="polite" class="info-panel" id="cmpInfo"></div>
+</div>
 </section>
-
 <!-- ================= ٧. المسألة الأولى: مصادر الماء الطهور والواقع ================= -->
-<section class="slide" id="s-m1-lifts" aria-labelledby="t-m1s">
-  <h2 class="section-title" id="t-m1s">مشهد المصادر السبعة: «نزل من السماء أو نبع من الأرض» <span class="chip teal">استكشف واربط بواقعك</span></h2>
-  <div class="card">
-    <p style="margin-top:0">انقر على كل مصدر في اللوحة المتجهة لترى مستنده الفقهي وصورته المعاصرة في حياتنا اليوم:</p>
-    <figure class="viz">
-      <svg viewBox="0 0 900 470" role="img" aria-labelledby="srcT" id="srcSvg">
-        <title id="srcT">المصادر السبعة للماء الطهور: المطر والثلج والبرد من السماء، والبئر والعين والنهر والبحر من الأرض</title>
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2F97"/><stop offset="1" stop-color="#7FD5F0"/></linearGradient>
-          <linearGradient id="earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DEC094"/><stop offset="1" stop-color="#A87E4F"/></linearGradient>
-          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1EC2EC"/><stop offset="1" stop-color="#1449A8"/></linearGradient>
-        </defs>
-        <rect width="900" height="250" fill="url(#sky)"/>
-        <rect y="250" width="900" height="220" fill="url(#earth)"/>
-
-        <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
-          <rect x="755" y="14" width="128" height="32" rx="16" fill="rgba(17,17,68,0.55)"/>
-          <text x="819" y="36" font-size="16" font-weight="700" fill="#fff">نازلٌ من السماء</text>
-
-          <rect x="755" y="264" width="128" height="32" rx="16" fill="rgba(59,36,16,0.72)"/>
-          <text x="819" y="286" font-size="16" font-weight="700" fill="#fff">نابعٌ من الأرض</text>
-
-          <g class="svg-hot active" tabindex="0" role="button" data-src="rain" aria-label="ماء المطر">
-            <g fill="#fff"><circle cx="670" cy="95" r="30"/><circle cx="705" cy="80" r="38"/><circle cx="744" cy="98" r="28"/><rect x="642" y="95" width="126" height="30" rx="15"/></g>
-            <g class="rain" stroke="#E6F8FF" stroke-width="3" stroke-linecap="round">
-              <line x1="662" y1="138" x2="658" y2="154"/><line x1="686" y1="146" x2="682" y2="162"/><line x1="710" y1="138" x2="706" y2="154"/><line x1="734" y1="146" x2="730" y2="162"/><line x1="755" y1="138" x2="751" y2="154"/>
-            </g>
-            <text x="705" y="212" font-size="19" font-weight="700" fill="#fff">المطر</text>
-          </g>
-
-          <g class="svg-hot" tabindex="0" role="button" data-src="snow" aria-label="الثلج">
-            <g fill="#F4FBFF"><circle cx="458" cy="86" r="28"/><circle cx="490" cy="72" r="34"/><circle cx="524" cy="88" r="26"/><rect x="434" y="86" width="114" height="28" rx="14"/></g>
-            <g stroke="#fff" stroke-width="2.5" stroke-linecap="round" class="rain">
-              <g transform="translate(465 148)"><line x1="-9" y1="0" x2="9" y2="0"/><line x1="-4.5" y1="-8" x2="4.5" y2="8"/><line x1="4.5" y1="-8" x2="-4.5" y2="8"/></g>
-              <g transform="translate(518 144)"><line x1="-9" y1="0" x2="9" y2="0"/><line x1="-4.5" y1="-8" x2="4.5" y2="8"/><line x1="4.5" y1="-8" x2="-4.5" y2="8"/></g>
-            </g>
-            <text x="490" y="212" font-size="19" font-weight="700" fill="#fff">الثلج</text>
-          </g>
-
-          <g class="svg-hot" tabindex="0" role="button" data-src="hail" aria-label="البرد">
-            <g fill="#D1DCF6"><circle cx="240" cy="90" r="30"/><circle cx="275" cy="76" r="36"/><circle cx="310" cy="92" r="27"/><rect x="215" y="90" width="120" height="30" rx="15"/></g>
-            <g fill="#fff" class="rain"><circle cx="242" cy="148" r="6"/><circle cx="275" cy="155" r="7"/><circle cx="308" cy="146" r="6"/></g>
-            <text x="275" y="212" font-size="19" font-weight="700" fill="#fff">البَرَد</text>
-          </g>
-
-          <g class="svg-hot" tabindex="0" role="button" data-src="sea" aria-label="ماء البحر">
-            <path d="M0 330 Q40 318 80 330 T160 330 T240 330 V470 H0Z" fill="url(#sea)"/>
-            <path d="M25 362 q15 -8 30 0 t30 0 M115 385 q15 -8 30 0 t30 0" stroke="#BFF0FF" stroke-width="3" fill="none"/>
-            <text x="115" y="428" font-size="19" font-weight="700" fill="#fff">البحر</text>
-          </g>
-
-          <g class="svg-hot" tabindex="0" role="button" data-src="river" aria-label="ماء النهر والأودية">
-            <path d="M295 470 C325 420 278 380 328 340 S415 300 426 266 L466 266 C460 308 378 340 368 380 S396 440 376 470Z" fill="#2CB2E6"/>
-            <path class="flow" d="M348 442 C365 402 338 370 376 340 S440 300 446 270" stroke="#E2F7FF" stroke-width="3" fill="none"/>
-            <text x="435" y="430" font-size="19" font-weight="700" fill="#2F1B0A">النهر والوادي</text>
-          </g>
-
-          <g class="svg-hot" tabindex="0" role="button" data-src="spring" aria-label="ماء العين والينابيع">
-            <path d="M528 362 h110 l-12 38 h-86z" fill="#8C6239"/>
-            <ellipse cx="583" cy="362" rx="55" ry="12" fill="#48C9F0"/>
-            <path d="M583 360 q-4 -38 -24 -50 M583 360 q4 -38 24 -50 M583 360 v-54" stroke="#9EE8FF" stroke-width="4" fill="none" stroke-linecap="round" class="flow"/>
-            <text x="583" y="430" font-size="19" font-weight="700" fill="#2F1B0A">العين والينبوع</text>
-          </g>
-
-          <g class="svg-hot" tabindex="0" role="button" data-src="well" aria-label="ماء البئر">
-            <rect x="705" y="344" width="100" height="56" rx="6" fill="#B5927A" stroke="#6B4A2E" stroke-width="3"/>
-            <path d="M705 359 h100 M705 377 h100 M738 344 v15 M772 359 v18 M738 377 v23" stroke="#6B4A2E" stroke-width="2"/>
-            <path d="M713 344 v-44 M797 344 v-44 M703 300 h104" stroke="#5A3B22" stroke-width="5" stroke-linecap="round"/>
-            <line x1="755" y1="300" x2="755" y2="323" stroke="#5A3B22" stroke-width="2"/>
-            <rect x="745" y="323" width="20" height="15" rx="3" fill="#7A5230"/>
-            <text x="755" y="430" font-size="19" font-weight="700" fill="#2F1B0A">البئر</text>
-          </g>
-
-          <rect x="245" y="233" width="410" height="34" rx="17" fill="var(--tu-navy)" stroke="#fff" stroke-width="2"/>
-          <text x="450" y="256" font-family="Amiri, Sakkal Majalla, serif" font-size="20" font-weight="700" fill="#fff">الشرط الجامع: «وبقي على أصل خلقته»</text>
-        </g>
-      </svg>
-    </figure>
-    <div class="info-panel" id="srcInfo" aria-live="polite"></div>
-  </div>
-
-  <!-- @ONLY:FULL -->
-  <div class="enrich">
-    <span class="tag">إثراء معاصر مرتبط بالمسألة ١ (خارج نص المقرر)</span>
-    <h4>تحلية مياه البحر في المملكة العربية السعودية</h4>
-    <p style="margin:0">صحّ عن النبي ﷺ في ماء البحر: «هو الطَّهور ماؤه، الحِلُّ ميتته» (أخرجه أبو داود والترمذي وصححه). وتمثّل <b>محطات تحلية مياه البحر</b> في المملكة اليوم المصدر الرئيس لمياه الشبكة العامة؛ وعملية التحلية بالتبخير أو التناضح العكسي تُخفف ملوحته الطبيعية دون أن تخرجه عن إطلاق اسم «الماء»، كما أن نسبة الكلور الضئيلة المضافة لحمايته في الشبكة لا تغلب على اسمه ولا تسلب طهوريته.</p>
-  </div>
-  <!-- @ENDONLY:FULL -->
-
-  <h3 class="layer-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>تطبيقات المسألة الأولى في واقع الطالب</h3>
-  <div class="real" id="real1"></div>
+<section aria-labelledby="t-m1s" class="slide" id="s-m1-lifts">
+<h2 class="section-title" id="t-m1s">مشهد المصادر السبعة: «نزل من السماء أو نبع من الأرض» <span class="chip teal">استكشف واربط بواقعك</span></h2>
+<div class="card">
+<p style="margin-top:0">انقر على كل مصدر في اللوحة المتجهة لترى مستنده الفقهي وصورته المعاصرة في حياتنا اليوم:</p>
+<figure class="viz">
+<svg aria-labelledby="srcT" id="srcSvg" role="img" viewbox="0 0 900 470">
+<title id="srcT">المصادر السبعة للماء الطهور: المطر والثلج والبرد من السماء، والبئر والعين والنهر والبحر من الأرض</title>
+<defs>
+<lineargradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1E2F97"></stop><stop offset="1" stop-color="#7FD5F0"></stop></lineargradient>
+<lineargradient id="earth" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#DEC094"></stop><stop offset="1" stop-color="#A87E4F"></stop></lineargradient>
+<lineargradient id="sea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1EC2EC"></stop><stop offset="1" stop-color="#1449A8"></stop></lineargradient>
+</defs>
+<rect fill="url(#sky)" height="250" width="900"></rect>
+<rect fill="url(#earth)" height="220" width="900" y="250"></rect>
+<g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
+<rect fill="rgba(17,17,68,0.55)" height="32" rx="16" width="128" x="755" y="14"></rect>
+<text fill="#fff" font-size="16" font-weight="700" x="819" y="36">نازلٌ من السماء</text>
+<rect fill="rgba(59,36,16,0.72)" height="32" rx="16" width="128" x="755" y="264"></rect>
+<text fill="#fff" font-size="16" font-weight="700" x="819" y="286">نابعٌ من الأرض</text>
+<g aria-label="ماء المطر" class="svg-hot active" data-src="rain" role="button" tabindex="0">
+<g fill="#fff"><circle cx="670" cy="95" r="30"></circle><circle cx="705" cy="80" r="38"></circle><circle cx="744" cy="98" r="28"></circle><rect height="30" rx="15" width="126" x="642" y="95"></rect></g>
+<g class="rain" stroke="#E6F8FF" stroke-linecap="round" stroke-width="3">
+<line x1="662" x2="658" y1="138" y2="154"></line><line x1="686" x2="682" y1="146" y2="162"></line><line x1="710" x2="706" y1="138" y2="154"></line><line x1="734" x2="730" y1="146" y2="162"></line><line x1="755" x2="751" y1="138" y2="154"></line>
+</g>
+<text fill="#fff" font-size="19" font-weight="700" x="705" y="212">المطر</text>
+</g>
+<g aria-label="الثلج" class="svg-hot" data-src="snow" role="button" tabindex="0">
+<g fill="#F4FBFF"><circle cx="458" cy="86" r="28"></circle><circle cx="490" cy="72" r="34"></circle><circle cx="524" cy="88" r="26"></circle><rect height="28" rx="14" width="114" x="434" y="86"></rect></g>
+<g class="rain" stroke="#fff" stroke-linecap="round" stroke-width="2.5">
+<g transform="translate(465 148)"><line x1="-9" x2="9" y1="0" y2="0"></line><line x1="-4.5" x2="4.5" y1="-8" y2="8"></line><line x1="4.5" x2="-4.5" y1="-8" y2="8"></line></g>
+<g transform="translate(518 144)"><line x1="-9" x2="9" y1="0" y2="0"></line><line x1="-4.5" x2="4.5" y1="-8" y2="8"></line><line x1="4.5" x2="-4.5" y1="-8" y2="8"></line></g>
+</g>
+<text fill="#fff" font-size="19" font-weight="700" x="490" y="212">الثلج</text>
+</g>
+<g aria-label="البرد" class="svg-hot" data-src="hail" role="button" tabindex="0">
+<g fill="#D1DCF6"><circle cx="240" cy="90" r="30"></circle><circle cx="275" cy="76" r="36"></circle><circle cx="310" cy="92" r="27"></circle><rect height="30" rx="15" width="120" x="215" y="90"></rect></g>
+<g class="rain" fill="#fff"><circle cx="242" cy="148" r="6"></circle><circle cx="275" cy="155" r="7"></circle><circle cx="308" cy="146" r="6"></circle></g>
+<text fill="#fff" font-size="19" font-weight="700" x="275" y="212">البَرَد</text>
+</g>
+<g aria-label="ماء البحر" class="svg-hot" data-src="sea" role="button" tabindex="0">
+<path d="M0 330 Q40 318 80 330 T160 330 T240 330 V470 H0Z" fill="url(#sea)"></path>
+<path d="M25 362 q15 -8 30 0 t30 0 M115 385 q15 -8 30 0 t30 0" fill="none" stroke="#BFF0FF" stroke-width="3"></path>
+<text fill="#fff" font-size="19" font-weight="700" x="115" y="428">البحر</text>
+</g>
+<g aria-label="ماء النهر والأودية" class="svg-hot" data-src="river" role="button" tabindex="0">
+<path d="M295 470 C325 420 278 380 328 340 S415 300 426 266 L466 266 C460 308 378 340 368 380 S396 440 376 470Z" fill="#2CB2E6"></path>
+<path class="flow" d="M348 442 C365 402 338 370 376 340 S440 300 446 270" fill="none" stroke="#E2F7FF" stroke-width="3"></path>
+<text fill="#2F1B0A" font-size="19" font-weight="700" x="435" y="430">النهر والوادي</text>
+</g>
+<g aria-label="ماء العين والينابيع" class="svg-hot" data-src="spring" role="button" tabindex="0">
+<path d="M528 362 h110 l-12 38 h-86z" fill="#8C6239"></path>
+<ellipse cx="583" cy="362" fill="#48C9F0" rx="55" ry="12"></ellipse>
+<path class="flow" d="M583 360 q-4 -38 -24 -50 M583 360 q4 -38 24 -50 M583 360 v-54" fill="none" stroke="#9EE8FF" stroke-linecap="round" stroke-width="4"></path>
+<text fill="#2F1B0A" font-size="19" font-weight="700" x="583" y="430">العين والينبوع</text>
+</g>
+<g aria-label="ماء البئر" class="svg-hot" data-src="well" role="button" tabindex="0">
+<rect fill="#B5927A" height="56" rx="6" stroke="#6B4A2E" stroke-width="3" width="100" x="705" y="344"></rect>
+<path d="M705 359 h100 M705 377 h100 M738 344 v15 M772 359 v18 M738 377 v23" stroke="#6B4A2E" stroke-width="2"></path>
+<path d="M713 344 v-44 M797 344 v-44 M703 300 h104" stroke="#5A3B22" stroke-linecap="round" stroke-width="5"></path>
+<line stroke="#5A3B22" stroke-width="2" x1="755" x2="755" y1="300" y2="323"></line>
+<rect fill="#7A5230" height="15" rx="3" width="20" x="745" y="323"></rect>
+<text fill="#2F1B0A" font-size="19" font-weight="700" x="755" y="430">البئر</text>
+</g>
+<rect fill="var(--tu-navy)" height="34" rx="17" stroke="#fff" stroke-width="2" width="410" x="245" y="233"></rect>
+<text fill="#fff" font-family="Amiri, Sakkal Majalla, serif" font-size="20" font-weight="700" x="450" y="256">الشرط الجامع: «وبقي على أصل خلقته»</text>
+</g>
+</svg>
+</figure>
+<div aria-live="polite" class="info-panel" id="srcInfo"></div>
+</div>
+<!-- @ONLY:FULL -->
+<div class="enrich">
+<span class="tag">إثراء معاصر مرتبط بالمسألة ١ (خارج نص المقرر)</span>
+<h4>تحلية مياه البحر في المملكة العربية السعودية</h4>
+<p style="margin:0">صحّ عن النبي ﷺ في ماء البحر: «هو الطَّهور ماؤه، الحِلُّ ميتته» (أخرجه أبو داود والترمذي وصححه). وتمثّل <b>محطات تحلية مياه البحر</b> في المملكة اليوم المصدر الرئيس لمياه الشبكة العامة؛ وعملية التحلية بالتبخير أو التناضح العكسي تُخفف ملوحته الطبيعية دون أن تخرجه عن إطلاق اسم «الماء»، كما أن نسبة الكلور الضئيلة المضافة لحمايته في الشبكة لا تغلب على اسمه ولا تسلب طهوريته.</p>
+</div>
+<!-- @ENDONLY:FULL -->
+<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></span>تطبيقات المسألة الأولى في واقع الطالب</h3>
+<div class="real" id="real1"></div>
 </section>
-
 <!-- ================= ٨. المسألة الثانية: نص المتن والشرح ================= -->
-<section class="slide" id="s-m2-text" aria-labelledby="t-m2">
-  <div class="masala-head">
-    <div class="num" aria-hidden="true">٢</div>
-    <h2 id="t-m2">المسألة الثانية <small>اختصاص الماء بالتطهير وعدم إجزاء المائعات غيره</small></h2>
-  </div>
-
-  <div class="matn" data-masala="2"></div>
-
-  <details class="sharh" data-masala="2" data-lens="all" open>
-    <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
-    <div class="sharh-tools" role="toolbar" aria-label="عدسة تحليل شرح المسألة الثانية">
-      <span class="lbl">عدسة التحليل:</span>
-      <button type="button" class="lens-btn" data-set-lens="all" aria-pressed="true">كل الدلالات</button>
-      <button type="button" class="lens-btn" data-set-lens="dalil" aria-pressed="false">الأدلة الشرعية</button>
-      <button type="button" class="lens-btn" data-set-lens="usul" aria-pressed="false">القواعد والقياس</button>
-      <button type="button" class="lens-btn" data-set-lens="plain" aria-pressed="false">قراءة مجردة</button>
-    </div>
-    <div class="sharh-body"></div>
-  </details>
-  <!-- @ONLY:FULL -->
-  <p class="teacher">إضاءة تدريسية للأستاذ: وجّه أنظار الطلاب إلى البراعة المنهجية للشارح؛ إذ فصّل الاستدلال بحسب نوعي الطهارة اللذين سبق تقريرهما في المسألة الأولى: «أما طهارة الحدث…» ثم «وأما الطهارة من النجاسات…».</p>
-  <!-- @ENDONLY:FULL -->
+<section aria-labelledby="t-m2" class="slide" id="s-m2-text">
+<div class="masala-head">
+<div aria-hidden="true" class="num">٢</div>
+<h2 id="t-m2">المسألة الثانية <small>اختصاص الماء بالتطهير وعدم إجزاء المائعات غيره</small></h2>
+</div>
+<div class="matn" data-masala="2"></div>
+<details class="sharh" data-lens="all" data-masala="2" open="">
+<summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
+<div aria-label="عدسة تحليل شرح المسألة الثانية" class="sharh-tools" role="toolbar">
+<span class="lbl">عدسة التحليل:</span>
+<button aria-pressed="true" class="lens-btn" data-set-lens="all" type="button">كل الدلالات</button>
+<button aria-pressed="false" class="lens-btn" data-set-lens="dalil" type="button">الأدلة الشرعية</button>
+<button aria-pressed="false" class="lens-btn" data-set-lens="usul" type="button">القواعد والقياس</button>
+<button aria-pressed="false" class="lens-btn" data-set-lens="plain" type="button">قراءة مجردة</button>
+</div>
+<div class="sharh-body"></div>
+</details>
+<!-- @ONLY:FULL -->
+<p class="teacher">إضاءة تدريسية للأستاذ: وجّه أنظار الطلاب إلى البراعة المنهجية للشارح؛ إذ فصّل الاستدلال بحسب نوعي الطهارة اللذين سبق تقريرهما في المسألة الأولى: «أما طهارة الحدث…» ثم «وأما الطهارة من النجاسات…».</p>
+<!-- @ENDONLY:FULL -->
 </section>
-
 <!-- @ONLY:FULL -->
 <!-- ================= ٩. المسألة الثانية: هندسة الاستدلال الفقهي ================= -->
-<section class="slide" id="s-m2-analysis" aria-labelledby="t-m2a">
-  <h2 class="section-title" id="t-m2a">كيف بنى الشارح البرهان الفقهي؟ <span class="chip">التأصيل الأصولي خطوةً خطوة</span></h2>
-
-  <div class="tafkik">
-    <div class="tk"><h4>الحكم الفقهي</h4><p>لا تحصل الطهارة (لا من الحدث ولا من النجاسة) بأي <b>مائعٍ</b> غير الماء.</p></div>
-    <div class="tk dalil"><h4>دليل طهارة الحدث</h4><p>آية التيمم: ﴿فَلَمْ تَجِدُوا مَاءً فَتَيَمَّمُوا صَعِيدًا طَيِّبًا﴾ [النساء: ٤٣].</p></div>
-    <div class="tk dalil"><h4>دليل طهارة النجاسة</h4><p>حديث أسماء رضي الله عنها: «حتيه ثم اقرصيه ثم اغسليه بالماء».</p></div>
-    <div class="tk taalil"><h4>أدوات الاستنباط</h4><p>دلالة العدول إلى التراب، و«الأمر يقتضي الوجوب»، وتخصيص الماء بالذكر، والقياس.</p></div>
-  </div>
-
-  <div class="grid grid-2">
-    <div class="card">
-      <h3 class="layer-title" style="color:var(--accent)">المسار الأول: لماذا لا يرفع المائعُ الحدثَ؟</h3>
-      <div class="steps" id="stepsA">
-        <div class="step"><div class="si">١</div><div><span class="step-tag">النص القرآني</span><br>﴿فَلَمْ تَجِدُوا مَاءً فَتَيَمَّمُوا صَعِيدًا طَيِّبًا﴾</div></div>
-        <div class="step-arrow">⬇</div>
-        <div class="step"><div class="si">٢</div><div><span class="step-tag">مقتضى الآية</span><br>نقلنا الله عند فقد الماء <b>مباشرةً</b> إلى التراب (الصعيد).</div></div>
-        <div class="step-arrow">⬇</div>
-        <div class="step"><div class="si">٣</div><div><span class="step-tag">سبرٌ عقلي أصولي</span><br>لو كان ثَمَّ مائع يجوز الوضوء به لنقلنا إليه قبل التراب؛ لأنه سائلٌ أشبه بالماء.</div></div>
-        <div class="step-arrow">⬇</div>
-        <div class="step final"><div class="si">✓</div><div><b>النتيجة القطعية:</b> لمّا عدل عنه إلى التراب دلّ على أنه «لا تصح الطهارة للحدث إلا به».</div></div>
-      </div>
-      <div class="step-ctrl">
-        <button class="btn" type="button" data-steps="stepsA" data-dir="1">اكشف الخطوة التالية</button>
-        <button class="btn ghost" type="button" data-steps="stepsA" data-dir="0">إعادة المسار</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3 class="layer-title" style="color:var(--hadith)">المسار الثاني: لماذا لا يزيل المائعُ النجاسةَ؟</h3>
-      <div class="steps" id="stepsB">
-        <div class="step"><div class="si">١</div><div><span class="step-tag">النص النبوي</span><br>قوله ﷺ لأسماء في دم الحيضة: «حتيه ثم اقرصيه ثم اغسليه <b>بالماء</b>».</div></div>
-        <div class="step-arrow">⬇</div>
-        <div class="step"><div class="si">٢</div><div><span class="step-tag">القاعدة الأصولية ١</span><br>«اغسليه» فعل أمر، و<b>الأمر يقتضي الوجوب</b>، فتعيّن الغسل شرعًا.</div></div>
-        <div class="step-arrow">⬇</div>
-        <div class="step"><div class="si">٣</div><div><span class="step-tag">القاعدة الأصولية ٢</span><br><b>«وخصّ الماء بالذكر»</b>؛ فلو أجزأ سائل آخر لما قيّد الحكم بالماء.</div></div>
-        <div class="step-arrow">⬇</div>
-        <div class="step final"><div class="si">✓</div><div><b>النتيجة المؤيدة بالقياس:</b> لا تجوز إزالة النجاسة بغير الماء كطهارة الحدث.</div></div>
-      </div>
-      <div class="step-ctrl">
-        <button class="btn" type="button" data-steps="stepsB" data-dir="1">اكشف الخطوة التالية</button>
-        <button class="btn ghost" type="button" data-steps="stepsB" data-dir="0">إعادة المسار</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3 class="layer-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 0l3-3m-3 3L9 5M5 12h14M7 16h10M9 20h6"/></svg></span>بيانٌ بصري لألفاظ الحديث النبوي: «حُتِّيه ثم اقرُصيه ثم اغسليه بالماء»</h3>
-    <figure class="viz">
-      <svg viewBox="0 0 900 205" role="img" aria-labelledby="asmaT">
-        <title id="asmaT">المراتب الثلاث لإزالة النجاسة اليابسة عن الثوب في حديث أسماء: الحت ثم القرص ثم الغسل بالماء</title>
-        <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
-          <rect x="625" y="18" width="250" height="168" rx="18" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/>
-          <circle cx="750" cy="60" r="24" fill="var(--hadith)"/>
-          <text x="750" y="68" fill="#fff" font-size="20" font-weight="700">١</text>
-          <text x="750" y="112" fill="var(--brand)" font-size="21" font-weight="700">«حُتِّيه»</text>
-          <text x="750" y="140" fill="var(--ink)" font-size="15">قشّريه وحُكّي جِرمه اليابس</text>
-          <text x="750" y="164" fill="var(--ink-soft)" font-size="14">لتخفيف عين النجاسة قبل البلل</text>
-
-          <g stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M612 102 H584"/><path d="M593 93 L582 102 L593 111"/>
-          </g>
-
-          <rect x="325" y="18" width="245" height="168" rx="18" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/>
-          <circle cx="447" cy="60" r="24" fill="var(--accent)"/>
-          <text x="447" y="68" fill="#fff" font-size="20" font-weight="700">٢</text>
-          <text x="447" y="112" fill="var(--brand)" font-size="21" font-weight="700">«ثُمَّ اقْرُصِيه»</text>
-          <text x="447" y="140" fill="var(--ink)" font-size="15">ادلكيه بأطراف الأصابع مع ماء</text>
-          <text x="447" y="164" fill="var(--ink-soft)" font-size="14">لاستخراج ما تشربته خيوط الثوب</text>
-
-          <g stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M312 102 H284"/><path d="M293 93 L282 102 L293 111"/>
-          </g>
-
-          <rect x="25" y="18" width="245" height="168" rx="18" fill="var(--matn-bg)" stroke="var(--tu-teal)" stroke-width="2.5"/>
-          <circle cx="147" cy="60" r="24" fill="var(--tu-teal)"/>
-          <text x="147" y="68" fill="#fff" font-size="20" font-weight="700">٣</text>
-          <text x="147" y="112" fill="var(--matn-ink)" font-size="21" font-weight="700">«ثُمَّ اغْسِلِيهِ بِالْمَاءِ»</text>
-          <text x="147" y="140" fill="var(--ink)" font-size="15">أفيضي عليه الماء الطهور</text>
-          <text x="147" y="164" fill="var(--teal)" font-size="14" font-weight="700">موضع الشاهد: أمر + تخصيص الماء</text>
-        </g>
-      </svg>
-    </figure>
-  </div>
-
-  <div class="card">
-    <h3 class="layer-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 17h16M8 7v10M16 7v10"/></svg></span>تفكيك القياس في قول الشارح: «ولأنها طهارة فلا تجوز بغير الماء كطهارة الحدث»</h3>
-    <figure class="viz">
-      <svg viewBox="0 0 900 195" role="img" aria-labelledby="qiyT">
-        <title id="qiyT">أركان القياس الأربعة: الأصل طهارة الحدث، والفرع طهارة النجاسة، والعلة الجامعة كونهما طهارة شرعية، والحكم لا تجوز بغير الماء</title>
-        <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
-          <rect x="684" y="25" width="196" height="145" rx="18" fill="var(--matn-bg)" stroke="var(--accent)" stroke-width="2"/>
-          <text x="782" y="66" font-size="15" fill="var(--accent)" font-weight="700">١. الأصل (المقيس عليه)</text>
-          <text x="782" y="108" font-size="21" fill="var(--ink)" font-weight="700">طهارة الحدث</text>
-          <text x="782" y="138" font-size="14" fill="var(--ink-soft)">ثبتت بآية التيمم</text>
-
-          <rect x="462" y="25" width="196" height="145" rx="18" fill="var(--sharh-bg)" stroke="var(--hadith)" stroke-width="2"/>
-          <text x="560" y="66" font-size="15" fill="var(--hadith)" font-weight="700">٢. الفرع (المقيس)</text>
-          <text x="560" y="108" font-size="21" fill="var(--ink)" font-weight="700">طهارة النجاسة</text>
-          <text x="560" y="138" font-size="14" fill="var(--ink-soft)">محلّ الإلحاق</text>
-
-          <rect x="240" y="25" width="196" height="145" rx="18" fill="var(--surface-2)" stroke="var(--tu-sky)" stroke-width="2"/>
-          <text x="338" y="66" font-size="15" fill="var(--water)" font-weight="700">٣. العلّة الجامعة</text>
-          <text x="338" y="108" font-size="21" fill="var(--ink)" font-weight="700">كلاهما «طهارة»</text>
-          <text x="338" y="138" font-size="14" fill="var(--ink-soft)">وصفٌ جامع مناسب</text>
-
-          <rect x="18" y="25" width="196" height="145" rx="18" fill="var(--tu-navy)"/>
-          <text x="116" y="66" font-size="15" fill="var(--tu-sky)" font-weight="700">٤. الحكم المتعدّي</text>
-          <text x="116" y="105" font-size="19" fill="#fff" font-weight="700">لا تجوز الطهارة</text>
-          <text x="116" y="134" font-size="19" fill="#fff" font-weight="700">بمائعٍ غير الماء</text>
-        </g>
-        <g stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M679 98 H663"/><path d="M670 91 L662 98 L670 105"/>
-          <path d="M457 98 H441"/><path d="M448 91 L440 98 L448 105"/>
-          <path d="M235 98 H219"/><path d="M226 91 L218 98 L226 105"/>
-        </g>
-      </svg>
-    </figure>
-  </div>
-  <p class="teacher">إضاءة تدريسية للأستاذ: في وضع القاعة، اكشف خطوات كل مسار واحدة تلو الأخرى، واسأل الطلاب قبل الخطوة الثالثة: «لماذا لم يأمرنا الله بالوضوء باللبن أو العصير عند فقد الماء مع أنهما سائلان؟».</p>
+<section aria-labelledby="t-m2a" class="slide" id="s-m2-analysis">
+<h2 class="section-title" id="t-m2a">كيف بنى الشارح البرهان الفقهي؟ <span class="chip">التأصيل الأصولي خطوةً خطوة</span></h2>
+<div class="tafkik">
+<div class="tk"><h4>الحكم الفقهي</h4><p>لا تحصل الطهارة (لا من الحدث ولا من النجاسة) بأي <b>مائعٍ</b> غير الماء.</p></div>
+<div class="tk dalil"><h4>دليل طهارة الحدث</h4><p>آية التيمم: ﴿فَلَمْ تَجِدُوا مَاءً فَتَيَمَّمُوا صَعِيدًا طَيِّبًا﴾ [النساء: ٤٣].</p></div>
+<div class="tk dalil"><h4>دليل طهارة النجاسة</h4><p>حديث أسماء رضي الله عنها: «حتيه ثم اقرصيه ثم اغسليه بالماء».</p></div>
+<div class="tk taalil"><h4>أدوات الاستنباط</h4><p>دلالة العدول إلى التراب، و«الأمر يقتضي الوجوب»، وتخصيص الماء بالذكر، والقياس.</p></div>
+</div>
+<div class="grid grid-2">
+<div class="card">
+<h3 class="layer-title" style="color:var(--accent)">المسار الأول: لماذا لا يرفع المائعُ الحدثَ؟</h3>
+<div class="steps" id="stepsA">
+<div class="step"><div class="si">١</div><div><span class="step-tag">النص القرآني</span><br/>﴿فَلَمْ تَجِدُوا مَاءً فَتَيَمَّمُوا صَعِيدًا طَيِّبًا﴾</div></div>
+<div class="step-arrow">⬇</div>
+<div class="step"><div class="si">٢</div><div><span class="step-tag">مقتضى الآية</span><br/>نقلنا الله عند فقد الماء <b>مباشرةً</b> إلى التراب (الصعيد).</div></div>
+<div class="step-arrow">⬇</div>
+<div class="step"><div class="si">٣</div><div><span class="step-tag">سبرٌ عقلي أصولي</span><br/>لو كان ثَمَّ مائع يجوز الوضوء به لنقلنا إليه قبل التراب؛ لأنه سائلٌ أشبه بالماء.</div></div>
+<div class="step-arrow">⬇</div>
+<div class="step final"><div class="si">✓</div><div><b>النتيجة القطعية:</b> لمّا عدل عنه إلى التراب دلّ على أنه «لا تصح الطهارة للحدث إلا به».</div></div>
+</div>
+<div class="step-ctrl">
+<button class="btn" data-dir="1" data-steps="stepsA" type="button">اكشف الخطوة التالية</button>
+<button class="btn ghost" data-dir="0" data-steps="stepsA" type="button">إعادة المسار</button>
+</div>
+</div>
+<div class="card">
+<h3 class="layer-title" style="color:var(--hadith)">المسار الثاني: لماذا لا يزيل المائعُ النجاسةَ؟</h3>
+<div class="steps" id="stepsB">
+<div class="step"><div class="si">١</div><div><span class="step-tag">النص النبوي</span><br/>قوله ﷺ لأسماء في دم الحيضة: «حتيه ثم اقرصيه ثم اغسليه <b>بالماء</b>».</div></div>
+<div class="step-arrow">⬇</div>
+<div class="step"><div class="si">٢</div><div><span class="step-tag">القاعدة الأصولية ١</span><br/>«اغسليه» فعل أمر، و<b>الأمر يقتضي الوجوب</b>، فتعيّن الغسل شرعًا.</div></div>
+<div class="step-arrow">⬇</div>
+<div class="step"><div class="si">٣</div><div><span class="step-tag">القاعدة الأصولية ٢</span><br/><b>«وخصّ الماء بالذكر»</b>؛ فلو أجزأ سائل آخر لما قيّد الحكم بالماء.</div></div>
+<div class="step-arrow">⬇</div>
+<div class="step final"><div class="si">✓</div><div><b>النتيجة المؤيدة بالقياس:</b> لا تجوز إزالة النجاسة بغير الماء كطهارة الحدث.</div></div>
+</div>
+<div class="step-ctrl">
+<button class="btn" data-dir="1" data-steps="stepsB" type="button">اكشف الخطوة التالية</button>
+<button class="btn ghost" data-dir="0" data-steps="stepsB" type="button">إعادة المسار</button>
+</div>
+</div>
+</div>
+<div class="card">
+<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 2v6m0 0l3-3m-3 3L9 5M5 12h14M7 16h10M9 20h6"></path></svg></span>بيانٌ بصري لألفاظ الحديث النبوي: «حُتِّيه ثم اقرُصيه ثم اغسليه بالماء»</h3>
+<figure class="viz">
+<svg aria-labelledby="asmaT" role="img" viewbox="0 0 900 205">
+<title id="asmaT">المراتب الثلاث لإزالة النجاسة اليابسة عن الثوب في حديث أسماء: الحت ثم القرص ثم الغسل بالماء</title>
+<g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
+<rect fill="var(--surface-2)" height="168" rx="18" stroke="var(--line)" stroke-width="2" width="250" x="625" y="18"></rect>
+<circle cx="750" cy="60" fill="var(--hadith)" r="24"></circle>
+<text fill="#fff" font-size="20" font-weight="700" x="750" y="68">١</text>
+<text fill="var(--brand)" font-size="21" font-weight="700" x="750" y="112">«حُتِّيه»</text>
+<text fill="var(--ink)" font-size="15" x="750" y="140">قشّريه وحُكّي جِرمه اليابس</text>
+<text fill="var(--ink-soft)" font-size="14" x="750" y="164">لتخفيف عين النجاسة قبل البلل</text>
+<g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+<path d="M612 102 H584"></path><path d="M593 93 L582 102 L593 111"></path>
+</g>
+<rect fill="var(--surface-2)" height="168" rx="18" stroke="var(--line)" stroke-width="2" width="245" x="325" y="18"></rect>
+<circle cx="447" cy="60" fill="var(--accent)" r="24"></circle>
+<text fill="#fff" font-size="20" font-weight="700" x="447" y="68">٢</text>
+<text fill="var(--brand)" font-size="21" font-weight="700" x="447" y="112">«ثُمَّ اقْرُصِيه»</text>
+<text fill="var(--ink)" font-size="15" x="447" y="140">ادلكيه بأطراف الأصابع مع ماء</text>
+<text fill="var(--ink-soft)" font-size="14" x="447" y="164">لاستخراج ما تشربته خيوط الثوب</text>
+<g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+<path d="M312 102 H284"></path><path d="M293 93 L282 102 L293 111"></path>
+</g>
+<rect fill="var(--matn-bg)" height="168" rx="18" stroke="var(--tu-teal)" stroke-width="2.5" width="245" x="25" y="18"></rect>
+<circle cx="147" cy="60" fill="var(--tu-teal)" r="24"></circle>
+<text fill="#fff" font-size="20" font-weight="700" x="147" y="68">٣</text>
+<text fill="var(--matn-ink)" font-size="21" font-weight="700" x="147" y="112">«ثُمَّ اغْسِلِيهِ بِالْمَاءِ»</text>
+<text fill="var(--ink)" font-size="15" x="147" y="140">أفيضي عليه الماء الطهور</text>
+<text fill="var(--teal)" font-size="14" font-weight="700" x="147" y="164">موضع الشاهد: أمر + تخصيص الماء</text>
+</g>
+</svg>
+</figure>
+</div>
+<div class="card">
+<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M4 7h16M4 17h16M8 7v10M16 7v10"></path></svg></span>تفكيك القياس في قول الشارح: «ولأنها طهارة فلا تجوز بغير الماء كطهارة الحدث»</h3>
+<figure class="viz">
+<svg aria-labelledby="qiyT" role="img" viewbox="0 0 900 195">
+<title id="qiyT">أركان القياس الأربعة: الأصل طهارة الحدث، والفرع طهارة النجاسة، والعلة الجامعة كونهما طهارة شرعية، والحكم لا تجوز بغير الماء</title>
+<g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
+<rect fill="var(--matn-bg)" height="145" rx="18" stroke="var(--accent)" stroke-width="2" width="196" x="684" y="25"></rect>
+<text fill="var(--accent)" font-size="15" font-weight="700" x="782" y="66">١. الأصل (المقيس عليه)</text>
+<text fill="var(--ink)" font-size="21" font-weight="700" x="782" y="108">طهارة الحدث</text>
+<text fill="var(--ink-soft)" font-size="14" x="782" y="138">ثبتت بآية التيمم</text>
+<rect fill="var(--sharh-bg)" height="145" rx="18" stroke="var(--hadith)" stroke-width="2" width="196" x="462" y="25"></rect>
+<text fill="var(--hadith)" font-size="15" font-weight="700" x="560" y="66">٢. الفرع (المقيس)</text>
+<text fill="var(--ink)" font-size="21" font-weight="700" x="560" y="108">طهارة النجاسة</text>
+<text fill="var(--ink-soft)" font-size="14" x="560" y="138">محلّ الإلحاق</text>
+<rect fill="var(--surface-2)" height="145" rx="18" stroke="var(--tu-sky)" stroke-width="2" width="196" x="240" y="25"></rect>
+<text fill="var(--water)" font-size="15" font-weight="700" x="338" y="66">٣. العلّة الجامعة</text>
+<text fill="var(--ink)" font-size="21" font-weight="700" x="338" y="108">كلاهما «طهارة»</text>
+<text fill="var(--ink-soft)" font-size="14" x="338" y="138">وصفٌ جامع مناسب</text>
+<rect fill="var(--tu-navy)" height="145" rx="18" width="196" x="18" y="25"></rect>
+<text fill="var(--tu-sky)" font-size="15" font-weight="700" x="116" y="66">٤. الحكم المتعدّي</text>
+<text fill="#fff" font-size="19" font-weight="700" x="116" y="105">لا تجوز الطهارة</text>
+<text fill="#fff" font-size="19" font-weight="700" x="116" y="134">بمائعٍ غير الماء</text>
+</g>
+<g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+<path d="M679 98 H663"></path><path d="M670 91 L662 98 L670 105"></path>
+<path d="M457 98 H441"></path><path d="M448 91 L440 98 L448 105"></path>
+<path d="M235 98 H219"></path><path d="M226 91 L218 98 L226 105"></path>
+</g>
+</svg>
+</figure>
+</div>
+<p class="teacher">إضاءة تدريسية للأستاذ: في وضع القاعة، اكشف خطوات كل مسار واحدة تلو الأخرى، واسأل الطلاب قبل الخطوة الثالثة: «لماذا لم يأمرنا الله بالوضوء باللبن أو العصير عند فقد الماء مع أنهما سائلان؟».</p>
 </section>
 <!-- @ENDONLY:FULL -->
-
 <!-- ================= ١٠. مختبر السوائل التفاعلي ================= -->
-<section class="slide" id="s-m2-lab" aria-labelledby="t-m2l">
-  <h2 class="section-title" id="t-m2l">مختبر السوائل والمطهّرات المعاصرة <span class="chip teal">جرّب وطبّق بنفسك</span></h2>
-  <div class="card">
-    <p style="margin-top:0"><b>١)</b> اختر المادة السائلة من المختبر، <b>٢)</b> اختر الغرض (رفع حدث أو إزالة نجاسة)، <b>٣)</b> عاين الحكم الفقهي ومستنده النصي:</p>
-    <div class="lab">
-      <div>
-        <div class="pick-grid" id="labLiquids" role="group" aria-label="قائمة السوائل"></div>
-      </div>
-      <div>
-        <div class="lab-actions" role="group" aria-label="نوع الطهارة المراد">
-          <button class="act" type="button" data-act="hadath" aria-pressed="false">رفع الحدث<br><small>(وضوء أو غسل)</small></button>
-          <button class="act" type="button" data-act="najasa" aria-pressed="false">إزالة النجاسة<br><small>(عن ثوب أو بدن أو مكان)</small></button>
-        </div>
-        <div class="verdict" id="labVerdict" aria-live="polite">
-          <h4>النتيجة الفقهية تظهر هنا</h4>
-          <p class="muted" style="margin:0">اختر مادةً من اليمين ثم حدّد نوع الطهارة المقصود.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- @ONLY:FULL -->
-  <div class="enrich">
-    <span class="tag">إثراء فقهي مقارن مرتبط بالواقع (خارج نص المقرر)</span>
-    <h4>أفق الخلاف الفقهي في إزالة النجاسة بغير الماء (التنظيف الجاف والبخار والمذيبات)</h4>
-    <p style="margin:0">المعتمد في المذهب الحنبلي — وهو ما قرّره المصنف في المسألة (٢) — تعيّنُ الماء في إزالة النجاسة كرفع الحدث. وفي المذهب رواية أخرى عن الإمام أحمد اختارها شيخ الإسلام ابن تيمية في «شرح العمدة»: أن النجاسة من باب التروك المقصود إزالة عينها وأثرها، فمتى زالت بأي مزيل طاهر (كمذيبات التنظيف الجاف <i>Dry Cleaning</i> أو البخار أو المنظفات) طَهُر المحل. أمّا <b>رفع الحدث</b> (الوضوء والغسل) فمحلّ إجماع على أنه لا يحصل بمائعٍ غير الماء.</p>
-    <div class="ref">توثيق: المغني لابن قدامة (١/ ٢٣)، شرح العمدة لابن تيمية (١/ ٨٦)، الشرح الممتع لابن عثيمين (١/ ٤٠).</div>
-  </div>
-  <!-- @ENDONLY:FULL -->
-
-  <div class="live-agg-card" id="liveLabBox">
-    <div class="live-agg-head">
-      <strong>نتائج مختبر طلاب القاعة الآن (تحديث لحظي من الجوالات)</strong>
-      <span class="live-agg-badge" id="liveLabCount">0 طالب</span>
-    </div>
-    <div class="live-agg-grid" id="liveLabBars"></div>
-  </div>
+<section aria-labelledby="t-m2l" class="slide" id="s-m2-lab">
+<h2 class="section-title" id="t-m2l">مختبر السوائل والمطهّرات المعاصرة <span class="chip teal">جرّب وطبّق بنفسك</span></h2>
+<div class="card">
+<p style="margin-top:0"><b>١)</b> اختر المادة السائلة من المختبر، <b>٢)</b> اختر الغرض (رفع حدث أو إزالة نجاسة)، <b>٣)</b> عاين الحكم الفقهي ومستنده النصي:</p>
+<div class="lab">
+<div>
+<div aria-label="قائمة السوائل" class="pick-grid" id="labLiquids" role="group"></div>
+</div>
+<div>
+<div aria-label="نوع الطهارة المراد" class="lab-actions" role="group">
+<button aria-pressed="false" class="act" data-act="hadath" type="button">رفع الحدث<br/><small>(وضوء أو غسل)</small></button>
+<button aria-pressed="false" class="act" data-act="najasa" type="button">إزالة النجاسة<br/><small>(عن ثوب أو بدن أو مكان)</small></button>
+</div>
+<div aria-live="polite" class="verdict" id="labVerdict">
+<h4>النتيجة الفقهية تظهر هنا</h4>
+<p class="muted" style="margin:0">اختر مادةً من اليمين ثم حدّد نوع الطهارة المقصود.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- @ONLY:FULL -->
+<div class="enrich">
+<span class="tag">إثراء فقهي مقارن مرتبط بالواقع (خارج نص المقرر)</span>
+<h4>أفق الخلاف الفقهي في إزالة النجاسة بغير الماء (التنظيف الجاف والبخار والمذيبات)</h4>
+<p style="margin:0">المعتمد في المذهب الحنبلي — وهو ما قرّره المصنف في المسألة (٢) — تعيّنُ الماء في إزالة النجاسة كرفع الحدث. وفي المذهب رواية أخرى عن الإمام أحمد اختارها شيخ الإسلام ابن تيمية في «شرح العمدة»: أن النجاسة من باب التروك المقصود إزالة عينها وأثرها، فمتى زالت بأي مزيل طاهر (كمذيبات التنظيف الجاف <i>Dry Cleaning</i> أو البخار أو المنظفات) طَهُر المحل. أمّا <b>رفع الحدث</b> (الوضوء والغسل) فمحلّ إجماع على أنه لا يحصل بمائعٍ غير الماء.</p>
+<div class="ref">توثيق: المغني لابن قدامة (١/ ٢٣)، شرح العمدة لابن تيمية (١/ ٨٦)، الشرح الممتع لابن عثيمين (١/ ٤٠).</div>
+</div>
+<!-- @ENDONLY:FULL -->
+<div class="live-agg-card" id="liveLabBox">
+<div class="live-agg-head">
+<strong>نتائج مختبر طلاب القاعة الآن (تحديث لحظي من الجوالات)</strong>
+<span class="live-agg-badge" id="liveLabCount">0 طالب</span>
+</div>
+<div class="live-agg-grid" id="liveLabBars"></div>
+</div>
 </section>
-
 <!-- ================= ١١. مواقف واقعية على المسألة الثانية ================= -->
-<section class="slide" id="s-m2-real" aria-labelledby="t-m2r">
-  <h2 class="section-title" id="t-m2r">نوازل وتطبيقات يومية على المسألة الثانية <span class="chip">ناتج التعلم 2.2</span></h2>
-  <div class="real" id="real2"></div>
+<section aria-labelledby="t-m2r" class="slide" id="s-m2-real">
+<h2 class="section-title" id="t-m2r">نوازل وتطبيقات يومية على المسألة الثانية <span class="chip">ناتج التعلم 2.2</span></h2>
+<div class="real" id="real2"></div>
 </section>
-
 <!-- ================= ١٢. الخريطة المفاهيمية ومراجعة التهيئة ================= -->
-<section class="slide" id="s-summary" aria-labelledby="t-sum">
-  <!-- @ONLY:FULL -->
-  <h2 class="section-title" id="t-sum">التركيب الكلّي للمسألتين (١–٢) <span class="chip">ناتج التعلم 2.1</span></h2>
-  <div class="card">
-    <figure class="viz">
-      <svg viewBox="0 0 900 375" role="img" aria-labelledby="mapT">
-        <title id="mapT">خريطة مفاهيم تجمع المسألتين الأولى والثانية: تعريف الماء الطهور ومصادره ووظيفته واختصاصه دون المائعات</title>
-        <g fill="none" stroke="var(--line)" stroke-width="3">
-          <path d="M450 74 L700 132"/><path d="M450 74 L450 132"/><path d="M450 74 L200 132"/>
-          <path d="M700 192 L635 250"/><path d="M700 192 L805 250"/>
-          <path d="M200 192 L115 250"/><path d="M200 192 L305 250"/>
-        </g>
-        <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
-          <rect x="320" y="18" width="260" height="56" rx="28" fill="var(--tu-navy)"/>
-          <text x="450" y="54" font-size="22" font-weight="700" fill="#fff">أصل الطهارة بالماء (م١–م٢)</text>
-
-          <rect x="585" y="132" width="230" height="60" rx="14" fill="var(--matn-bg)" stroke="var(--accent)" stroke-width="2"/>
-          <text x="700" y="158" font-size="16" fill="var(--accent)" font-weight="700">حقيقته ووظيفته (م١)</text>
-          <text x="700" y="181" font-size="15" fill="var(--ink)">طاهرٌ في نفسه مطهِّرٌ لغيره</text>
-
-          <rect x="345" y="132" width="210" height="60" rx="14" fill="var(--enrich-bg)" stroke="var(--tu-teal)" stroke-width="2"/>
-          <text x="450" y="158" font-size="16" fill="var(--teal)" font-weight="700">ضابط مصادره (م١)</text>
-          <text x="450" y="181" font-size="15" fill="var(--ink)">سماء أو أرض + بقاء خلقته</text>
-
-          <rect x="85" y="132" width="230" height="60" rx="14" fill="var(--sharh-bg)" stroke="var(--hadith)" stroke-width="2"/>
-          <text x="200" y="158" font-size="16" fill="var(--hadith)" font-weight="700">اختصاصه التوقيفي (م٢)</text>
-          <text x="200" y="181" font-size="15" fill="var(--ink)">لا تحصل الطهارة بمائع غيره</text>
-
-          <g font-size="15">
-            <rect x="558" y="250" width="154" height="58" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
-            <text x="635" y="275" fill="var(--ink)" font-weight="700">يرفع الأحداث</text>
-            <text x="635" y="297" fill="var(--ink-soft)" font-size="14">الأصغر · الأكبر</text>
-
-            <rect x="728" y="250" width="154" height="58" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
-            <text x="805" y="275" fill="var(--ink)" font-weight="700">يزيل الأنجاس</text>
-            <text x="805" y="297" fill="var(--ink-soft)" font-size="14">البدن · الثوب · المكان</text>
-
-            <rect x="28" y="250" width="174" height="58" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
-            <text x="115" y="275" fill="var(--ink)" font-weight="700">في الحدث: آية التيمم</text>
-            <text x="115" y="297" fill="var(--ink-soft)" font-size="14">العدول إلى الصعيد</text>
-
-            <rect x="218" y="250" width="174" height="58" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
-            <text x="305" y="275" fill="var(--ink)" font-weight="700">في النجس: حديث أسماء</text>
-            <text x="305" y="297" fill="var(--ink-soft)" font-size="14">أمر + تخصيص + قياس</text>
-          </g>
-          <text x="450" y="348" font-size="15" fill="var(--ink-soft)">المحطة القادمة في الباب: ما أثر ملاقاة النجاسة أو الطاهرات للماء؟ (المسائل ٣–٧، وفيها حدّ القلتين بالمقادير الحديثة)</text>
-        </g>
-      </svg>
-    </figure>
-  </div>
-
-  <div class="card">
-    <h3 class="layer-title" style="margin-top:0">مراجعة اختياراتك القبلية بعد التأصيل</h3>
-    <p class="muted" style="margin-top:0">البطاقات الخضراء ماءٌ طهور يصحّ الوضوء به، والحمراء لا يصحّ الوضوء بها، وأسفل كل بطاقة مستندها الفقهي ومطابقتها لاختيارك الأول:</p>
-    <div class="pick-grid" id="warmReview"></div>
-    <p id="warmScore" style="font-weight:700;margin:.85rem 0 0"></p>
-  </div>
-  <!-- @ENDONLY:FULL -->
-
-  
-</section>
 
 <!-- ================= ١٣. التقويم الذاتي المربوط بنواتج التعلم ================= -->
-<section class="slide" id="s-quiz" aria-labelledby="t-quiz">
-  <h2 class="section-title" id="t-quiz">التقويم المؤصّل الحي (٨ أسئلة) <span class="chip teal">مربوط بنواتج المقرر</span></h2>
-
-  <div class="quiz-stage-wrap">
-    <div class="quiz-nav-row" id="quizNavPills"></div>
-    <div class="quiz-split" id="liveQuizStage"></div>
-  </div>
-
+<section aria-labelledby="t-quiz" class="slide" id="s-quiz">
+<h2 class="section-title" id="t-quiz">التقويم المؤصّل الحي (٨ أسئلة) <span class="chip teal">مربوط بنواتج المقرر</span></h2>
+<div class="quiz-stage-wrap">
+<div class="quiz-nav-row" id="quizNavPills"></div>
+<div class="quiz-split" id="liveQuizStage"></div>
+</div>
 </section>
-
 <!-- ================= ١٤. النشاط التعاوني والتأمل الذاتي ================= -->
-<section class="slide" id="s-close" aria-labelledby="t-close">
-  <h2 class="section-title" id="t-close">مهارات التعلم التعاوني والمسؤولية الذاتية <span class="chip">نواتج 3.1 · 3.2</span></h2>
-  <div class="grid grid-2">
-    <div class="card">
-      <h3 class="layer-title" style="margin-top:0">نشاط القاعة التعاوني (فكّر · زاوِج · شارِك)</h3>
-      <p style="margin-top:0">بالتعاون مع زميلك، اقترحا <b>صورتين معاصرتين</b> لم تردا في الأمثلة السابقة (إحداهما يصدق عليها ضابط المسألة الأولى، والأخرى ينطبق عليها منع المسألة الثانية)، وحرّرا الحكم مع <b>تسمية الدليل ووجه الدلالة</b> من شرح العدة.</p>
-      <p class="muted" style="margin-bottom:0">قيم الحوار العلمي (ناتج 3.1): حُسن الإصغاء، وتوثيق النسبة إلى النص، وأدب المناقشة مع الأستاذ والزملاء.</p>
-    </div>
-    <div class="card">
-      <h3 class="layer-title" style="margin-top:0">بطاقة التأمل الذاتي للطالب</h3>
-      <label for="ref1">ما أدقّ فائدة أصولية أو فقهية استوقفتك في استدلال الشارح؟</label>
-      <textarea id="ref1" data-store="ref1" placeholder="اكتب خلاصة تأملك هنا..."></textarea>
-      <label for="ref2">ما السؤال التطبيقي الذي تودّ طرحه في المحاضرة القادمة؟</label>
-      <textarea id="ref2" data-store="ref2" placeholder="دوّن سؤالك لأستاذ المقرر..."></textarea>
-      <p class="muted" style="margin:0;font-size:.84rem">تُحفظ تدويناتك تلقائيًّا لمراجعتها.</p>
-    </div>
-  </div>
-
-  <!-- @ONLY:FULL -->
-  <div class="card">
-    <h3 class="layer-title" style="margin-top:0">مصادر الدرس المعتمدة في توصيف المقرر</h3>
-    <ul class="refs">
-      <li><b>المرجع الرئيس:</b> المقدسي، بهاء الدين عبدالرحمن بن إبراهيم، <i>العدة شرح العمدة</i>، تحقيق: د. عبدالله بن عبدالمحسن التركي، مؤسسة الرسالة، بيروت، ط١، ١٤٢١هـ.</li>
-      <li>ابن قدامة، موفق الدين عبدالله بن أحمد المقدسي، <i>المغني</i>، تحقيق: د. عبدالله بن عبدالمحسن التركي، دار عالم الكتب، الرياض، ط٣، ١٤١٧هـ.</li>
-      <li>ابن تيمية، أحمد بن عبدالحليم، <i>شرح العمدة</i>، دار عالم الفوائد، مكة المكرمة، ط١، ١٤٣٦هـ.</li>
-      <li>العثيمين، محمد بن صالح، <i>الشرح الممتع على زاد المستقنع</i>، دار ابن الجوزي، ط١، ١٤٢٢هـ.</li>
-      <li>الفوزان، صالح بن فوزان، <i>حاشية الفوزان على العدة شرح العمدة</i>، مكتبة الإمام الذهبي، الكويت، ط١، ٢٠٢٢م.</li>
-    </ul>
-  </div>
-  <!-- @ENDONLY:FULL -->
-</section>
-
-</main>
-
+<section aria-labelledby="t-close" class="slide" id="s-close">
+<h2 class="section-title" id="t-close">مهارات التعلم التعاوني والمسؤولية الذاتية <span class="chip">نواتج 3.1 · 3.2</span></h2>
+<div class="grid grid-2">
+<div class="card">
+<h3 class="layer-title" style="margin-top:0">نشاط القاعة التعاوني (فكّر · زاوِج · شارِك)</h3>
+<p style="margin-top:0">بالتعاون مع زميلك، اقترحا <b>صورتين معاصرتين</b> لم تردا في الأمثلة السابقة (إحداهما يصدق عليها ضابط المسألة الأولى، والأخرى ينطبق عليها منع المسألة الثانية)، وحرّرا الحكم مع <b>تسمية الدليل ووجه الدلالة</b> من شرح العدة.</p>
+<p class="muted" style="margin-bottom:0">قيم الحوار العلمي (ناتج 3.1): حُسن الإصغاء، وتوثيق النسبة إلى النص، وأدب المناقشة مع الأستاذ والزملاء.</p>
+</div>
+<div class="card">
+<h3 class="layer-title" style="margin-top:0">بطاقة التأمل الذاتي للطالب</h3>
+<label for="ref1">ما أدقّ فائدة أصولية أو فقهية استوقفتك في استدلال الشارح؟</label>
+<textarea data-store="ref1" id="ref1" placeholder="اكتب خلاصة تأملك هنا..."></textarea>
+<label for="ref2">ما السؤال التطبيقي الذي تودّ طرحه في المحاضرة القادمة؟</label>
+<textarea data-store="ref2" id="ref2" placeholder="دوّن سؤالك لأستاذ المقرر..."></textarea>
+<p class="muted" style="margin:0;font-size:.84rem">تُحفظ تدويناتك تلقائيًّا لمراجعتها.</p>
+</div>
+</div>
 <!-- @ONLY:FULL -->
-<nav class="slide-nav" aria-label="التنقل بين شرائح العرض">
-  <button id="prevSlide" type="button" aria-label="الشريحة السابقة">→</button>
-  <button id="nextSlide" type="button" aria-label="الشريحة التالية">←</button>
-  <span id="slideCount"></span>
+<div class="card">
+<h3 class="layer-title" style="margin-top:0">مصادر الدرس المعتمدة في توصيف المقرر</h3>
+<ul class="refs">
+<li><b>المرجع الرئيس:</b> المقدسي، بهاء الدين عبدالرحمن بن إبراهيم، <i>العدة شرح العمدة</i>، تحقيق: د. عبدالله بن عبدالمحسن التركي، مؤسسة الرسالة، بيروت، ط١، ١٤٢١هـ.</li>
+<li>ابن قدامة، موفق الدين عبدالله بن أحمد المقدسي، <i>المغني</i>، تحقيق: د. عبدالله بن عبدالمحسن التركي، دار عالم الكتب، الرياض، ط٣، ١٤١٧هـ.</li>
+<li>ابن تيمية، أحمد بن عبدالحليم، <i>شرح العمدة</i>، دار عالم الفوائد، مكة المكرمة، ط١، ١٤٣٦هـ.</li>
+<li>العثيمين، محمد بن صالح، <i>الشرح الممتع على زاد المستقنع</i>، دار ابن الجوزي، ط١، ١٤٢٢هـ.</li>
+<li>الفوزان، صالح بن فوزان، <i>حاشية الفوزان على العدة شرح العمدة</i>، مكتبة الإمام الذهبي، الكويت، ط١، ٢٠٢٢م.</li>
+</ul>
+</div>
+<!-- @ENDONLY:FULL -->
+</section>
+</main>
+<!-- @ONLY:FULL -->
+<nav aria-label="التنقل بين شرائح العرض" class="slide-nav">
+<button aria-label="الشريحة السابقة" id="prevSlide" type="button">→</button>
+<button aria-label="الشريحة التالية" id="nextSlide" type="button">←</button>
+<span id="slideCount"></span>
 </nav>
 <!-- @ENDONLY:FULL -->
-
-
-
-
-
-
-
 </div>
-
 <div class="fiqh-modal-bg" id="qrModal">
-  <div class="fiqh-modal">
-    <h3>انضمام الطلاب إلى الجلسة الحية</h3>
-    <p style="margin:0;font-size:13.5px;color:#4A5073">وجّه كاميرا الجوال نحو الرمز أو أدخل كود القاعة في تطبيق الطالب</p>
-    <div class="fiqh-qr-box" id="qrBox"></div>
-    <div class="fiqh-big-code" id="qrCodeText">4829</div>
-    <div class="fiqh-url-box" id="qrUrlText"></div>
-    <div style="display:flex;gap:8px;justify-content:center">
-      <button type="button" class="hud-btn primary" id="btnCopyJoin">نسخ رابط الانضمام</button>
-      <button type="button" class="hud-btn" style="background:#EEF2FA;color:#111144;border-color:#DCE1F2" id="btnCloseQR">إغلاق</button>
-    </div>
-  </div>
+<div class="fiqh-modal">
+<h3>انضمام الطلاب إلى الجلسة الحية</h3>
+<p style="margin:0;font-size:13.5px;color:#4A5073">وجّه كاميرا الجوال نحو الرمز أو أدخل كود القاعة في تطبيق الطالب</p>
+<div class="fiqh-qr-box" id="qrBox"></div>
+<div class="fiqh-big-code" id="qrCodeText">4829</div>
+<div class="fiqh-url-box" id="qrUrlText"></div>
+<div style="display:flex;gap:8px;justify-content:center">
+<button class="hud-btn primary" id="btnCopyJoin" type="button">نسخ رابط الانضمام</button>
+<button class="hud-btn" id="btnCloseQR" style="background:#EEF2FA;color:#111144;border-color:#DCE1F2" type="button">إغلاق</button>
 </div>
-
+</div>
+</div>
 <div class="fiqh-modal-bg" id="authModal">
-  <div class="fiqh-modal">
-    <h3>تسجيل دخول الأستاذ</h3>
-    <p style="margin:0 0 14px;font-size:13.5px;color:#4A5073">سجّل الدخول بحساب الأستاذ في Supabase لإدارة الجلسة الحية وعرض إجابات الطلاب.</p>
-    <form id="authForm">
-      <div class="fiqh-field">
-        <label>البريد الإلكتروني</label>
-        <input type="email" id="authEmail" required placeholder="instructor@taibah.edu.sa">
-      </div>
-      <div class="fiqh-field">
-        <label>كلمة المرور</label>
-        <input type="password" id="authPass" required placeholder="••••••••">
-      </div>
-      <div class="fiqh-err" id="authErr"></div>
-      <button type="submit" class="hud-btn primary" style="width:100%;justify-content:center;padding:11px">دخول وبدء الجلسة</button>
-    </form>
-  </div>
+<div class="fiqh-modal">
+<h3>تسجيل دخول الأستاذ</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#4A5073">سجّل الدخول بحساب الأستاذ في Supabase لإدارة الجلسة الحية وعرض إجابات الطلاب.</p>
+<form id="authForm">
+<div class="fiqh-field">
+<label>البريد الإلكتروني</label>
+<input id="authEmail" placeholder="instructor@taibah.edu.sa" required="" type="email"/>
 </div>
-
+<div class="fiqh-field">
+<label>كلمة المرور</label>
+<input id="authPass" placeholder="••••••••" required="" type="password"/>
+</div>
+<div class="fiqh-err" id="authErr"></div>
+<button class="hud-btn primary" style="width:100%;justify-content:center;padding:11px" type="submit">دخول وبدء الجلسة</button>
+</form>
+</div>
+</div>
 <div class="fiqh-toast" id="fiqhToast"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="./config.js"></script>
@@ -1030,8 +886,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
     { title: "٧. المسألة ٢: المتن والحاشية", sections: ["s-m2-text"], station: 3 },
     { title: "٨. البرهان الأصولي والقياس", sections: ["s-m2-analysis"], station: 3 },
     { title: "٩. مختبر السوائل المعاصرة", sections: ["s-m2-lab"], station: 4 },
-    { title: "١٠. الخريطة الكلية", sections: ["s-summary"], station: 5 },
-    { title: "١١. التقويم (٨ أسئلة)", sections: ["s-quiz"], station: 6 }
+    { title: "١٠. التقويم (٨ أسئلة)", sections: ["s-quiz"], station: 5 }
   ];
 
   let activeSlide = 0;
@@ -1297,11 +1152,18 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
     const labResp = allResp.filter((r) => r.activity_id === "lab");
     const lTotal = Math.max(1, labResp.length);
     let lRightTotal = 0;
-    const lPossible = labResp.length * DATA.labLiquids.length;
+    const lPossible = labResp.length * DATA.labLiquids.length * 2;
     labResp.forEach((r) => {
       const p = r.payload || {};
       DATA.labLiquids.forEach((liq) => {
-        if (p[liq.id] === (liq.water ? "yes" : "no")) lRightTotal++;
+        const exp = liq.water ? "yes" : "no";
+        const entry = p[liq.id];
+        if (entry && typeof entry === "object") {
+          if (entry.hadath === exp) lRightTotal++;
+          if (entry.khabath === exp) lRightTotal++;
+        } else if (entry === exp) {
+          lRightTotal += 2;
+        }
       });
     });
     const lRightPct = lPossible ? Math.round((lRightTotal / lPossible) * 100) : 0;
@@ -1312,17 +1174,26 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
         <div class="rw-chip ok">✓ نسبة الصواب في المختبر: ${lRightPct}%</div>
         <div class="rw-chip bad">✗ نسبة الخطأ: ${100 - lRightPct}%</div>
       </div>` : "") + DATA.labLiquids.map((liq) => {
-      const yesCount = labResp.filter((r) => r.payload && r.payload[liq.id] === "yes").length;
-      const pct = Math.round((yesCount / lTotal) * 100);
+      const hYes = labResp.filter((r) => {
+        const e = r.payload && r.payload[liq.id];
+        return (e && typeof e === "object") ? e.hadath === "yes" : e === "yes";
+      }).length;
+      const kYes = labResp.filter((r) => {
+        const e = r.payload && r.payload[liq.id];
+        return (e && typeof e === "object") ? e.khabath === "yes" : e === "yes";
+      }).length;
+      const hPct = Math.round((hYes / lTotal) * 100);
+      const kPct = Math.round((kYes / lTotal) * 100);
       const hi = showAns ? (liq.water ? "ok-hi" : "bad-hi") : "";
       const fillCls = showAns ? (liq.water ? "teal" : "bad") : "";
       return `
         <div class="live-bar-item ${hi}">
           <div class="live-bar-lbl">
             <span>${liq.lbl} ${showAns ? (liq.water ? "✓" : "✗") : ""}</span>
-            <span>أجازوه: ${yesCount} (${pct}%)</span>
+            <span>حدث: ${hPct}% · نجس: ${kPct}%</span>
           </div>
-          <div class="live-bar-track"><div class="live-bar-fill ${fillCls}" style="width:${pct}%"></div></div>
+          <div class="live-bar-track" style="margin-bottom:4px" title="رفع الحدث"><div class="live-bar-fill ${fillCls}" style="width:${hPct}%"></div></div>
+          <div class="live-bar-track" title="إزالة النجس"><div class="live-bar-fill ${fillCls}" style="width:${kPct}%;opacity:.75"></div></div>
         </div>`;
     }).join("");
 

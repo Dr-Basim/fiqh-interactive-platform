@@ -100,9 +100,14 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
 .pick-btn.bad { border-color: var(--tu-danger); background: #FDE8E8; color: #9B1C1C; }
 
 .lab-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: #FAFBFD;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; background: #FAFBFD;
 }
+.lab-axis {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 6px; border-top: 1px dashed var(--line);
+}
+.lab-axis-lbl { font-size: 13px; font-weight: 700; color: var(--tu-navy); }
 .lab-row.row-ok { border-color: #0A8E6E; background: #EFFBF7; }
 .lab-row.row-bad { border-color: #E53E3E; background: #FFF5F5; }
 .lab-btns { display: flex; gap: 6px; }
@@ -191,8 +196,7 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
     "٢. المسألة الأولى: المتن والمصادر",
     "٣. المسألة الثانية: المتن والبرهان",
     "٤. مختبر السوائل المعاصرة",
-    "٥. الخريطة التركيبية الكلية",
-    "٦. التقويم الختامي المؤصّل (٨ أسئلة)"
+    "٥. التقويم الختامي المؤصّل (٨ أسئلة)"
   ];
 
   const urlParams = new URLSearchParams(window.location.search);
@@ -445,31 +449,48 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
         </div>`;
     } else if (station === 4) {
       let labRight = 0;
+      const labTotalJudgments = DATA.labLiquids.length * 2;
       DATA.labLiquids.forEach((liq) => {
-        if (labDraft[liq.id] === (liq.water ? "yes" : "no")) labRight++;
+        const entry = labDraft[liq.id] || {};
+        const exp = liq.water ? "yes" : "no";
+        if (entry.hadath === exp) labRight++;
+        if (entry.khabath === exp) labRight++;
       });
-      const labWrong = DATA.labLiquids.length - labRight;
-      const labPct = Math.round((labRight / DATA.labLiquids.length) * 100);
+      const labWrong = labTotalJudgments - labRight;
+      const labPct = Math.round((labRight / labTotalJudgments) * 100);
 
       bodyHtml += `
         <div class="card">
           <h2>مختبر السوائل المعاصرة</h2>
-          <p class="sub">حدّد لكل سائل: هل يصحّ التطهر به (ماء طهور) أم لا يصح؟ ثم اضغط إرسال.</p>
+          <p class="sub">حدّد لكل سائل حكمه في الأمرين معًا: <strong>رفع الحدث</strong> و<strong>إزالة النجس</strong>، ثم اضغط إرسال.</p>
           ${DATA.labLiquids.map((liq) => {
-            const v = labDraft[liq.id];
-            const expected = liq.water ? "yes" : "no";
-            const isOk = v === expected;
-            const rowCls = reveal ? (isOk ? "row-ok" : "row-bad") : "";
+            const entry = labDraft[liq.id] || {};
+            const exp = liq.water ? "yes" : "no";
+            const okH = entry.hadath === exp;
+            const okK = entry.khabath === exp;
+            const bothOk = okH && okK;
+            const rowCls = reveal ? (bothOk ? "row-ok" : "row-bad") : "";
             return `
               <div class="lab-row ${rowCls}">
-                <div>
-                  <strong style="font-size:14px">${liq.lbl}</strong>
-                  ${reveal ? `<div style="font-size:12px;font-weight:700;color:${isOk ? "#065F46" : "#9B1C1C"}">${isOk ? "✓ إجابتك صحيحة" : "✗ إجابتك خاطئة"} — الصواب: ${liq.water ? "يصحّ (ماء طهور)" : "لا يصحّ (مائع غير الماء)"}</div>` : ""}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                  <strong style="font-size:14.5px;color:var(--tu-navy)">${liq.lbl}</strong>
+                  ${reveal ? `<span style="font-size:12px;font-weight:700;color:${bothOk ? "#065F46" : "#9B1C1C"}">${bothOk ? "✓ إجابة صحيحة" : "✗ راجع الحكم"}</span>` : ""}
                 </div>
-                <div class="lab-btns">
-                  <button type="button" class="mini-btn yes ${v === "yes" ? "sel" : ""}" data-lid="${liq.id}" data-val="yes" ${locked ? "disabled" : ""}>يصح</button>
-                  <button type="button" class="mini-btn no ${v === "no" ? "sel" : ""}" data-lid="${liq.id}" data-val="no" ${locked ? "disabled" : ""}>لا يصح</button>
+                <div class="lab-axis">
+                  <span class="lab-axis-lbl">١) رفع الحدث (الوضوء/الغسل) ${reveal ? (okH ? "✓" : "✗") : ""}</span>
+                  <div class="lab-btns">
+                    <button type="button" class="mini-btn yes ${entry.hadath === "yes" ? "sel" : ""}" data-lid="${liq.id}" data-axis="hadath" data-val="yes" ${locked ? "disabled" : ""}>يرفع</button>
+                    <button type="button" class="mini-btn no ${entry.hadath === "no" ? "sel" : ""}" data-lid="${liq.id}" data-axis="hadath" data-val="no" ${locked ? "disabled" : ""}>لا يرفع</button>
+                  </div>
                 </div>
+                <div class="lab-axis">
+                  <span class="lab-axis-lbl">٢) إزالة النجس (الخبث) ${reveal ? (okK ? "✓" : "✗") : ""}</span>
+                  <div class="lab-btns">
+                    <button type="button" class="mini-btn yes ${entry.khabath === "yes" ? "sel" : ""}" data-lid="${liq.id}" data-axis="khabath" data-val="yes" ${locked ? "disabled" : ""}>يزيل</button>
+                    <button type="button" class="mini-btn no ${entry.khabath === "no" ? "sel" : ""}" data-lid="${liq.id}" data-axis="khabath" data-val="no" ${locked ? "disabled" : ""}>لا يزيل</button>
+                  </div>
+                </div>
+                ${reveal ? `<div style="font-size:12px;font-weight:700;color:${liq.water ? "#065F46" : "#9B1C1C"};padding-top:4px">الصواب: ${liq.water ? "يرفع الحدث ويزيل النجس (ماء طهور)" : "لا يرفع الحدث ولا يزيل النجس (مائع غير الماء)"}</div>` : ""}
               </div>`;
           }).join("")}
           <button type="button" class="btn primary" id="btnSendLab" style="margin-top:8px" ${locked ? "disabled" : ""}>
@@ -478,20 +499,12 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
           ${sentFlags.lab && !reveal ? `<div class="banner ok" style="margin-top:10px">تم إرسال نتائج المختبر ✓ بانتظار قفل الأستاذ لكشف الصواب.</div>` : ""}
           ${reveal ? `
             <div class="result-card">
-              <h3>نتيجتك في مختبر السوائل</h3>
+              <h3>نتيجتك في مختبر السوائل (رفع الحدث وإزالة النجس)</h3>
               <div class="rw-pills">
-                <div class="rw-pill ok">صحيح: ${labRight} / ${DATA.labLiquids.length} (${labPct}%)</div>
-                <div class="rw-pill bad">خطأ: ${labWrong} / ${DATA.labLiquids.length} (${100 - labPct}%)</div>
+                <div class="rw-pill ok">صحيح: ${labRight} / ${labTotalJudgments} (${labPct}%)</div>
+                <div class="rw-pill bad">خطأ: ${labWrong} / ${labTotalJudgments} (${100 - labPct}%)</div>
               </div>
             </div>` : ""}
-        </div>`;
-    } else if (station === 5) {
-      bodyHtml += `
-        <div class="card">
-          <h2>الخريطة التركيبية الكلية للمسألتين (١–٢)</h2>
-          <p class="sub">راجع خلاصة الدرس مع الأستاذ على شاشة العرض استعدادًا للتقويم الختامي.</p>
-          <div class="term-card"><strong>القاعدة الأولى (مسألة ١):</strong> الأصل في الماء الطهورية — كل ما نزل من السماء أو نبع من الأرض وبقي على أصل خلقته يرفع الحدث ويزيل النجاسة.</div>
-          <div class="term-card"><strong>القاعدة الثانية (مسألة ٢):</strong> اختصاص الماء بالتطهير — لا يصحّ رفع الحدث ولا إزالة النجاسة بأي مائع غير الماء (كالعصير والخل وماء الورد والمعقّمات الكحولية).</div>
         </div>`;
     } else {
       const qTotal = DATA.quiz.length;
@@ -575,7 +588,10 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
 
     wrap.querySelectorAll(".mini-btn").forEach((b) => {
       b.onclick = () => {
-        labDraft[b.dataset.lid] = b.dataset.val;
+        const lid = b.dataset.lid;
+        const axis = b.dataset.axis;
+        if (!labDraft[lid] || typeof labDraft[lid] !== "object") labDraft[lid] = {};
+        labDraft[lid][axis] = b.dataset.val;
         renderStudentWorkspace(FiqhCore.getState());
       };
     });
@@ -583,8 +599,12 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
     const btnSendLab = document.getElementById("btnSendLab");
     if (btnSendLab) {
       btnSendLab.onclick = async () => {
-        const allRight = DATA.labLiquids.every((l) => labDraft[l.id] === (l.water ? "yes" : "no"));
-        const res = await FiqhCore.submitResponse(currentStudent, "lab", Object.assign({}, labDraft), allRight);
+        const allRight = DATA.labLiquids.every((l) => {
+          const e = labDraft[l.id] || {};
+          const exp = l.water ? "yes" : "no";
+          return e.hadath === exp && e.khabath === exp;
+        });
+        const res = await FiqhCore.submitResponse(currentStudent, "lab", JSON.parse(JSON.stringify(labDraft)), allRight);
         if (res.ok) {
           sentFlags.lab = true;
           toast("تم إرسال نتائج المختبر ✓");
