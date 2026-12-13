@@ -13,33 +13,33 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="./courses/islm-124/lessons/lesson-01/style.css" rel="stylesheet"/>
 <style>
-/* ===== بنية شاشة البروجكتر الأحادية (100vh Zero-Overlap Stage) ===== */
+/* ===== بنية شاشة البروجكتر الأحادية (100vh Zero-Scroll Single-Screen Stage) ===== */
 html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
 body { display: flex; flex-direction: column; background: var(--bg); }
 
 .live-hud {
   flex: 0 0 auto; z-index: 95;
   background: linear-gradient(135deg, #111144, #1e2470);
-  color: #fff; padding: 8px 16px;
-  box-shadow: 0 4px 18px rgba(17,17,68,.22);
+  color: #fff; padding: 6px 14px;
+  box-shadow: 0 4px 16px rgba(17,17,68,.22);
   border-bottom: 2px solid rgba(0,174,218,.45);
 }
 .live-hud-row {
-  max-width: 1400px; margin: 0 auto;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  max-width: 1420px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
 }
-.hud-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .hud-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: rgba(255,255,255,.14); padding: 4px 11px; border-radius: 999px; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(255,255,255,.14); padding: 3px 10px; border-radius: 999px; font-size: 11.5px;
 }
 .hud-dot { width: 8px; height: 8px; border-radius: 50%; background: #38E5B3; box-shadow: 0 0 8px #38E5B3; }
 .hud-dot.local { background: #F6C343; box-shadow: 0 0 8px #F6C343; }
 .hud-btn {
   border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.12);
-  color: #fff; padding: 5px 11px; border-radius: 8px; font-family: inherit;
-  font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
-  display: inline-flex; align-items: center; gap: 5px; transition: .15s;
+  color: #fff; padding: 4px 10px; border-radius: 8px; font-family: inherit;
+  font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 4px; transition: .15s;
 }
 .hud-btn:hover { background: rgba(255,255,255,.22); }
 .hud-btn.primary { background: #4056E3; border-color: #6B7DF0; }
@@ -47,176 +47,253 @@ body { display: flex; flex-direction: column; background: var(--bg); }
 .hud-btn.danger { background: #C53030; border-color: #F56565; }
 
 .hud-slides {
-  max-width: 1400px; margin: 7px auto 0; padding-top: 7px;
+  max-width: 1420px; margin: 5px auto 0; padding-top: 5px;
   border-top: 1px solid rgba(255,255,255,.14);
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
 }
 .hud-slide-pills {
-  display: flex; align-items: center; gap: 5px; overflow-x: auto; flex: 1; padding-bottom: 2px;
+  display: flex; align-items: center; gap: 4px; overflow-x: auto; flex: 1; padding-bottom: 2px;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent;
 }
 .hud-st-btn {
   border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08);
-  color: #E2E8F0; padding: 4px 10px; border-radius: 999px; font-family: inherit;
-  font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: .15s;
+  color: #E2E8F0; padding: 3px 9px; border-radius: 999px; font-family: inherit;
+  font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: .15s;
 }
 .hud-st-btn.active { background: #00AEDA; color: #0B1033; border-color: #00AEDA; font-weight: 800; }
 
-/* منطقة العرض الرئيسية — شريحة واحدة فقط في كل مرة */
+/* منطقة العرض الرئيسية — شريحة واحدة متكاملة داخل 100vh بدون تمرير رأسي */
 .stage-viewport {
-  flex: 1 1 auto; overflow-y: auto; padding: 14px 20px 20px;
+  flex: 1 1 auto; overflow-y: auto; padding: 10px 18px 12px;
 }
 #main {
-  max-width: 1360px !important; margin: 0 auto !important; padding: 0 !important;
+  max-width: 1400px !important; margin: 0 auto !important; padding: 0 !important;
 }
-#main > section { display: none !important; margin: 0 0 14px !important; }
+#main > section { display: none !important; margin: 0 !important; padding-block: 4px !important; }
 #main > section.slide-active { display: block !important; animation: fadeSlide .18s ease; }
 @keyframes fadeSlide { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-/* ضبط المسافات والرسوم لتظهر الشريحة بالكامل داخل شاشة العرض دون تداخل */
-.hero { padding: 1.4rem 1.8rem !important; margin-bottom: 12px !important; }
-.hero h1 { font-size: 1.65rem !important; margin: .35rem 0 !important; }
-.section-title { margin: 0 0 10px !important; font-size: 18px !important; }
-.card, .layer { padding: 14px 16px !important; margin-bottom: 10px !important; }
-.masala-head { margin-bottom: 12px !important; }
-.matn { margin-top: 10px !important; margin-bottom: 10px !important; }
-svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"] {
-  width: 100% !important; height: auto !important; max-height: 56vh !important; display: block;
-}
+/* ضبط المسافات لتظهر المسألة أو الموضوع كاملاً في شاشة واحدة */
+.hero { padding: 1.5rem 2rem !important; margin-bottom: 10px !important; }
+.hero h1 { font-size: clamp(1.85rem, 3vw, 2.45rem) !important; margin: .35rem 0 !important; }
+.section-title { margin: 0 0 8px !important; font-size: 17px !important; }
+.card, .layer { padding: 11px 14px !important; margin-block: 0 !important; margin-bottom: 8px !important; }
+.layer-title { font-size: 1rem !important; margin-bottom: 6px !important; }
+.tabs-bar { margin-bottom: 8px !important; padding-bottom: 6px !important; }
+.tab-btn { padding: 5px 12px !important; font-size: 12.5px !important; }
+.masala-head { margin: 0 0 8px !important; gap: 10px !important; }
+.masala-head .num { width: 46px !important; height: 46px !important; font-size: 1.4rem !important; }
+.masala-head h2 { font-size: 1.22rem !important; }
+.masala-head h2 small { font-size: .84rem !important; }
 
-/* ===== تخطيط العمودين للمتن وعدسة الشرح ===== */
+.matn {
+  padding: .9rem 1.8rem .78rem !important; margin: 4px 0 8px !important;
+}
+.matn p {
+  font-size: clamp(1.32rem, 2.15vw, 1.72rem) !important; line-height: 1.55 !important;
+}
+details.sharh { margin: 0 !important; }
+details.sharh > summary { padding: .55rem 1rem !important; font-size: 13.5px !important; }
+.sharh-tools { padding: .4rem 1rem !important; gap: .35rem !important; }
+.sharh-body {
+  padding: .7rem 1.15rem .85rem !important;
+  max-height: calc(100vh - 340px); overflow-y: auto;
+}
+.masala-tab-panel .sharh-body { max-height: calc(100vh - 435px); }
+.masala-tab-panel .gloss-side-box { max-height: calc(100vh - 235px); }
+.sharh-body p { font-size: 1.24rem !important; line-height: 1.88 !important; margin-bottom: .55rem !important; }
+.source-note { margin-top: .45rem !important; font-size: .76rem !important; }
+
+/* إخفاء المربع السفلي في شاشة العرض لأن الحاشية تظهر جانبياً في العمود الأيسر */
+.sharh-body .gloss-box { display: none !important; }
+
+/* إخفاء إضاءة الأستاذ في شرائح العرض المحددة حتى لا تزيد ارتفاع الشريحة عن 100vh */
+.teacher { margin: 6px 0 0 !important; padding: 6px 10px !important; font-size: 12px !important; }
+
+/* شبكة المتن والحاشية الجانبية في شاشة واحدة */
 .matn-split-grid {
-  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
-  gap: 16px; align-items: start;
+  display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(300px, 0.88fr);
+  gap: 14px; align-items: stretch;
 }
 @media (max-width: 960px) { .matn-split-grid { grid-template-columns: 1fr; } }
 .gloss-side-box {
-  position: sticky; top: 12px; align-self: start;
+  position: sticky; top: 4px; align-self: start;
   background: var(--surface); color: var(--ink);
   border: 2px solid var(--accent, #4056E3); border-radius: 16px;
-  padding: 20px 22px; min-height: 360px; max-height: calc(100vh - 145px); overflow-y: auto;
-  font-size: 16px; line-height: 1.95;
-  box-shadow: 0 10px 28px rgba(0,0,0,.18);
+  padding: 15px 18px; min-height: 260px; max-height: calc(100vh - 185px); overflow-y: auto;
+  font-size: 15px; line-height: 1.88;
+  box-shadow: 0 10px 26px rgba(0,0,0,.15);
   transition: border-color .2s, box-shadow .2s;
 }
 .gloss-side-box.flash {
-  box-shadow: 0 0 0 3px rgba(0,174,218,.45), 0 10px 28px rgba(0,0,0,.22);
+  box-shadow: 0 0 0 3px rgba(0,174,218,.45), 0 10px 26px rgba(0,0,0,.2);
 }
-.gloss-side-box .g-head strong { font-size: 18px; color: var(--ink); }
-.gloss-side-box .g-body { font-size: 16px; color: var(--ink); line-height: 2; }
 .gloss-side-box .g-head {
   display: flex; justify-content: space-between; align-items: center;
   margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(64,86,227,.2);
 }
-.sharh-body .gloss-box { display: none !important; }
+.gloss-side-box .g-head strong { font-size: 17px; color: var(--brand); }
+.gloss-side-box .g-body { font-size: 15.5px; color: var(--ink); line-height: 1.92; }
 
-/* ===== تخطيط العمودين للرسوم التفاعلية والأنشطة ===== */
+/* صف التفكيك المختصر أعلى الشرائح التحليلية */
+.tafkik {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+  gap: 8px !important; margin-bottom: 8px !important;
+}
+.tk { padding: 8px 10px !important; border-radius: 12px !important; }
+.tk h4 { font-size: 12.5px !important; margin: 0 0 3px !important; }
+.tk p { font-size: 12.8px !important; line-height: 1.5 !important; }
+
+/* تخطيط العمودين للرسوم التفاعلية والأنشطة */
 .diagram-split {
-  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
-  gap: 16px; align-items: start;
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(290px, 0.85fr);
+  gap: 14px; align-items: start;
 }
 @media (max-width: 960px) { .diagram-split { grid-template-columns: 1fr; } }
+.diagram-side { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 4px; }
+svg[id="treeSvg"], svg[id="cmpSvg"], svg[id="srcSvg"],
+svg[id="qullaSvg"], svg[id="salbSvg"], svg[id="doubtSvg"] {
+  width: 100% !important; height: auto !important; max-height: 50vh !important; display: block;
+}
+.info-panel {
+  min-height: 6.2rem !important; margin-top: 0 !important; padding: 10px 13px !important;
+  font-size: 13.5px !important; line-height: 1.65 !important;
+}
+.info-panel h4 { font-size: 15px !important; margin-bottom: 4px !important; }
+
+/* بطاقات الإثراء القابلة للطي حتى لا تتجاوز الشاشة 100vh */
+details.enrich.enrich-toggle {
+  padding: 8px 12px !important; margin: 6px 0 0 !important; cursor: default;
+}
+details.enrich.enrich-toggle > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-weight: 700; font-size: 13.5px; color: var(--enrich);
+}
+details.enrich.enrich-toggle > summary::-webkit-details-marker { display: none; }
+details.enrich.enrich-toggle .enrich-body {
+  margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--enrich); font-size: 13px; line-height: 1.7;
+}
 
 .warmup-split {
-  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.05fr);
-  gap: 16px; align-items: start;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 14px; align-items: start;
 }
 @media (max-width: 960px) { .warmup-split { grid-template-columns: 1fr; } }
 
-/* منع تداخل شبكات التهيئة والمختبر داخل العمودين */
+/* شبكات الاختيارات والمختبرات والنوازل لتناسب شاشة واحدة */
 #s-warmup .pick-grid {
   display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important;
 }
-#s-warmup .pick { padding: 8px 6px !important; }
-#s-warmup .pick svg { width: 38px !important; height: 38px !important; }
-#s-warmup .pick .lbl { font-size: 12.5px !important; }
+#s-warmup .pick, #qullaTypes .pick, #doubtScenarios .pick { padding: 8px 6px !important; }
+#s-warmup .pick svg, #qullaTypes .pick svg, #doubtScenarios .pick svg { width: 38px !important; height: 38px !important; }
+#s-warmup .pick .lbl, #qullaTypes .pick .lbl, #doubtScenarios .pick .lbl { font-size: 12.5px !important; }
 
-#s-m2-lab .lab {
-  display: flex !important; flex-direction: column !important; gap: 10px !important;
+#s-m2-lab .lab, #s-m3-cases .lab, #s-m4-doubt .lab {
+  display: flex !important; flex-direction: column !important; gap: 8px !important;
 }
 #s-m2-lab .pick-grid {
-  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 7px !important;
+  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important;
 }
-#s-m2-lab .pick { padding: 7px 5px !important; }
-#s-m2-lab .pick svg { width: 34px !important; height: 34px !important; }
-#s-m2-lab .pick .lbl { font-size: 12px !important; }
-#s-m2-lab .verdict { min-height: auto !important; padding: 12px 14px !important; }
+#s-m2-lab .pick { padding: 6px 4px !important; }
+#s-m2-lab .pick svg { width: 32px !important; height: 32px !important; }
+#s-m2-lab .pick .lbl { font-size: 11.5px !important; }
+#qullaTypes { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }
+#doubtScenarios { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important; }
+.lab-actions { margin-bottom: 6px !important; gap: 6px !important; }
+.act { padding: 7px 8px !important; font-size: 13px !important; }
+.verdict { min-height: auto !important; padding: 10px 12px !important; font-size: 13.5px !important; }
 
-/* ===== بطاقات التزامن الحي ===== */
+.real.real-4 {
+  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 10px !important;
+}
+@media (max-width: 1100px) { .real.real-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.real-4 .real-card .pic { padding: 8px !important; }
+.real-4 .real-card .pic svg { height: 54px !important; }
+.real-4 .real-card .body { padding: 10px 12px !important; }
+.real-4 .real-card h4 { font-size: 14px !important; }
+.real-4 .real-card p { font-size: 12.5px !important; line-height: 1.55 !important; }
+
+.steps { gap: 4px !important; }
+.step { padding: 7px 10px !important; font-size: 13.2px !important; line-height: 1.55 !important; }
+.step .si { width: 36px !important; height: 36px !important; font-size: 14px !important; }
+.step-arrow { font-size: 14px !important; line-height: .9 !important; }
+.step-ctrl { margin-top: 8px !important; }
+
+/* بطاقات التزامن الحي */
 .live-agg-card {
-  position: sticky; top: 12px; align-self: start;
+  position: sticky; top: 4px; align-self: start;
   margin-top: 0 !important; background: var(--surface); color: var(--ink);
-  border: 2px solid var(--accent, #4056E3); border-radius: 14px; padding: 14px 16px;
+  border: 2px solid var(--accent, #4056E3); border-radius: 14px; padding: 12px 14px;
   box-shadow: 0 8px 22px rgba(0,0,0,.14);
 }
 .live-agg-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px; margin-bottom: 10px; font-size: 14.5px; color: var(--ink);
+  gap: 8px; margin-bottom: 8px; font-size: 14px; color: var(--ink); font-weight: 700;
 }
 .live-agg-badge {
-  background: #E3F7F1; color: #0A8E6E; padding: 3px 10px;
+  background: #E3F7F1; color: #0A8E6E; padding: 2px 10px;
   border-radius: 999px; font-size: 12px; font-weight: 700;
 }
 .live-agg-grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 9px;
 }
 .live-bar-item {
   background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
-  border-radius: 10px; padding: 8px 10px;
+  border-radius: 10px; padding: 7px 9px;
 }
 .live-bar-item.ok-hi { border-color: #0A8E6E; background: rgba(10,142,110,.16); }
 .live-bar-item.bad-hi { border-color: #E53E3E; background: rgba(229,62,62,.14); }
-.live-bar-lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; gap: 6px; }
-.live-bar-track { height: 8px; background: #E4E9F7; border-radius: 999px; overflow: hidden; }
+.live-bar-lbl { display: flex; justify-content: space-between; font-size: 11.8px; font-weight: 700; margin-bottom: 4px; gap: 6px; }
+.live-bar-track { height: 7px; background: #E4E9F7; border-radius: 999px; overflow: hidden; }
 .live-bar-fill { height: 100%; background: linear-gradient(90deg, #4056E3, #00AEDA); border-radius: 999px; transition: width .35s ease; }
 .live-bar-fill.teal { background: linear-gradient(90deg, #0A8E6E, #2ECC9B); }
 .live-bar-fill.bad { background: linear-gradient(90deg, #D93838, #F56565); }
-.rw-banner {
-  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
-}
+.rw-banner { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .rw-chip {
-  flex: 1; min-width: 120px; padding: 7px 10px; border-radius: 10px;
-  font-size: 13px; font-weight: 800; text-align: center;
+  flex: 1; min-width: 120px; padding: 6px 10px; border-radius: 10px;
+  font-size: 12.5px; font-weight: 800; text-align: center;
 }
 .rw-chip.ok { background: rgba(10,142,110,.16); color: #0A8E6E; border: 1.5px solid #0A8E6E; }
 .rw-chip.bad { background: rgba(229,62,62,.14); color: #C53030; border: 1.5px solid #E53E3E; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .rw-chip.ok,
 html[data-theme="dark"] .rw-chip.ok { color: #5CE1B8; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .rw-chip.bad,
 html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
+
 .honor-stage-card {
-  margin-top: 14px; border-radius: 16px; padding: 16px 18px;
+  margin-top: 10px; border-radius: 14px; padding: 12px 14px;
   background: var(--surface); color: var(--ink);
-  border: 2px solid #D99B00; box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  border: 2px solid #D99B00; box-shadow: 0 8px 20px rgba(0,0,0,.12);
 }
-.honor-stage-card h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
-.honor-stage-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.honor-stage-card h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--ink); }
+.honor-stage-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .honor-stage-chip {
   background: rgba(10,142,110,.15); color: var(--ink); border: 1.5px solid #0A8E6E;
-  padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700;
+  padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
 }
 
-/* ===== شريحة التقويم الحي سؤالًا بسؤال ===== */
-.quiz-nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+/* شريحة التقويم الحي سؤالًا بسؤال */
+.quiz-nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 8px; }
 .q-pill {
   border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
-  padding: 5px 12px; border-radius: 999px; font-family: inherit;
-  font-size: 12.5px; font-weight: 700; cursor: pointer;
+  padding: 4px 11px; border-radius: 999px; font-family: inherit;
+  font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .q-pill.active { background: #4056E3; color: #fff; border-color: #4056E3; }
 .quiz-split {
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 16px; align-items: start;
+  gap: 14px; align-items: start;
 }
 @media (max-width: 960px) { .quiz-split { grid-template-columns: 1fr; } }
 .q-card-stage {
-  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
   box-shadow: 0 6px 18px rgba(0,0,0,.12);
 }
 .q-opt-row {
-  padding: 10px 12px; margin: 7px 0; border-radius: 10px; border: 1.5px solid var(--line);
-  background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 600;
+  padding: 8px 11px; margin: 6px 0; border-radius: 10px; border: 1.5px solid var(--line);
+  background: var(--surface-2); color: var(--ink); font-size: 13.5px; font-weight: 600;
 }
 .q-opt-row.correct { border-color: #0A8E6E; background: rgba(10,142,110,.2); color: var(--ink); }
-#srcInfo, #cmpInfo { position: sticky; top: 12px; align-self: start; }
-.hud-slide-pills { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
 
 /* النوافذ المنبثقة */
 .fiqh-modal-bg {
@@ -279,16 +356,16 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <h1>المحاضرة الأولى الكاملة: كتاب الطهارة وباب أحكام المياه</h1>
 <p>رحلة تأصيلية تطبيقية تنطلق من نصّ «العمدة» وشرح «العدة» لفهم حقيقة الماء الطهور، ومصادره، واختصاصه برفع الأحداث وإزالة الأنجاس، وتنزيل أحكامه على مستجدات حياتنا المعاصرة.</p>
 <div class="meta">
-<span>النموذج التجريبي: المسألتان (١) و(٢)</span>
+<span>المحاضرة الأولى الكاملة: المسائل (١–١٢)</span>
 <span>المستوى الثاني · بكالوريوس الدراسات الإسلامية</span>
 <span>دمج المتن والشرح والتأصيل بالواقع</span>
 </div>
-<svg aria-hidden="true" class="hero-art" viewbox="0 0 300 300">
+<svg aria-hidden="true" class="hero-art" viewBox="0 0 300 300">
 <defs>
-<lineargradient id="hg" x1="0" x2="0" y1="0" y2="1">
+<linearGradient id="hg" x1="0" x2="0" y1="0" y2="1">
 <stop offset="0" stop-color="#84ECFF"></stop><stop offset="0.6" stop-color="#00AEDA"></stop><stop offset="1" stop-color="#0A8E6E"></stop>
-</lineargradient>
-<clippath id="dropClip"><path d="M150 28 C150 28 68 130 68 186 a82 82 0 0 0 164 0 C232 130 150 28 150 28Z"></path></clippath>
+</linearGradient>
+<clipPath id="dropClip"><path d="M150 28 C150 28 68 130 68 186 a82 82 0 0 0 164 0 C232 130 150 28 150 28Z"></path></clipPath>
 </defs>
 <path d="M150 28 C150 28 68 130 68 186 a82 82 0 0 0 164 0 C232 130 150 28 150 28Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.85)" stroke-width="3"></path>
 <g clip-path="url(#dropClip)">
@@ -311,9 +388,9 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <ul class="outcomes">
 <li><span class="lo-code">1.1</span><span>تعرّف <b>الطهارة</b> و<b>الحدث</b> بنوعيه و<b>الماء الطهور</b>، وتفرّق بدقة بين أقسام المياه الثلاثة: الطهور، والطاهر، والنجس.</span></li>
 <li><span class="lo-code">1.2</span><span>تبيّن وظيفة الماء الطهور في <b>رفع الأحداث</b> و<b>إزالة النجاسات</b>، وتستعرض حكم الطهارة بالمائعات غير الماء.</span></li>
-<li><span class="lo-code teal">تأصيل</span><span>تستخلص من نص «العدة» <b>الأدلة</b> من الكتاب والسنة والقياس، و<b>وجه الدلالة</b>، و<b>القواعد الأصولية</b> الحاكمة للمسألتين.</span></li>
-<li><span class="lo-code">2.1</span><span>تربط عناصر المسألتين في خريطة مفاهيمية منظّمة تمهّد لما بعدها من مسائل الباب.</span></li>
-<li><span class="lo-code">2.2</span><span>تُنزّل الأحكام الفقهية على الوقائع المعاصرة: مياه التحلية، والمياه المعدنية، والمعقمات الطبية، ومغاسل التنظيف الجاف.</span></li>
+<li><span class="lo-code teal">تأصيل</span><span>تستخلص من نص «العدة» <b>الأدلة</b> من الكتاب والسنة والقياس، و<b>وجه الدلالة</b>، و<b>القواعد الأصولية</b> الحاكمة لمسائل الباب (١–١٢).</span></li>
+<li><span class="lo-code">2.1</span><span>تلخّص أحكام المياه والقلتين والشك والاشتباه في خرائط مفاهيم وقرار منظّمة.</span></li>
+<li><span class="lo-code">2.2</span><span>تُنزّل الأحكام الفقهية على الوقائع المعاصرة: مياه التحلية، والمياه المعالجة ثلاثياً، ومقدار القلتين باللترات، والمعقمات والتنظيف الجاف، ومسائل الاشتباه.</span></li>
 </ul>
 </div>
 <div class="card">
@@ -380,7 +457,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div aria-labelledby="tabBtn2" class="tab-panel" hidden="" id="tabP2" role="tabpanel">
 <p style="margin-top:0">الطهارة لغةً: النظافة والنزاهة عن الأقذار. واصطلاحًا: <b>ارتفاع الحدث، وزوال الخبث</b>. انقر على أي عنصر في الشجرة التفاعلية لترى تعريفه وحكمه:</p>
 <figure class="viz">
-<svg aria-labelledby="treeT" id="treeSvg" role="img" viewbox="0 0 900 330">
+<svg aria-labelledby="treeT" id="treeSvg" role="img" viewBox="0 0 900 330">
 <title id="treeT">شجرة أقسام الطهارة الشرعية: طهارة من الحدث الأصغر والأكبر، وطهارة من الخبث في البدن والثوب والمكان</title>
 <g class="flow" fill="none" stroke="var(--accent)" stroke-width="3">
 <path d="M450 78 V112 H680 V148"></path><path d="M450 112 H220 V148"></path>
@@ -478,15 +555,15 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 </div>
 <!-- @ENDONLY:FULL -->
 <div class="card">
-<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"></path></svg></span>ميزان أوصاف المياه الثلاثة في ضوء تعريف الشارح</h3>
+<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"></path></svg></span>ميزان أوصاف المياه الثلاثة في ضوء تعريف الشارح</h3>
 <p class="muted" style="margin-top:0">عرّف الشارح الطهور بجمع صفتين: <b>طاهر في نفسه + مطهِّر لغيره</b>. انقر على كل قطرة لترى موقعها:</p>
 <figure class="viz">
-<svg aria-labelledby="cmpT" id="cmpSvg" role="img" viewbox="0 0 900 350">
+<svg aria-labelledby="cmpT" id="cmpSvg" role="img" viewBox="0 0 900 350">
 <title id="cmpT">مقارنة أقسام المياه الثلاثة: الطهور يجمع الطهارة والتطهير، والطاهر طاهر غير مطهر، والنجس فاقد للوصفين</title>
 <defs>
-<lineargradient id="gT" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8BE6FF"></stop><stop offset="1" stop-color="#00AEDA"></stop></lineargradient>
-<lineargradient id="gS" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFE6A8"></stop><stop offset="1" stop-color="#E9A93A"></stop></lineargradient>
-<lineargradient id="gN" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#B9A58C"></stop><stop offset="1" stop-color="#6E5A44"></stop></lineargradient>
+<linearGradient id="gT" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8BE6FF"></stop><stop offset="1" stop-color="#00AEDA"></stop></linearGradient>
+<linearGradient id="gS" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFE6A8"></stop><stop offset="1" stop-color="#E9A93A"></stop></linearGradient>
+<linearGradient id="gN" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#B9A58C"></stop><stop offset="1" stop-color="#6E5A44"></stop></linearGradient>
 <path d="M0 -60 C0 -60 -42 -8 -42 21 a42 42 0 0 0 84 0 C42 -8 0 -60 0 -60Z" id="drop"></path>
 </defs>
 <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
@@ -528,12 +605,12 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div class="card">
 <p style="margin-top:0">انقر على كل مصدر في اللوحة المتجهة لترى مستنده الفقهي وصورته المعاصرة في حياتنا اليوم:</p>
 <figure class="viz">
-<svg aria-labelledby="srcT" id="srcSvg" role="img" viewbox="0 0 900 470">
+<svg aria-labelledby="srcT" id="srcSvg" role="img" viewBox="0 0 900 470">
 <title id="srcT">المصادر السبعة للماء الطهور: المطر والثلج والبرد من السماء، والبئر والعين والنهر والبحر من الأرض</title>
 <defs>
-<lineargradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1E2F97"></stop><stop offset="1" stop-color="#7FD5F0"></stop></lineargradient>
-<lineargradient id="earth" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#DEC094"></stop><stop offset="1" stop-color="#A87E4F"></stop></lineargradient>
-<lineargradient id="sea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1EC2EC"></stop><stop offset="1" stop-color="#1449A8"></stop></lineargradient>
+<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1E2F97"></stop><stop offset="1" stop-color="#7FD5F0"></stop></linearGradient>
+<linearGradient id="earth" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#DEC094"></stop><stop offset="1" stop-color="#A87E4F"></stop></linearGradient>
+<linearGradient id="sea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1EC2EC"></stop><stop offset="1" stop-color="#1449A8"></stop></linearGradient>
 </defs>
 <rect fill="url(#sky)" height="250" width="900"></rect>
 <rect fill="url(#earth)" height="220" width="900" y="250"></rect>
@@ -594,14 +671,12 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div aria-live="polite" class="info-panel" id="srcInfo"></div>
 </div>
 <!-- @ONLY:FULL -->
-<div class="enrich">
-<span class="tag">إثراء معاصر مرتبط بالمسألة ١ (خارج نص المقرر)</span>
-<h4>تحلية مياه البحر في المملكة العربية السعودية</h4>
-<p style="margin:0">صحّ عن النبي ﷺ في ماء البحر: «هو الطَّهور ماؤه، الحِلُّ ميتته» (أخرجه أبو داود والترمذي وصححه). وتمثّل <b>محطات تحلية مياه البحر</b> في المملكة اليوم المصدر الرئيس لمياه الشبكة العامة؛ وعملية التحلية بالتبخير أو التناضح العكسي تُخفف ملوحته الطبيعية دون أن تخرجه عن إطلاق اسم «الماء»، كما أن نسبة الكلور الضئيلة المضافة لحمايته في الشبكة لا تغلب على اسمه ولا تسلب طهوريته.</p>
-</div>
+<details class="enrich enrich-toggle">
+<summary><span class="tag" style="margin:0">إثراء فقهي مقارن</span> <span>تحلية مياه البحر في المملكة العربية السعودية</span> <small class="muted" style="margin-inline-start:auto">(اضغط للعرض)</small></summary>
+<div class="enrich-body"><p style="margin:0">صحّ عن النبي ﷺ في ماء البحر: «هو الطَّهور ماؤه، الحِلُّ ميتته» (أخرجه أبو داود والترمذي وصححه). وتمثّل <b>محطات تحلية مياه البحر</b> في المملكة اليوم المصدر الرئيس لمياه الشبكة العامة؛ وعملية التحلية بالتبخير أو التناضح العكسي تُخفف ملوحته الطبيعية دون أن تخرجه عن إطلاق اسم «الماء»، كما أن نسبة الكلور الضئيلة المضافة لحمايته في الشبكة لا تغلب على اسمه ولا تسلب طهوريته.</p></div>
+</details>
 <!-- @ENDONLY:FULL -->
-<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></span>تطبيقات المسألة الأولى في واقع الطالب</h3>
-<div class="real" id="real1"></div>
+
 </section>
 <!-- ================= ٨. المسألة الثانية: نص المتن والشرح ================= -->
 <section aria-labelledby="t-m2" class="slide" id="s-m2-text">
@@ -669,10 +744,16 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 </div>
 </div>
 </div>
+<p class="teacher">إضاءة تدريسية للأستاذ: في وضع القاعة، اكشف خطوات كل مسار واحدة تلو الأخرى، واسأل الطلاب قبل الخطوة الثالثة: «لماذا لم يأمرنا الله بالوضوء باللبن أو العصير عند فقد الماء مع أنهما سائلان؟».</p>
+
+</section>
+<section aria-labelledby="t-m2v" class="slide" id="s-m2-visuals">
+<h2 class="section-title" id="t-m2v">تفكيك حديث أسماء وأركان القياس الفقهي (م٢) <span class="chip teal">بيان بصري متكامل</span></h2>
+<div class="grid grid-2">
 <div class="card">
-<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 2v6m0 0l3-3m-3 3L9 5M5 12h14M7 16h10M9 20h6"></path></svg></span>بيانٌ بصري لألفاظ الحديث النبوي: «حُتِّيه ثم اقرُصيه ثم اغسليه بالماء»</h3>
+<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v6m0 0l3-3m-3 3L9 5M5 12h14M7 16h10M9 20h6"></path></svg></span>بيانٌ بصري لألفاظ الحديث النبوي: «حُتِّيه ثم اقرُصيه ثم اغسليه بالماء»</h3>
 <figure class="viz">
-<svg aria-labelledby="asmaT" role="img" viewbox="0 0 900 205">
+<svg aria-labelledby="asmaT" role="img" viewBox="0 0 900 205">
 <title id="asmaT">المراتب الثلاث لإزالة النجاسة اليابسة عن الثوب في حديث أسماء: الحت ثم القرص ثم الغسل بالماء</title>
 <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
 <rect fill="var(--surface-2)" height="168" rx="18" stroke="var(--line)" stroke-width="2" width="250" x="625" y="18"></rect>
@@ -704,9 +785,9 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 </figure>
 </div>
 <div class="card">
-<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M4 7h16M4 17h16M8 7v10M16 7v10"></path></svg></span>تفكيك القياس في قول الشارح: «ولأنها طهارة فلا تجوز بغير الماء كطهارة الحدث»</h3>
+<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 7v10M16 7v10"></path></svg></span>تفكيك القياس في قول الشارح: «ولأنها طهارة فلا تجوز بغير الماء كطهارة الحدث»</h3>
 <figure class="viz">
-<svg aria-labelledby="qiyT" role="img" viewbox="0 0 900 195">
+<svg aria-labelledby="qiyT" role="img" viewBox="0 0 900 195">
 <title id="qiyT">أركان القياس الأربعة: الأصل طهارة الحدث، والفرع طهارة النجاسة، والعلة الجامعة كونهما طهارة شرعية، والحكم لا تجوز بغير الماء</title>
 <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
 <rect fill="var(--matn-bg)" height="145" rx="18" stroke="var(--accent)" stroke-width="2" width="196" x="684" y="25"></rect>
@@ -734,7 +815,8 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 </svg>
 </figure>
 </div>
-<p class="teacher">إضاءة تدريسية للأستاذ: في وضع القاعة، اكشف خطوات كل مسار واحدة تلو الأخرى، واسأل الطلاب قبل الخطوة الثالثة: «لماذا لم يأمرنا الله بالوضوء باللبن أو العصير عند فقد الماء مع أنهما سائلان؟».</p>
+
+</div>
 </section>
 <!-- @ENDONLY:FULL -->
 <!-- ================= ١٠. مختبر السوائل التفاعلي ================= -->
@@ -759,12 +841,12 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 </div>
 </div>
 <!-- @ONLY:FULL -->
-<div class="enrich">
-<span class="tag">إثراء فقهي مقارن مرتبط بالواقع (خارج نص المقرر)</span>
-<h4>أفق الخلاف الفقهي في إزالة النجاسة بغير الماء (التنظيف الجاف والبخار والمذيبات)</h4>
-<p style="margin:0">المعتمد في المذهب الحنبلي — وهو ما قرّره المصنف في المسألة (٢) — تعيّنُ الماء في إزالة النجاسة كرفع الحدث. وفي المذهب رواية أخرى عن الإمام أحمد اختارها شيخ الإسلام ابن تيمية في «شرح العمدة»: أن النجاسة من باب التروك المقصود إزالة عينها وأثرها، فمتى زالت بأي مزيل طاهر (كمذيبات التنظيف الجاف <i>Dry Cleaning</i> أو البخار أو المنظفات) طَهُر المحل. أمّا <b>رفع الحدث</b> (الوضوء والغسل) فمحلّ إجماع على أنه لا يحصل بمائعٍ غير الماء.</p>
+<details class="enrich enrich-toggle">
+<summary><span class="tag" style="margin:0">إثراء فقهي مقارن</span> <span>أفق الخلاف الفقهي في إزالة النجاسة بغير الماء (التنظيف الجاف والبخار والمذيبات)</span> <small class="muted" style="margin-inline-start:auto">(اضغط للعرض)</small></summary>
+<div class="enrich-body"><p style="margin:0">المعتمد في المذهب الحنبلي — وهو ما قرّره المصنف في المسألة (٢) — تعيّنُ الماء في إزالة النجاسة كرفع الحدث. وفي المذهب رواية أخرى عن الإمام أحمد اختارها شيخ الإسلام ابن تيمية في «شرح العمدة»: أن النجاسة من باب التروك المقصود إزالة عينها وأثرها، فمتى زالت بأي مزيل طاهر (كمذيبات التنظيف الجاف <i>Dry Cleaning</i> أو البخار أو المنظفات) طَهُر المحل. أمّا <b>رفع الحدث</b> (الوضوء والغسل) فمحلّ إجماع على أنه لا يحصل بمائعٍ غير الماء.</p>
 <div class="ref">توثيق: المغني لابن قدامة (١/ ٢٣)، شرح العمدة لابن تيمية (١/ ٨٦)، الشرح الممتع لابن عثيمين (١/ ٤٠).</div>
 </div>
+</details>
 <!-- @ENDONLY:FULL -->
 <div class="live-agg-card" id="liveLabBox">
 <div class="live-agg-head">
@@ -775,9 +857,18 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 </div>
 </section>
 <!-- ================= ١١. مواقف واقعية على المسألة الثانية ================= -->
-<section aria-labelledby="t-m2r" class="slide" id="s-m2-real">
-<h2 class="section-title" id="t-m2r">نوازل وتطبيقات يومية على المسألة الثانية <span class="chip">ناتج التعلم 2.2</span></h2>
-<div class="real" id="real2"></div>
+<section aria-labelledby="t-m2r" class="slide" id="s-real-cases">
+<h2 class="section-title" id="t-m2r">نوازل وتطبيقات يومية في واقع الطالب (م١–م٢) <span class="chip">ناتج التعلم 2.2</span></h2>
+<div aria-label="تطبيقات المسألتين ١ و ٢" class="tabs-bar" role="tablist">
+<button aria-controls="panel-real1" aria-selected="true" class="tab-btn active" id="tab-real1" role="tab" type="button">تطبيقات المسألة ١: الطهور</button>
+<button aria-controls="panel-real2" aria-selected="false" class="tab-btn" id="tab-real2" role="tab" type="button">تطبيقات المسألة ٢: المائعات</button>
+</div>
+<div class="tab-panel" id="panel-real1" role="tabpanel" aria-labelledby="tab-real1">
+<div class="real real-4" id="real1"></div>
+</div>
+<div class="tab-panel" id="panel-real2" role="tabpanel" aria-labelledby="tab-real2" hidden>
+<div class="real real-4" id="real2"></div>
+</div>
 </section>
 <!-- ================= ١٢. الخريطة المفاهيمية ومراجعة التهيئة ================= -->
 <!-- ================= ١٣. التقويم الذاتي المربوط بنواتج التعلم ================= -->
@@ -792,7 +883,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <button aria-controls="panel-m5" aria-selected="false" class="tab-btn" id="tab-m5" role="tab" type="button">المسألة ٥: الماء القليل</button>
 <button aria-controls="panel-m6" aria-selected="false" class="tab-btn" id="tab-m6" role="tab" type="button">المسألة ٦: مقدار القلتين</button>
 </div>
-<div class="masala-tab-panel" data-upgrade-masala="3" id="panel-m3" role="tabpanel">
+<div aria-labelledby="tab-m3" class="masala-tab-panel" data-upgrade-masala="3" id="panel-m3" role="tabpanel">
 <div class="matn" data-masala="3"></div>
 <details class="sharh" data-lens="all" data-masala="3" open="">
 <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
@@ -806,7 +897,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div class="sharh-body"></div>
 </details>
 </div>
-<div class="masala-tab-panel" data-upgrade-masala="4" hidden="" id="panel-m4" role="tabpanel">
+<div aria-labelledby="tab-m4" class="masala-tab-panel" data-upgrade-masala="4" hidden="" id="panel-m4" role="tabpanel">
 <div class="matn" data-masala="4"></div>
 <details class="sharh" data-lens="all" data-masala="4" open="">
 <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
@@ -820,7 +911,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div class="sharh-body"></div>
 </details>
 </div>
-<div class="masala-tab-panel" data-upgrade-masala="5" hidden="" id="panel-m5" role="tabpanel">
+<div aria-labelledby="tab-m5" class="masala-tab-panel" data-upgrade-masala="5" hidden="" id="panel-m5" role="tabpanel">
 <div class="matn" data-masala="5"></div>
 <details class="sharh" data-lens="all" data-masala="5" open="">
 <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
@@ -834,7 +925,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div class="sharh-body"></div>
 </details>
 </div>
-<div class="masala-tab-panel" data-upgrade-masala="6" hidden="" id="panel-m6" role="tabpanel">
+<div aria-labelledby="tab-m6" class="masala-tab-panel" data-upgrade-masala="6" hidden="" id="panel-m6" role="tabpanel">
 <div class="matn" data-masala="6"></div>
 <details class="sharh" data-lens="all" data-masala="6" open="">
 <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
@@ -848,77 +939,270 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div class="sharh-body"></div>
 </details>
 </div>
-<p class="teacher">إضاءة تدريسية للأستاذ: تنقّل بين التبويبات الأربع مع الطلاب، واطلب منهم النقر على العبارات المنقّطة لاستخراج: (١) دليل القلتين والجاري، (٢) وجه الجمع الأصولي، (٣) الإجماع في التغيّر، (٤) ثمرة الخلاف بين التقريب والتحديد.</p>
+<p class="teacher">إضاءة تدريسية للأستاذ: تنقّل بين التبويبات الأربع مع الطلاب، واطلب منهم استخدام «عدسة التحليل» لاستخراج: (١) ضابط القلتين والماء الجاري، (٢) الإجماع في التغيّر بالأوصاف الثلاثة، (٣) حكم القليل الراكد بالمفهوم، (٤) معنى التقريب في مقدار القلتين.</p>
 </section><section aria-labelledby="t-m3a" class="slide" id="s-m3-analysis">
-<h2 class="section-title" id="t-m3a">تفكيك مسائل القلتين والماء الجاري <span class="chip">ميزان القلتين · الجمع الأصولي</span></h2>
+<h2 class="section-title" id="t-m3a">تفكيك مسائل القلتين والماء الجاري والتغيّر <span class="chip">ميزان القلتين · المشهد البصري</span></h2>
 <div class="tafkik">
 <div class="tk"><h4>الحكم الفقهي</h4><p>الماء <b>الكثير (قلتان فأكثر)</b> و<b>الجاري</b> لا ينجسان إلا بالتغيّر؛ وما دونهما راكداً ينجس بالملاقاة على المذهب.</p></div>
 <div class="tk dalil"><h4>الدليل من السنة</h4><p>حديثا: «إذا بلغ الماء قلتين لم يحمل الخبث» وبئر بضاعة: «إن الماء طهور لا ينجسه شيء».</p></div>
-<div class="tk wajh"><h4>التغيّر بالإجماع</h4><p>إذا تغيّر <b>اللون أو الطعم أو الريح</b> بالنجاسة نجس الماء مطلقاً (قليلاً أو كثيراً، راكداً أو جارياً).</p></div>
-<div class="tk taalil"><h4>المقدار المعاصر</h4><p>القلتان ≈ ٥٠٠ رطل عراقي = <b>١٦٠ إلى ٢٧٠ لتراً</b> تقريباً (٨–١٣ قارورة مياه كبيرة سعة ١٩ لتراً).</p></div>
+<div class="tk wajh"><h4>التغيّر بالإجماع (م٤)</h4><p>إذا تغيّر <b>اللون أو الطعم أو الريح</b> بالنجاسة نجس الماء مطلقاً (قليلاً أو كثيراً، راكداً أو جارياً).</p></div>
+<div class="tk taalil"><h4>المقدار المعاصر (م٦)</h4><p>القلتان ≈ ٥٠٠ رطل عراقي (١٠٨ دمشقي) = <b>١٦٠ إلى ٢٧٠ لتراً</b> تقريباً (٨–١٣ قارورة سعة ١٩ لتراً).</p></div>
 </div>
-<div class="grid grid-2" style="margin-top:12px">
 <div class="card">
-<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"></path></svg></span>ميزان القلتين التفاعلي (انقر على أي جزء)</h3>
+<h3 class="layer-title">
+<span class="ic">
+<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"></path></svg>
+</span>
+      مشهد ميزان القلتين والماء الجاري والتغيّر — انقر على أي عنصر للاستكشاف
+    </h3>
 <figure class="viz">
-<svg aria-labelledby="qullaT" id="qullaSvg" role="img" viewbox="0 0 720 340">
-<title id="qullaT">ميزان القلتين وتغيّر الماء بالنجاسة بالمقادير الحديثة</title>
+<svg aria-labelledby="qullaT" id="qullaSvg" role="img" viewBox="0 0 900 400">
+<title id="qullaT">مشهد بصري تفاعلي لميزان القلتين والماء القليل الراكد والماء الجاري وقطرة النجاسة وضابط التغيّر بالإجماع</title>
 <defs>
-<lineargradient id="gQClean" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#8BE6FF"></stop><stop offset="100%" stop-color="#00AEDA"></stop></lineargradient>
-<lineargradient id="gQWarn" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#FFE6A8"></stop><stop offset="100%" stop-color="#E9A93A"></stop></lineargradient>
+<linearGradient id="gQSmall" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#FFE08A"></stop>
+<stop offset="100%" stop-color="#D98A1C"></stop>
+</linearGradient>
+<linearGradient id="gQLarge" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#7DE5FF"></stop>
+<stop offset="100%" stop-color="#008BB5"></stop>
+</linearGradient>
+<linearGradient id="gQRiver" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0%" stop-color="#0A8E6E"></stop>
+<stop offset="50%" stop-color="#00AEDA"></stop>
+<stop offset="100%" stop-color="#4056E3"></stop>
+</linearGradient>
+<linearGradient id="gQImpurity" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#E85A58"></stop>
+<stop offset="100%" stop-color="#9E1F1D"></stop>
+</linearGradient>
+<clipPath id="qSmallClip">
+<rect height="180" rx="14" width="236" x="633" y="113"></rect>
+</clipPath>
+<clipPath id="qLargeClip">
+<rect height="180" rx="14" width="250" x="325" y="113"></rect>
+</clipPath>
+<clipPath id="qRiverClip">
+<rect height="180" rx="14" width="270" x="31" y="113"></rect>
+</clipPath>
 </defs>
+<!-- خلفية اللوحة المتكيفة مع الوضعين الفاتح والداكن -->
+<rect fill="var(--surface-2)" height="396" rx="18" stroke="var(--line)" stroke-width="1.5" width="896" x="2" y="2"></rect>
+<!-- خطوط الربط المعمارية بين مصدر النجاسة والأحواض الثلاثة -->
+<g fill="none" opacity="0.55" stroke="var(--line)" stroke-dasharray="5 5" stroke-width="2">
+<path d="M450 56 V96"></path>
+<path d="M450 74 H751 V96"></path>
+<path d="M450 74 H166 V96"></path>
+<line x1="751" x2="751" y1="296" y2="318"></line>
+<line x1="450" x2="450" y1="296" y2="318"></line>
+<line x1="166" x2="166" y1="296" y2="318"></line>
+</g>
 <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
-<g class="svg-hot" data-qulla="drop" role="button" tabindex="0">
-<rect fill="var(--surface-2)" height="36" rx="18" stroke="var(--danger, #C2312F)" stroke-width="2" width="240" x="240" y="10"></rect>
-<text fill="var(--ink)" font-size="15" font-weight="700" x="360" y="34">ملاقاة نجاسة للماء (افحص أولاً)</text>
-<path class="drop" d="M190 54 C190 54 198 68 198 73 A8 8 0 1 1 182 73 C182 68 190 54 190 54Z" fill="#C2312F"></path>
-<path class="drop" d="M530 54 C530 54 538 68 538 73 A8 8 0 1 1 522 73 C522 68 530 54 530 54Z" fill="#C2312F"></path>
+<!-- ١) سحابة وقطرة النجاسة الساقطة -->
+<g aria-label="ملاقاة النجاسة للماء" class="svg-hot" data-qulla="drop" role="button" tabindex="0">
+<rect fill="var(--surface)" height="44" rx="22" stroke="var(--no)" stroke-width="2" width="330" x="285" y="12"></rect>
+<g fill="var(--no)" opacity="0.18">
+<circle cx="585" cy="34" r="13"></circle>
+<circle cx="572" cy="36" r="9"></circle>
+<circle cx="596" cy="36" r="9"></circle>
 </g>
-<g class="svg-hot" data-qulla="large" role="button" tabindex="0">
-<rect fill="var(--surface-2)" height="156" rx="16" stroke="var(--tu-sky, #00AEDA)" stroke-width="2.5" width="286" x="388" y="88"></rect>
-<path class="wave" d="M390 156 Q460 144 531 156 T672 156 L672 242 L390 242 Z" fill="url(#gQClean)" opacity="0.88"></path>
-<text fill="var(--ink)" font-size="17" font-weight="800" x="531" y="118">ماء كثير (قلتان فأكثر) أو جارٍ</text>
-<text fill="var(--ink-soft)" font-size="13.5" font-weight="700" x="531" y="140">١٦٠–٢٧٠ لتراً تقريباً (م٣، م٦)</text>
-<text fill="#0B132B" font-size="15" font-weight="800" x="531" y="206">طهور ما لم يتغيّر أحد أوصافه</text>
+<text fill="var(--ink)" font-size="15.5" font-weight="700" x="440" y="40">ملاقاة النجاسة للماء — نقطة الفحص الأولى</text>
+<!-- قطرات نجاسة متحركة بصنف .rain فوق الأحواض الثلاثة -->
+<g class="rain">
+<path d="M751 74 C751 74 759 86 759 91 a8 8 0 1 1 -16 0 C743 86 751 74 751 74Z" fill="url(#gQImpurity)"></path>
+<path d="M450 74 C450 74 458 86 458 91 a8 8 0 1 1 -16 0 C442 86 450 74 450 74Z" fill="url(#gQImpurity)"></path>
+<path d="M166 74 C166 74 174 86 174 91 a8 8 0 1 1 -16 0 C158 86 166 74 166 74Z" fill="url(#gQImpurity)"></path>
+<circle cx="734" cy="82" fill="var(--no)" opacity="0.65" r="3"></circle>
+<circle cx="468" cy="82" fill="var(--no)" opacity="0.65" r="3"></circle>
+<circle cx="149" cy="82" fill="var(--no)" opacity="0.65" r="3"></circle>
 </g>
-<g class="svg-hot" data-qulla="small" role="button" tabindex="0">
-<rect fill="var(--surface-2)" height="156" rx="16" stroke="#E9A93A" stroke-width="2.5" width="286" x="46" y="88"></rect>
-<path class="wave" d="M48 184 Q118 174 189 184 T330 184 L330 242 L48 242 Z" fill="url(#gQWarn)" opacity="0.9"></path>
-<text fill="var(--ink)" font-size="17" font-weight="800" x="189" y="118">ماء قليل راكد (دون القلتين)</text>
-<text fill="var(--ink-soft)" font-size="13.5" font-weight="700" x="189" y="140">أقل من ١٦٠ لتراً (م٥)</text>
-<text fill="#2A1D08" font-size="14.5" font-weight="800" x="189" y="216">ينجس بالملاقاة (وفي رواية: بالتغيّر)</text>
 </g>
-<g class="svg-hot" data-qulla="change" role="button" tabindex="0">
-<rect fill="var(--surface-2)" height="58" rx="14" stroke="var(--danger, #C2312F)" stroke-width="2" width="628" x="46" y="264"></rect>
-<text fill="var(--ink)" font-size="16" font-weight="800" x="360" y="289">ضابط الإجماع (مسألة ٤): تغيّر اللون أو الطعم أو الريح بالنجاسة</text>
-<text fill="var(--ink-soft)" font-size="13.5" x="360" y="311">يُنجّس الماء مطلقاً (قليلاً أو كثيراً، راكداً أو جارياً) — انقر للتفصيل</text>
+<!-- ٢) خزان الماء القليل الراكد (< ١٦٠ لتراً — م٥) -->
+<g aria-label="الماء القليل الراكد دون القلتين" class="svg-hot" data-qulla="small" role="button" tabindex="0">
+<rect fill="var(--surface)" height="184" rx="16" stroke="#D98A1C" stroke-width="2.5" width="240" x="631" y="111"></rect>
+<g clip-path="url(#qSmallClip)">
+<g class="wave">
+<path d="M620 226 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V302 H620Z" fill="url(#gQSmall)" opacity="0.88"></path>
+</g>
+<path d="M645 256 q18 -5 36 0 t36 0" fill="none" opacity="0.45" stroke="#FFF8E1" stroke-linecap="round" stroke-width="2"></path>
+</g>
+<!-- مقياس مستوى منخفض -->
+<g stroke="var(--line)" stroke-width="1.5">
+<line x1="644" x2="656" y1="186" y2="186"></line>
+<line x1="644" x2="652" y1="206" y2="206"></line>
+<line x1="644" x2="658" y1="226" y2="226"></line>
+<line x1="644" x2="652" y1="246" y2="246"></line>
+</g>
+<rect fill="var(--no-bg)" height="24" rx="12" stroke="var(--no)" stroke-width="1.2" width="110" x="696" y="122"></rect>
+<text fill="var(--no)" font-size="12.5" font-weight="700" x="751" y="139">أقل من ١٦٠ لتراً</text>
+<text fill="var(--ink)" font-size="17" font-weight="700" x="751" y="168">ماء قليل راكد (م٥)</text>
+<text fill="var(--ink-soft)" font-size="13" x="751" y="191">دون القلتين · واقف</text>
+<rect fill="rgba(17,17,68,0.78)" height="32" rx="10" width="212" x="645" y="250"></rect>
+<text fill="#fff" font-size="13.5" font-weight="700" x="751" y="271">ينجس بالملاقاة على المذهب</text>
+</g>
+<!-- ٣) خزان الماء الكثير (>= قلتين — م٣، م٦) مع مقياس لترات وقوارير ١٩ لتراً -->
+<g aria-label="الماء الكثير قلتان فأكثر" class="svg-hot active" data-qulla="large" role="button" tabindex="0">
+<rect fill="var(--surface)" height="184" rx="16" stroke="var(--tu-sky)" stroke-width="2.5" width="254" x="323" y="111"></rect>
+<g clip-path="url(#qLargeClip)">
+<g class="wave">
+<path d="M312 194 q20 -9 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V302 H312Z" fill="url(#gQLarge)" opacity="0.9"></path>
+</g>
+<path d="M362 222 q20 -6 40 0 t40 0" fill="none" opacity="0.5" stroke="#E6F9FF" stroke-linecap="round" stroke-width="2"></path>
+</g>
+<!-- مقياس لترات جانبي -->
+<g stroke="var(--ink-soft)" stroke-width="1.5">
+<line x1="336" x2="336" y1="168" y2="278"></line>
+<line x1="336" x2="346" y1="176" y2="176"></line>
+<line x1="336" x2="348" y1="196" y2="196"></line>
+<line x1="336" x2="344" y1="218" y2="218"></line>
+<line x1="336" x2="344" y1="242" y2="242"></line>
+</g>
+<!-- قوارير ١٩ لتراً التوضيحية -->
+<g transform="translate(490 202)">
+<rect fill="#E8F9FF" height="32" rx="4" stroke="#005B78" stroke-width="1.4" width="18" x="0" y="7"></rect>
+<rect fill="#4056E3" height="6" rx="2" width="10" x="4" y="1"></rect>
+<line stroke="#008BB5" stroke-width="1.2" x1="3" x2="15" y1="17" y2="17"></line>
+<rect fill="#E8F9FF" height="32" rx="4" stroke="#005B78" stroke-width="1.4" width="18" x="24" y="7"></rect>
+<rect fill="#4056E3" height="6" rx="2" width="10" x="28" y="1"></rect>
+<line stroke="#008BB5" stroke-width="1.2" x1="27" x2="39" y1="17" y2="17"></line>
+<rect fill="#E8F9FF" height="32" rx="4" stroke="#005B78" stroke-width="1.4" width="18" x="48" y="7"></rect>
+<rect fill="#4056E3" height="6" rx="2" width="10" x="52" y="1"></rect>
+<line stroke="#008BB5" stroke-width="1.2" x1="51" x2="63" y1="17" y2="17"></line>
+</g>
+<rect fill="var(--ok-bg)" height="24" rx="12" stroke="var(--ok)" stroke-width="1.2" width="202" x="349" y="122"></rect>
+<text fill="var(--ok)" font-size="12.5" font-weight="700" x="450" y="139">١٦٠–٢٧٠ لتراً (٨–١٣ قارورة)</text>
+<text fill="var(--ink)" font-size="17" font-weight="700" x="450" y="168">ماء كثير: قلتان فأكثر (م٣، م٦)</text>
+<text fill="#fff" font-size="12.5" font-weight="700" x="415" y="232">×١٩ لتراً</text>
+<rect fill="rgba(17,17,68,0.82)" height="32" rx="10" width="224" x="338" y="250"></rect>
+<text fill="#fff" font-size="13.5" font-weight="700" x="450" y="271">طهور لا ينجس إلا بالتغيّر</text>
+</g>
+<!-- ٤) النهر والماء الجاري (م٣) بخطوط جريان متحركة .flow -->
+<g aria-label="الماء الجاري" class="svg-hot" data-qulla="river" role="button" tabindex="0">
+<rect fill="var(--surface)" height="184" rx="16" stroke="var(--tu-teal)" stroke-width="2.5" width="274" x="29" y="111"></rect>
+<g clip-path="url(#qRiverClip)">
+<!-- ضفاف النهر ومجرى المياه -->
+<path d="M30 202 Q96 188 166 202 T302 202 V298 H30Z" fill="url(#gQRiver)" opacity="0.88"></path>
+<path class="flow" d="M294 218 Q230 208 166 218 T38 218" fill="none" stroke="#E0FAFF" stroke-linecap="round" stroke-width="3"></path>
+<path class="flow" d="M294 236 Q230 226 166 236 T38 236" fill="none" stroke="#A6F0FF" stroke-linecap="round" stroke-width="2.5"></path>
+<path class="flow" d="M294 252 Q230 244 166 252 T38 252" fill="none" stroke="#D4FFF4" stroke-linecap="round" stroke-width="2"></path>
+<!-- حصى ضفة النهر -->
+<ellipse cx="64" cy="285" fill="#0B3B3A" opacity="0.35" rx="14" ry="5"></ellipse>
+<ellipse cx="268" cy="284" fill="#0B3B3A" opacity="0.35" rx="16" ry="5"></ellipse>
+</g>
+<rect fill="var(--enrich-bg)" height="24" rx="12" stroke="var(--tu-teal)" stroke-width="1.2" width="126" x="103" y="122"></rect>
+<text fill="var(--teal)" font-size="12.5" font-weight="700" x="166" y="139">جريان متجدّد ودفع</text>
+<text fill="var(--ink)" font-size="17" font-weight="700" x="166" y="168">الماء الجاري (م٣)</text>
+<text fill="var(--ink-soft)" font-size="13" x="166" y="191">نهر · عين · جدول · سيل</text>
+<rect fill="rgba(17,17,68,0.82)" height="32" rx="10" width="236" x="48" y="250"></rect>
+<text fill="#fff" font-size="13.5" font-weight="700" x="166" y="271">طهور ما لم يتغيّر (بئر بضاعة)</text>
+</g>
+<!-- ٥) شريط ضابط التغيّر بالإجماع (م٤) -->
+<g aria-label="ضابط التغيّر بالإجماع" class="svg-hot" data-qulla="change" role="button" tabindex="0">
+<rect fill="var(--surface)" height="70" rx="16" stroke="var(--no)" stroke-width="2.5" width="842" x="29" y="318"></rect>
+<rect fill="var(--no-bg)" height="52" rx="12" width="196" x="42" y="327"></rect>
+<text fill="var(--no)" font-size="14.5" font-weight="700" x="140" y="350">ينجس مطلقاً بالإجماع</text>
+<text fill="var(--ink-soft)" font-size="12.5" x="140" y="370">قليلاً أو كثيراً · راكداً أو جارياً</text>
+<!-- أيقونات الأوصاف الثلاثة: اللون والطعم والريح -->
+<g transform="translate(260 330)">
+<rect fill="var(--surface-2)" height="46" rx="11" stroke="var(--line)" stroke-width="1.4" width="104" x="0" y="0"></rect>
+<circle cx="84" cy="23" fill="#B87F15" r="8"></circle>
+<text fill="var(--ink)" font-size="14" font-weight="700" x="40" y="28">اللون</text>
+<rect fill="var(--surface-2)" height="46" rx="11" stroke="var(--line)" stroke-width="1.4" width="104" x="114" y="0"></rect>
+<polygon fill="#C02D2B" points="196,15 204,31 188,31"></polygon>
+<text fill="var(--ink)" font-size="14" font-weight="700" x="154" y="28">الطعم</text>
+<rect fill="var(--surface-2)" height="46" rx="11" stroke="var(--line)" stroke-width="1.4" width="104" x="228" y="0"></rect>
+<path d="M306 16 q4 4 0 8 t0 8 M314 16 q4 4 0 8 t0 8" fill="none" stroke="#0A8E6E" stroke-linecap="round" stroke-width="2"></path>
+<text fill="var(--ink)" font-size="14" font-weight="700" x="268" y="28">الريح</text>
+</g>
+<text fill="var(--brand)" font-size="16.5" font-weight="700" x="728" y="348">ضابط الإجماع (مسألة ٤)</text>
+<text fill="var(--ink-soft)" font-size="13" x="728" y="371">تغيّر أحد الأوصاف الثلاثة بالنجاسة</text>
 </g>
 </g>
 </svg>
 </figure>
 <div aria-live="polite" class="info-panel" id="qullaInfo"></div>
 </div>
+</section><section aria-labelledby="t-m3p" class="slide" id="s-m3-proof">
+<h2 class="section-title" id="t-m3p">الجمع الأصولي وثمرة الخلاف في مقدار القلتين <span class="chip teal">التأصيل الأصولي · الفقه المقارن</span></h2>
+<div class="grid grid-2">
+<!-- يميناً: مسار الجمع الأصولي بين حديث القلتين وبئر بضاعة -->
 <div class="card">
 <h3 class="layer-title" style="color:var(--accent)">كيف جمع الشارح بين حديث القلتين وبئر بضاعة؟</h3>
 <div class="steps" id="stepsC">
-<div class="step"><div class="si">١</div><div><span class="step-tag">الإشكال الأصولي</span><br/>حديث بئر بضاعة عام: «لا ينجسه شيء»، وحديث القلتين يقيّد عدم التنجس ببلوغ القلتين!</div></div>
+<div class="step"><div class="si">١</div><div><span class="step-tag">الإشكال الأصولي</span><br/>حديث بئر بضاعة عام: «إن الماء طهور لا ينجسه شيء»، وحديث القلتين يقيّد عدم حمل الخبث ببلوغ القلتين!</div></div>
 <div class="step-arrow">⬇</div>
-<div class="step"><div class="si">٢</div><div><span class="step-tag">الجواب ١: الترجيح بالصحة</span><br/>حديث بئر بضاعة أصحّ، والقلال تختلف وتقدير القربة بمائة رطل تقريبي.</div></div>
+<div class="step"><div class="si">٢</div><div><span class="step-tag">الجواب ١: الترجيح بالصحة</span><br/>حديث بئر بضاعة أصحّ، والقلال تختلف وتقدير القربة بمائة رطل تقريبي لا تحديدي.</div></div>
 <div class="step-arrow">⬇</div>
-<div class="step"><div class="si">٣</div><div><span class="step-tag">الجواب ٢: المنطوق مقدّم على المفهوم</span><br/>دلالة حديث القلتين على تنجيس القليل <b>بالمفهوم</b>، ودلالة بئر بضاعة على الطهارة <b>بالمنطوق</b> فيُقدّم.</div></div>
+<div class="step"><div class="si">٣</div><div><span class="step-tag">الجواب ٢: المنطوق مقدّم على المفهوم</span><br/>دلالة حديث القلتين على تنجيس ما دون القلتين <b>بالمفهوم</b>، ودلالة بئر بضاعة على الطهارة <b>بالمنطوق</b> فيُقدّم المنطوق.</div></div>
 <div class="step-arrow">⬇</div>
-<div class="step final"><div class="si">✓</div><div><b>الجواب ٣ (الجمع المحكم):</b> يُحمل حديث القلتين على <b>الماء الواقف</b>، ويبقى <b>الماء الجاري</b> طهوراً لقوة دفعه وتجدّده.</div></div>
+<div class="step final"><div class="si">✓</div><div><b>الجواب ٣ (الجمع المحكم):</b> يُحمل حديث القلتين على <b>الماء الواقف</b>، ويبقى <b>الماء الجاري</b> طهوراً لقوة دفعه وتجدّده ما لم يتغيّر.</div></div>
 </div>
 <div class="step-ctrl">
 <button class="btn" data-dir="1" data-steps="stepsC" type="button">اكشف الخطوة التالية</button>
 <button class="btn ghost" data-dir="0" data-steps="stepsC" type="button">إعادة المسار</button>
 </div>
 </div>
+<!-- يساراً: مسار ثمرة الخلاف في م٦ + بطاقة الإثراء المقارن -->
+<div class="card">
+<h3 class="layer-title" style="color:var(--hadith)">ثمرة الخلاف في المسألة ٦: التقريب لا التحديد</h3>
+<div class="steps" id="stepsD">
+<div class="step"><div class="si">١</div><div><span class="step-tag">تقدير القلتين بالموازين</span><br/>القلتان نحو خمسمائة رطل بالعراقي (قرابة ١٠٨ أرطال بالدمشقي ≈ ١٦٠–٢٧٠ لتراً)، وهو <b>تقدير تقريبي</b> لاختلاف القِلال والقِرَب.</div></div>
+<div class="step-arrow">⬇</div>
+<div class="step final"><div class="si">✓</div><div><b>ثمرة التقريب (خلافاً للتحديد):</b> النقص اليسير كرطلٍ أو رطلين لا يُخرج الماء عن حكم الكثير ولا يضرّ؛ إذ لو كان تحديداً صارماً لنَجُس بنقص يسير!</div></div>
+</div>
+<div class="step-ctrl">
+<button class="btn" data-dir="1" data-steps="stepsD" type="button">اكشف الخطوة التالية</button>
+<button class="btn ghost" data-dir="0" data-steps="stepsD" type="button">إعادة المسار</button>
+</div>
+<details class="enrich enrich-toggle">
+<summary><span class="tag" style="margin:0">إثراء فقهي مقارن</span> <span>اختيار شيخ الإسلام ابن تيمية في الماء القليل وأثره في خزانات المنازل</span> <small class="muted" style="margin-inline-start:auto">(اضغط للعرض)</small></summary>
+<div class="enrich-body"><p style="margin:0">المعتمد في المذهب (م٥) أن الماء القليل الراكد ينجس بمجرد ملاقاة النجاسة؛ وفي الرواية الثانية عن الإمام أحمد — وهي اختيار <b>شيخ الإسلام ابن تيمية</b> ومذهب المالكية — أن الماء <b>قليله وكثيره لا ينجس إلا بالتغيّر</b> (اللون أو الطعم أو الريح) عملاً بعموم حديث بئر بضاعة. وفي واقعنا المعاصر: <b>خزانات المنازل العلوية والأرضية</b> تبلغ عادةً ١٠٠٠ إلى ٥٠٠٠ لتر فتجاوز القلتين بأضعاف، فهي طهور <b>اتفاقاً</b> ما لم تتغيّر، ويظهر أثر القول الثاني في الأواني الصغيرة والمغاسل المنزلية عند وقوع قطرة نجاسة يسيرة لم تُغيّر الماء.</p>
+<div class="ref">توثيق: العدة شرح العمدة (ص ٣٠–٣٢)، مجموع الفتاوى لابن تيمية (٢١/ ٣٢)، الشرح الممتع لابن عثيمين (١/ ٢٨–٣٣).</div>
+</div>
+</details>
+</div>
+</div>
+</section><section aria-labelledby="t-m3c" class="slide" id="s-m3-cases">
+<h2 class="section-title" id="t-m3c">مختبر القلتين والمياه التفاعلي وتصويت القاعة <span class="chip">محاكاة تطبيقية · تصويت حي</span></h2>
+<div class="warmup-split">
+<!-- يميناً: مختبر المحاكاة التفاعلي -->
+<div class="card">
+<h3 class="layer-title">
+<span class="ic">
+<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v5.5L5.2 17A2 2 0 0 0 7 20h10a2 2 0 0 0 1.8-3L14 8.5V3"></path></svg>
+</span>
+        مختبر القلتين: اختبر أثر النجاسة على مصادر المياه
+      </h3>
+<p class="muted" style="margin-top:0"><b>١)</b> اختر وعاءً أو مصدر ماء، <b>٢)</b> حدّد هل تغيّر أحد أوصافه بالنجاسة أم لا، <b>٣)</b> عاين الحكم الفقهي والدليل من المسائل (٣–٦):</p>
+<div class="lab" id="qullaLab">
+<div>
+<div aria-label="قائمة أوعية ومصادر المياه" class="pick-grid" id="qullaTypes" role="group"></div>
+</div>
+<div>
+<div aria-label="حالة التغيّر بالنجاسة" class="lab-actions" role="group">
+<button aria-pressed="false" class="act" data-qact="unchanged" type="button">لم يتغيّر أحد أوصافه<br/><small>(بقي اللون والطعم والريح)</small></button>
+<button aria-pressed="false" class="act" data-qact="changed" type="button">تغيّر بالنجاسة<br/><small>(تغيّر لون أو طعم أو ريح)</small></button>
+</div>
+<div aria-live="polite" class="verdict" id="qullaVerdict">
+<h4>الحكم الفقهي يظهر هنا</h4>
+<p class="muted" style="margin:0">اختر مصدر الماء أولاً، ثم حدّد حالة التغيّر لعرض الحكم والتعليل من «العدة شرح العمدة».</p>
+</div>
+</div>
+</div>
+</div>
+<!-- يساراً: صندوق التصويت الحي الأصيل -->
+<div class="live-agg-card" id="liveQullaBox">
+<div class="live-agg-head">
+<span>📊 تصويت القاعة — حالات القلتين والمياه</span>
+<span class="live-agg-badge" id="liveQullaCount">٠ مشارك</span>
+</div>
+<div class="live-agg-grid" id="liveQullaBars"></div>
+</div>
 </div>
 </section><section aria-labelledby="t-m7" class="slide" id="s-m7-text">
 <div class="masala-head">
 <div aria-hidden="true" class="num">٧</div>
-<h2 id="t-m7">المسألة السابعة <small>ما يسلب الماء طهوريته: الطبخ، والمخالطة الغالبة، والاستعمال في رفع الحدث</small></h2>
+<h2 id="t-m7">المسألة السابعة <small>سوالب الطهورية: الطبخ والمخالطة الغالبة والماء المستعمل والمياه المعالجة</small></h2>
 </div>
 <div class="matn" data-masala="7"></div>
 <details class="sharh" data-lens="all" data-masala="7" open="">
@@ -927,38 +1211,177 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <span class="lbl">عدسة التحليل:</span>
 <button aria-pressed="true" class="lens-btn" data-set-lens="all" type="button">كل الدلالات</button>
 <button aria-pressed="false" class="lens-btn" data-set-lens="dalil" type="button">الأدلة الشرعية</button>
-<button aria-pressed="false" class="lens-btn" data-set-lens="usul" type="button">الضوابط والرواية الثانية</button>
+<button aria-pressed="false" class="lens-btn" data-set-lens="usul" type="button">التعريفات والضوابط</button>
 <button aria-pressed="false" class="lens-btn" data-set-lens="plain" type="button">قراءة مجردة</button>
 </div>
 <div class="sharh-body"></div>
 </details>
-<div class="tafkik" style="margin-top:12px">
-<div class="tk"><h4>١. الطبخ بغير الطهور</h4><p>يسلب الطهورية <b>إجماعاً</b> (كالشاي والمرق والقهوة) لزوال اسم الماء المطلق.</p></div>
-<div class="tk wajh"><h4>٢. المخالطة الغالبة</h4><p>ما خالطه فغلب على اسمه (كالحبر والصبغ) يصير طاهراً غير مطهّر.</p></div>
-<div class="tk taalil"><h4>٣. المستعمل في رفع حدث</h4><p>في المذهب يسلب الطهورية (وعنه رواية: يبقى طهوراً)، ولا يضر التبرّد.</p></div>
-<div class="tk dalil"><h4>المياه المعالجة والمحلاة</h4><p>تبقى <b>طهوراً</b> ما عادت إلى أصل الخلقة واسم الماء المطلق بلا تغيّر نجس.</p></div>
+<!-- @ONLY:FULL -->
+<p class="teacher">إضاءة تدريسية للأستاذ: نبّه الطلاب إلى أن هذه المسألة تؤسّس القسم الثاني من أقسام المياه (الطاهر في نفسه غير المطهّر لغيره)، واطلب منهم استخدام «عدسة التحليل» للتمييز بين ما سُلبت طهوريته بالإجماع (الطبخ) وما فيه روايتان في المذهب (الماء المستعمل)، مع ربط مناط «بقاء إطلاق اسم الماء» بالمياه المعالجة والمحلاة اليوم.</p>
+<!-- @ENDONLY:FULL -->
+</section><section aria-labelledby="t-m7a" class="slide" id="s-m7-analysis">
+<h2 class="section-title" id="t-m7a">تفكيك المسألة السابعة: متى تُسلب طهورية الماء الطاهر؟ <span class="chip teal">سوالب الطهورية · الضابط والتطبيق</span></h2>
+<div class="tafkik">
+<div class="tk"><h4>١. الطبخ بغير الطهور</h4><p>إذا طُبخ في الماء طاهرٌ كالمرق والشاي والقهوة فتغيّر به سلب طهوريته <b>إجماعاً</b>؛ لزوال اسم الماء المطلق عنه وبقائه طاهراً للانتفاع لا للتطهير.</p></div>
+<div class="tk wajh"><h4>٢. المخالطة الغالبة على الاسم</h4><p>إذا خالط الماءَ طاهرٌ بلا طبخٍ فغلب على اسمه حتى صار يُسمّى <b>حبراً أو صبغاً أو عصيراً</b> سلب طهوريته؛ لأن مناط الطهورية بقاء إطلاق اسم «الماء».</p></div>
+<div class="tk dalil"><h4>٣. المستعمل في رفع حدث</h4><p>في المعتمد بالمذهب: الماء القليل المتساقط من أعضاء المتوضئ أو المغتسل لرفع حدثٍ طاهرٌ <b>غير مطهّر</b>، بخلاف المستعمل للتبرّد؛ وفي المذهب رواية أخرى ببقاء طهوريته.</p></div>
+<div class="tk taalil"><h4>٤. المياه المعالجة والمحلاة</h4><p>مياه التحلية والمياه المعالجة ثلاثياً التي أُزيلت عنها أوصاف التغيّر والنجاسة وعاد إليها <b>إطلاق اسم الماء المطلق</b> تعود طهوراً يصح التطهر بها.</p></div>
 </div>
-<p class="teacher">إضاءة تدريسية للأستاذ: نبّه الطلاب إلى ربط «المياه المعالجة والمحلاة» بضابط الشارح في المسألة الأولى والسابعة (بقاء إطلاق اسم الماء وزوال التغيّر).</p>
-</section><section aria-labelledby="t-m3c" class="slide" id="s-m3-cases">
-<h2 class="section-title" id="t-m3c">تطبيق حي: حالات القلتين والمستعمل والمياه المعالجة <span class="chip">تعلّم تعاوني · تصويت القاعة</span></h2>
-<div class="warmup-split">
-<div class="card" style="margin:0">
-<h3 class="layer-title">مستكشف الحالات المعاصرة (انقر على الحالة لعرض التأصيل)</h3>
-<p class="muted" style="margin-top:0">اعرض الحالات الأربع على الطلاب ليصوّتوا عبر جوالاتهم في المحطة الرابعة، ثم انقر على أي حالة لمناقشة حكمها ودليلها:</p>
-<div class="pick-grid" id="qullaCasesExplorer" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"></div>
-<div aria-live="polite" class="info-panel" id="qullaCasePanel" style="margin-top:12px">
-<h4>اختر حالة من الأعلى لعرض التأصيل الفقهي</h4>
-<p class="muted" style="margin:0">سيظهر هنا الحكم الفقهي والتعليل المعتمد من العدة شرح العمدة بعد إغلاق تصويت القاعة.</p>
+<div class="card">
+<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"></path><path d="M8 15h8"></path></svg></span>مسار تحوّل الماء المطلق بين سوالب الطهورية ومحطات المعالجة</h3>
+<p class="muted" style="margin-top:0">ينطلق الماء من أصله الطهور، فتتفرّع مساراته الأربع بحسب ما يطرأ عليه من طبخٍ أو غلبةِ مخالطٍ أو استعمالٍ أو معالجة. انقر على كل مشهد لمعاينة الحكم الفقهي والعلّة:</p>
+<figure class="viz">
+<svg aria-labelledby="salbT" id="salbSvg" role="img" viewBox="0 0 900 370">
+<title id="salbT">مشهد بصري لسوالب الطهورية في المسألة السابعة: ينبوع ماء مطلق يتفرع إلى الطبخ بغير الطهور، والمخالطة الغالبة، والماء المستعمل، ومحطة التحلية والمعالجة</title>
+<defs>
+<linearGradient id="salbSpring" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0" stop-color="#84ECFF"></stop>
+<stop offset="1" stop-color="#00AEDA"></stop>
+</linearGradient>
+<linearGradient id="salbBroth" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0" stop-color="#F7C96E"></stop>
+<stop offset="1" stop-color="#C97A1B"></stop>
+</linearGradient>
+<linearGradient id="salbInk" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0" stop-color="#6A5ACD"></stop>
+<stop offset="1" stop-color="#251B66"></stop>
+</linearGradient>
+<linearGradient id="salbTreat" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0" stop-color="#6BE8F7"></stop>
+<stop offset="1" stop-color="#0A8E6E"></stop>
+</linearGradient>
+<clipPath id="salbWaveClip">
+<rect height="54" rx="8" width="118" x="58" y="220"></rect>
+</clipPath>
+</defs>
+<!-- خلفية اللوحة المتكيفة مع الوضع الفاتح والداكن -->
+<rect fill="var(--surface-2)" height="358" rx="18" stroke="var(--line)" stroke-width="1.5" width="888" x="6" y="6"></rect>
+<!-- المسارات المتدفقة من ينبوع الماء المطلق إلى المشاهد الأربعة -->
+<g class="flow" fill="none" stroke-linecap="round" stroke-width="3">
+<path d="M450 86 V112 H776 V136" stroke="#D97706"></path>
+<path d="M450 86 V112 H558 V136" stroke="#5B46C6"></path>
+<path d="M450 86 V112 H340 V136" stroke="#00AEDA"></path>
+<path d="M450 86 V112 H122 V136" stroke="#0A8E6E"></path>
+</g>
+<!-- ينبوع الماء المطلق في الأعلى -->
+<g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
+<rect fill="var(--tu-navy)" height="66" rx="18" stroke="var(--tu-sky)" stroke-width="2" width="376" x="262" y="20"></rect>
+<ellipse cx="598" cy="64" fill="url(#salbSpring)" opacity="0.9" rx="22" ry="7"></ellipse>
+<path d="M598 30 C598 30 584 46 584 54 a14 14 0 0 0 28 0 C612 46 598 30 598 30Z" fill="url(#salbSpring)" stroke="#fff" stroke-width="1.5"></path>
+<circle cx="594" cy="52" fill="#fff" opacity="0.7" r="2.5"></circle>
+<ellipse cx="302" cy="64" fill="url(#salbSpring)" opacity="0.9" rx="22" ry="7"></ellipse>
+<path d="M302 30 C302 30 288 46 288 54 a14 14 0 0 0 28 0 C316 46 302 30 302 30Z" fill="url(#salbSpring)" stroke="#fff" stroke-width="1.5"></path>
+<circle cx="298" cy="52" fill="#fff" opacity="0.7" r="2.5"></circle>
+<text fill="#fff" font-size="19" font-weight="700" x="450" y="49">ينبوع الماء المطلق (طَهُورٌ بالأصل)</text>
+<text fill="#9EE8FF" font-size="13" x="450" y="72">المناط الشرعي: بقاء إطلاق اسم «الماء» عليه</text>
+<!-- ١. المشهد الأول (يمين): الطبخ بغير الطهور — قِدر طبخ مع بخار متصاعد ولهب -->
+<g aria-label="الطبخ بغير الطهور" class="svg-hot active" data-salb="tabkh" role="button" tabindex="0">
+<rect fill="var(--surface)" height="208" rx="16" stroke="var(--line)" stroke-width="2" width="194" x="679" y="138"></rect>
+<rect fill="#E09B00" height="6" rx="3" width="170" x="691" y="142"></rect>
+<!-- بخار متصاعد من القِدر -->
+<g class="flow" fill="none" stroke="var(--ink-soft)" stroke-linecap="round" stroke-width="2.2">
+<path d="M750 194 q-8 -11 0 -22 q8 -10 0 -18"></path>
+<path d="M776 190 q-8 -12 0 -24 q8 -10 0 -18"></path>
+<path d="M802 194 q-8 -11 0 -22 q8 -10 0 -18"></path>
+</g>
+<!-- جسم القِدر والمرق المغلي -->
+<path d="M726 206 h100 v44 a22 22 0 0 1 -22 22 h-56 a22 22 0 0 1 -22 -22 z" fill="#475569" stroke="var(--ink)" stroke-width="2"></path>
+<path d="M726 218 h-12 a6 6 0 0 0 0 14 h12 M826 218 h12 a6 6 0 0 1 0 14 h-12" fill="none" stroke="var(--ink)" stroke-width="3"></path>
+<ellipse cx="776" cy="206" fill="url(#salbBroth)" rx="50" ry="11" stroke="#9A5B13" stroke-width="2"></ellipse>
+<circle cx="758" cy="205" fill="#FFF3C4" r="3.5"></circle>
+<circle cx="786" cy="208" fill="#FFF3C4" r="4"></circle>
+<circle cx="774" cy="202" fill="#FFF3C4" r="2.5"></circle>
+<!-- لهب الموقد تحت القِدر -->
+<path d="M746 286 q8 -14 14 0 q8 -18 16 0 q8 -16 16 0 q8 -12 14 0" fill="none" stroke="#E85D04" stroke-linecap="round" stroke-width="3.5"></path>
+<line stroke="var(--line)" stroke-width="2" x1="722" x2="830" y1="288" y2="288"></line>
+<text fill="var(--brand)" font-size="17" font-weight="700" x="776" y="313">١. الطبخ بغير الطهور</text>
+<text fill="var(--no)" font-size="13" font-weight="700" x="776" y="334">طاهر غير مطهّر (إجماعاً)</text>
+</g>
+<!-- ٢. المشهد الثاني (وسط يمين): المخالطة الغالبة على الاسم — قارورة حبر/صبغ -->
+<g aria-label="المخالطة الغالبة على الاسم" class="svg-hot" data-salb="ghalaba" role="button" tabindex="0">
+<rect fill="var(--surface)" height="208" rx="16" stroke="var(--line)" stroke-width="2" width="194" x="461" y="138"></rect>
+<rect fill="#5B46C6" height="6" rx="3" width="170" x="473" y="142"></rect>
+<!-- قارورة الحبر/الصبغ المائلة -->
+<g transform="translate(592 178) rotate(32)">
+<rect fill="#2E236C" height="10" rx="2" width="14" x="-7" y="-22"></rect>
+<path d="M-9 -12 h18 l8 14 v24 a6 6 0 0 1 -6 6 h-22 a6 6 0 0 1 -6 -6 v-24 z" fill="url(#salbInk)" stroke="var(--ink)" stroke-width="1.8"></path>
+<rect fill="#E0DCFF" height="12" rx="2" width="20" x="-10" y="6"></rect>
+</g>
+<!-- قطرات الصبغ الساقطة -->
+<g class="rain" fill="#4C38B8">
+<circle cx="556" cy="212" r="4.5"></circle>
+<circle cx="552" cy="226" r="3.5"></circle>
+</g>
+<!-- وعاء الماء الذي غلب عليه الحبر -->
+<path d="M498 228 h96 l-8 50 a8 8 0 0 1 -8 7 h-64 a8 8 0 0 1 -8 -7 z" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="2"></path>
+<path d="M503 244 h86 l-6 33 a5 5 0 0 1 -5 4 h-64 a5 5 0 0 1 -5 -4 z" fill="url(#salbInk)" opacity="0.9"></path>
+<ellipse cx="546" cy="244" fill="#7D6BE6" rx="43" ry="6"></ellipse>
+<circle cx="534" cy="259" fill="#B5AAFF" opacity="0.55" r="5"></circle>
+<circle cx="558" cy="264" fill="#B5AAFF" opacity="0.45" r="3.5"></circle>
+<text fill="var(--brand)" font-size="17" font-weight="700" x="558" y="313">٢. المخالطة الغالبة</text>
+<text fill="var(--no)" font-size="13" font-weight="700" x="558" y="334">زال اسم الماء (حبر / صبغ)</text>
+</g>
+<!-- ٣. المشهد الثالث (وسط يسار): الماء المستعمل في رفع حدث — إبريق وضوء وقطرات .rain -->
+<g aria-label="الماء المستعمل في رفع حدث" class="svg-hot" data-salb="mustamal" role="button" tabindex="0">
+<rect fill="var(--surface)" height="208" rx="16" stroke="var(--line)" stroke-width="2" width="194" x="243" y="138"></rect>
+<rect fill="#00AEDA" height="6" rx="3" width="170" x="255" y="142"></rect>
+<!-- إبريق الوضوء -->
+<path d="M352 170 h26 l4 12 c12 6 14 26 2 38 h-38 c-10 -12 -8 -30 2 -38 z" fill="#C9A25B" stroke="#7A5618" stroke-width="2"></path>
+<path d="M380 184 c14 0 16 20 2 24" fill="none" stroke="#7A5618" stroke-width="3"></path>
+<path d="M348 188 c-16 -2 -26 4 -34 14" fill="none" stroke="#7A5618" stroke-linecap="round" stroke-width="4.5"></path>
+<ellipse cx="365" cy="170" fill="#E6C783" rx="13" ry="4" stroke="#7A5618" stroke-width="1.5"></ellipse>
+<!-- قطرات الماء المتساقط المتحركة (.rain) -->
+<g class="rain" fill="#00AEDA" stroke="#0088B0" stroke-width="1">
+<circle cx="312" cy="212" r="4"></circle>
+<circle cx="306" cy="226" r="4.5"></circle>
+<circle cx="316" cy="238" r="3.5"></circle>
+<line stroke="#38CBFF" stroke-linecap="round" stroke-width="2.5" x1="311" x2="309" y1="204" y2="218"></line>
+</g>
+<!-- طست/إناء جمع الماء المستعمل -->
+<path d="M276 254 h112 l-10 28 a10 10 0 0 1 -10 7 h-72 a10 10 0 0 1 -10 -7 z" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="2"></path>
+<ellipse cx="332" cy="256" fill="#7FD8F2" opacity="0.85" rx="52" ry="9" stroke="#0088B0" stroke-width="1.5"></ellipse>
+<ellipse cx="312" cy="256" fill="none" rx="14" ry="3.5" stroke="#fff" stroke-width="1.5"></ellipse>
+<text fill="var(--brand)" font-size="17" font-weight="700" x="340" y="313">٣. المستعمل في رفع حدث</text>
+<text fill="var(--hadith)" font-size="13" font-weight="700" x="340" y="334">المذهب: غير مطهّر · رواية: طهور</text>
+</g>
+<!-- ٤. المشهد الرابع (يسار): محطة التحلية والمعالجة الحديثة بأمواج .wave -->
+<g aria-label="المياه المعالجة والمحلاة" class="svg-hot" data-salb="treated" role="button" tabindex="0">
+<rect fill="var(--surface)" height="208" rx="16" stroke="var(--tu-teal)" stroke-width="2.2" width="194" x="25" y="138"></rect>
+<rect fill="#0A8E6E" height="6" rx="3" width="170" x="37" y="142"></rect>
+<!-- أبراج الفلترة والمعالجة الثلاثية -->
+<rect fill="var(--surface-2)" height="44" rx="6" stroke="var(--tu-teal)" stroke-width="2" width="26" x="48" y="164"></rect>
+<rect fill="var(--surface-2)" height="52" rx="6" stroke="var(--tu-sky)" stroke-width="2" width="26" x="84" y="156"></rect>
+<rect fill="var(--surface-2)" height="44" rx="6" stroke="var(--accent)" stroke-width="2" width="26" x="120" y="164"></rect>
+<line stroke="var(--tu-teal)" stroke-width="2.5" x1="74" x2="84" y1="184" y2="184"></line>
+<line stroke="var(--tu-sky)" stroke-width="2.5" x1="110" x2="120" y1="184" y2="184"></line>
+<path d="M146 184 h24 v36" fill="none" stroke="var(--tu-teal)" stroke-linecap="round" stroke-width="2.5"></path>
+<circle cx="170" cy="184" fill="var(--tu-teal)" r="4"></circle>
+<!-- حوض الماء النقي المعالج بأمواج .wave متحركة -->
+<rect fill="var(--surface-2)" height="58" rx="10" stroke="var(--tu-teal)" stroke-width="2" width="122" x="56" y="218"></rect>
+<g clip-path="url(#salbWaveClip)">
+<g class="wave">
+<path d="M40 242 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V284 H40Z" fill="url(#salbTreat)" opacity="0.92"></path>
+<path d="M40 250 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#BFF8FF" stroke-width="2"></path>
+</g>
+</g>
+<circle cx="186" cy="246" fill="var(--ok)" r="12"></circle>
+<path d="M180 246 l4 4 l8 -9" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<text fill="var(--brand)" font-size="17" font-weight="700" x="122" y="313">٤. المياه المعالجة والمحلاة</text>
+<text fill="var(--ok)" font-size="13" font-weight="700" x="122" y="334">طهورٌ (عاد لأصل الماء المطلق)</text>
+</g>
+</g>
+</svg>
+</figure>
+<div aria-live="polite" class="info-panel" id="salbInfo"></div>
 </div>
+<!-- @ONLY:FULL -->
+<details class="enrich enrich-toggle">
+<summary><span class="tag" style="margin:0">إثراء فقهي مقارن</span> <span>الرواية الثانية في الماء المستعمل، وحكم المياه المعالجة ثلاثياً في قرارات المجامع الفقهية</span> <small class="muted" style="margin-inline-start:auto">(اضغط للعرض)</small></summary>
+<div class="enrich-body"><p style="margin:0">أشار الشارح في نصّه إلى الرواية الثانية عن الإمام أحمد: <b>«وعنه لا يسلب طهوريته؛ لأنه استعمال لم يغير الماء أشبه ما لو تبرّد به»</b>، وهو اختيار شيخ الإسلام ابن تيمية والشيخ ابن عثيمين رحمهما الله؛ لأن النبي ﷺ توضأ بفضل وضوء بعض أزواجه، ولم يُخالط الماءَ نجسٌ. وفي نوازل عصرنا، قرّرت <b>هيئة كبار العلماء بالمملكة العربية السعودية</b> (القرار رقم ٦٤ عام ١٣٩٨هـ) و<b>مجمع الفقه الإسلامي الدولي</b> أن مياه الصرف الصحي إذا عولجت <b>معالجةً ثلاثيةً كاملةً</b> أزالت عنها النجاسة وأوصافها (اللون والطعم والريح) ولم يبقَ فيها ضررٌ، فإنها تعود إلى أصلها <b>ماءً طهوراً</b> يجوز التطهر بها وإزالة النجاسة، ويجوز استعمالها في الري والغسل ونحوهما، وإن كانت النفوس قد تعاف شربها فذلك لا يقدح في طهوريتها شرعاً.</p>
+<div class="ref">توثيق: المغني لابن قدامة (١/ ٢٦)، الشرح الممتع لابن عثيمين (١/ ٤٢)، قرار هيئة كبار العلماء رقم (٦٤) بتاريخ ٢٥/١٠/١٣٩٨هـ، وقرارات المجمع الفقهي الإسلامي.</div>
 </div>
-<div class="live-box" id="liveQullaBox">
-<div class="live-box-head">
-<h4>📊 تصويت القاعة — حالات القلتين والمياه</h4>
-<span class="live-count" id="qullaCount">٠ مشارك</span>
-</div>
-<div class="live-bars" id="liveQullaBars"></div>
-</div>
-</div>
+</details>
+<!-- @ENDONLY:FULL -->
 </section><section aria-labelledby="t-m8" class="slide" id="s-m8-text">
 <div class="masala-head">
 <div aria-hidden="true" class="num">٨–١٢</div>
@@ -971,7 +1394,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <button aria-controls="panel-m11" aria-selected="false" class="tab-btn" id="tab-m11" role="tab" type="button">م١١: اشتباه طهور بطاهر</button>
 <button aria-controls="panel-m12" aria-selected="false" class="tab-btn" id="tab-m12" role="tab" type="button">م١٢: اشتباه الثياب</button>
 </div>
-<div class="masala-tab-panel" data-upgrade-masala="8" id="panel-m8" role="tabpanel">
+<div aria-labelledby="tab-m8" class="masala-tab-panel" data-upgrade-masala="8" id="panel-m8" role="tabpanel">
 <div class="matn" data-masala="8"></div>
 <details class="sharh" data-lens="all" data-masala="8" open="">
 <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
@@ -985,7 +1408,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div class="sharh-body"></div>
 </details>
 </div>
-<div class="masala-tab-panel" data-upgrade-masala="9" hidden="" id="panel-m9" role="tabpanel">
+<div aria-labelledby="tab-m9" class="masala-tab-panel" data-upgrade-masala="9" hidden="" id="panel-m9" role="tabpanel">
 <div class="matn" data-masala="9"></div>
 <details class="sharh" data-lens="all" data-masala="9" open="">
 <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
@@ -999,7 +1422,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div class="sharh-body"></div>
 </details>
 </div>
-<div class="masala-tab-panel" data-upgrade-masala="10" hidden="" id="panel-m10" role="tabpanel">
+<div aria-labelledby="tab-m10" class="masala-tab-panel" data-upgrade-masala="10" hidden="" id="panel-m10" role="tabpanel">
 <div class="matn" data-masala="10"></div>
 <details class="sharh" data-lens="all" data-masala="10" open="">
 <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
@@ -1013,7 +1436,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div class="sharh-body"></div>
 </details>
 </div>
-<div class="masala-tab-panel" data-upgrade-masala="11" hidden="" id="panel-m11" role="tabpanel">
+<div aria-labelledby="tab-m11" class="masala-tab-panel" data-upgrade-masala="11" hidden="" id="panel-m11" role="tabpanel">
 <div class="matn" data-masala="11"></div>
 <details class="sharh" data-lens="all" data-masala="11" open="">
 <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
@@ -1027,7 +1450,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div class="sharh-body"></div>
 </details>
 </div>
-<div class="masala-tab-panel" data-upgrade-masala="12" hidden="" id="panel-m12" role="tabpanel">
+<div aria-labelledby="tab-m12" class="masala-tab-panel" data-upgrade-masala="12" hidden="" id="panel-m12" role="tabpanel">
 <div class="matn" data-masala="12"></div>
 <details class="sharh" data-lens="all" data-masala="12" open="">
 <summary>شرح العدة — لبهاء الدين المقدسي <span class="muted" style="font-weight:400">(نص الشرح حرفيًّا · اضغط للطي أو الفتح)</span></summary>
@@ -1041,81 +1464,266 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 <div class="sharh-body"></div>
 </details>
 </div>
-<p class="teacher">إضاءة تدريسية للأستاذ: قارن مع الطلاب بين المسألة ١٠ (تركهما والتيمم) والمسألة ١١ (الوضوء منهما معاً)؛ ليدركوا دقة الفارق بين وجود نجس يُلوّث البدن وبين طاهر لا يُنجّس.</p>
-</section><section aria-labelledby="t-m4d" class="slide" id="s-m4-doubt">
-<h2 class="section-title" id="t-m4d">مصفوفة القرار في الشك والاشتباه + التصويت الحي <span class="chip">خريطة قرار · تطبيق مباشر</span></h2>
+<p class="teacher">إضاءة تدريسية للأستاذ: اربط للطلاب بين المسائل الخمس بخيط «اليقين»: ففي م٨ استصحبنا اليقين السابق، وفي م٩ وم١١ وم١٢ حصّلنا اليقين بالفعل، وفي م١٠ عدلنا إلى التيمم لأن التلوّث بالنجس يمنع الجمع بين الإناءين.</p>
+</section><section aria-labelledby="t-m4v" class="slide" id="s-m4-doubt-viz">
+<h2 class="section-title" id="t-m4v">التفكيك التأصيلي وخريطة القرار في الشك والاشتباه <span class="chip teal">المسائل ٨–١٢ · مشهد بصري تفاعلي</span></h2>
 <div class="tafkik">
-<div class="tk"><h4>م٨: الشك الطارئ</h4><p><b>اليقين لا يزول بالشك</b>؛ يُبنى على الأصل المتيقّن طهارةً أو نجاسة.</p></div>
-<div class="tk wajh"><h4>م٩: خفاء الموضع</h4><p>يغسل القدر الذي <b>يتيقّن به</b> إزالة النجاسة (الكمّين أو الثوب).</p></div>
-<div class="tk dalil"><h4>م١٠ و م١١: اشتباه المياه</h4><p>طهور + نجس ← <b>يتيمم</b>. طهور + طاهر ← <b>يتوضأ منهما معاً</b>.</p></div>
-<div class="tk taalil"><h4>م١٢: اشتباه الثياب</h4><p>يصلي بعدد النجس <b>ويزيد صلاة</b> (عدد النجس + ١) ليقطع بالصحة.</p></div>
+<div class="tk">
+<h4>م٨: اليقين لا يزول بالشك</h4>
+<p>من تيقّن الطهارة وشكّ في النجاسة — أو العكس — <b>بنى على اليقين السابق</b>؛ لأن الأصل استصحاب المتيقّن.</p>
 </div>
-<div class="warmup-split" style="margin-top:12px">
-<div class="card" style="margin:0">
-<h3 class="layer-title">خريطة القرار الفقهي التفاعلية (انقر على أي مسار)</h3>
+<div class="tk wajh">
+<h4>م٩: خفاء موضع النجاسة</h4>
+<p>إذا تيقّن إصابة النجاسة وخفي محلّها (كأحد الكمّين) <b>غسل ما يتيقّن به غسلها</b> لتحصل الطهارة بيقين.</p>
+</div>
+<div class="tk dalil">
+<h4>م١٠ و م١١: الفرق بين اشتباه النجس والطاهر</h4>
+<p>طهور × نجس ← <b>يتركهما ويتيمم</b> (خشية التلوّث). طهور × طاهر ← <b>يتوضأ منهما معاً</b> ويصلي صلاةً واحدة.</p>
+</div>
+<div class="tk taalil">
+<h4>م١٢: قاعدة عدد النجس + ١</h4>
+<p>عند اشتباه الثياب الطاهرة بالنجسة يصلي في كل ثوب صلاةً <b>بعدد النجس ويزيد صلاة</b> ليقطع بوقوع فرضه في طاهر.</p>
+</div>
+</div>
+<div class="card">
+<h3 class="layer-title">
+<span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v18M4 7h16M6 7l-2 7h4l-2-7zm12 0l-2 7h4l-2-7z"></path></svg></span>
+      المشهد البصري التفاعلي لمسارات الشك والاشتباه (انقر على أي مشهد للتأصيل)
+    </h3>
 <figure class="viz">
-<svg aria-labelledby="doubtT" id="doubtSvg" role="img" viewbox="0 0 740 270">
-<title id="doubtT">مصفوفة القرار الفقهي في مسائل الشك والاشتباه (المسائل ٨–١٢)</title>
+<svg aria-labelledby="doubtT" id="doubtSvg" role="img" viewBox="0 0 900 390">
+<title id="doubtT">مشهد بصري تفاعلي لمسائل الشك وخفاء موضع النجاسة واشتباه المياه والثياب (المسائل ٨ إلى ١٢)</title>
+<defs>
+<linearGradient id="dHdrGrad" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0%" stop-color="#111144"></stop>
+<stop offset="55%" stop-color="#22328A"></stop>
+<stop offset="100%" stop-color="#0A8E6E"></stop>
+</linearGradient>
+<linearGradient id="dWaterPure" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#7EE8FF"></stop>
+<stop offset="100%" stop-color="#00AEDA"></stop>
+</linearGradient>
+<linearGradient id="dWaterTahir" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#FFE09E"></stop>
+<stop offset="100%" stop-color="#D99326"></stop>
+</linearGradient>
+<linearGradient id="dWaterNajis" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#C98A7A"></stop>
+<stop offset="100%" stop-color="#7A362E"></stop>
+</linearGradient>
+<clipPath id="clipM10A"><rect height="54" rx="10" width="42" x="459" y="176"></rect></clipPath>
+<clipPath id="clipM10B"><rect height="54" rx="10" width="42" x="399" y="176"></rect></clipPath>
+<clipPath id="clipM11A"><rect height="50" rx="10" width="40" x="291" y="172"></rect></clipPath>
+<clipPath id="clipM11B"><rect height="50" rx="10" width="40" x="229" y="172"></rect></clipPath>
+</defs>
+<!-- الخلفية والإطار العام -->
+<rect fill="var(--surface)" height="382" rx="20" stroke="var(--line)" stroke-width="1.5" width="892" x="4" y="4"></rect>
+<!-- شريط العنوان العلوي -->
+<rect fill="url(#dHdrGrad)" height="44" rx="14" width="856" x="22" y="16"></rect>
 <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
-<rect fill="var(--brand, #111144)" height="34" rx="10" width="708" x="16" y="8"></rect>
-<text fill="#FFFFFF" font-size="14" font-weight="700" x="370" y="30">مصفوفة القرار: كيف تتصرف عند الشك أو الاشتباه؟</text>
-<path class="flow-line" d="M370 44 L370 64 M84 64 L656 64 M84 64 L84 86 M227 64 L227 86 M370 64 L370 86 M513 64 L513 86 M656 64 L656 86" fill="none" stroke="var(--accent, #222299)" stroke-dasharray="6 4" stroke-width="2"></path>
-<g class="svg-hot" data-doubt="m8" role="button" tabindex="0">
-<rect fill="var(--surface-2)" height="162" rx="14" stroke="#0A8E6E" stroke-width="2.2" width="132" x="18" y="88"></rect>
-<circle cx="84" cy="116" fill="#0A8E6E" r="16"></circle>
-<text fill="#FFFFFF" font-size="13" font-weight="800" x="84" y="121">م٨</text>
-<text fill="var(--ink)" font-size="13.5" font-weight="800" x="84" y="152">الشك الطارئ</text>
-<text fill="var(--ink-soft)" font-size="11.5" x="84" y="176">أيقن الطهارة وشك</text>
-<rect fill="#0A8E6E" height="36" rx="8" width="112" x="28" y="198"></rect>
-<text fill="#FFFFFF" font-size="11.5" font-weight="700" x="84" y="220">يبنى على اليقين</text>
+<text fill="#FFFFFF" font-size="16" font-weight="700" x="450" y="44">بوصلة اليقين الفقهي: كيف تحسم حالات الشك وخفاء النجاسة والاشتباه (م٨–م١٢)؟</text>
 </g>
-<g class="svg-hot" data-doubt="m9" role="button" tabindex="0">
-<rect fill="var(--surface-2)" height="162" rx="14" stroke="#00AEDA" stroke-width="2.2" width="132" x="161" y="88"></rect>
-<circle cx="227" cy="116" fill="#00AEDA" r="16"></circle>
-<text fill="#FFFFFF" font-size="13" font-weight="800" x="227" y="121">م٩</text>
-<text fill="var(--ink)" font-size="13.5" font-weight="800" x="227" y="152">خفاء الموضع</text>
-<text fill="var(--ink-soft)" font-size="11.5" x="227" y="176">نجاسة خفي محلّها</text>
-<rect fill="#0284C7" height="36" rx="8" width="112" x="171" y="198"></rect>
-<text fill="#FFFFFF" font-size="11.5" font-weight="700" x="227" y="220">يغسل حتى يتيقّن</text>
+<!-- مسارات الربط المتدفقة بين المحور والمسائل الخمس -->
+<g class="flow" fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-width="2.5">
+<path d="M450 60 V80"></path>
+<path d="M110 80 H790"></path>
+<path d="M790 80 V102"></path>
+<path d="M620 80 V102"></path>
+<path d="M450 80 V102"></path>
+<path d="M280 80 V102"></path>
+<path d="M110 80 V102"></path>
 </g>
-<g class="svg-hot" data-doubt="m10" role="button" tabindex="0">
-<rect fill="var(--surface-2)" height="162" rx="14" stroke="#C2312F" stroke-width="2.2" width="132" x="304" y="88"></rect>
-<circle cx="370" cy="116" fill="#C2312F" r="16"></circle>
-<text fill="#FFFFFF" font-size="13" font-weight="800" x="370" y="121">م١٠</text>
-<text fill="var(--ink)" font-size="13.5" font-weight="800" x="370" y="152">طاهر × نجس</text>
-<text fill="var(--ink-soft)" font-size="11.5" x="370" y="176">بلا ماء غيرهما</text>
-<rect fill="#C2312F" height="36" rx="8" width="112" x="314" y="198"></rect>
-<text fill="#FFFFFF" font-size="11.5" font-weight="700" x="370" y="220">يتركهما ويتيمم</text>
+<g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
+<!-- ==================== ١) المسألة ٨: ميزان اليقين والشك ==================== -->
+<g aria-label="المسألة ٨: ميزان اليقين لا يزول بالشك" class="svg-hot active" data-doubt="m8" role="button" tabindex="0">
+<rect fill="var(--surface-2)" height="266" rx="16" stroke="#0A8E6E" stroke-width="2.2" width="156" x="712" y="104"></rect>
+<circle cx="790" cy="130" fill="#0A8E6E" r="17"></circle>
+<text fill="#FFFFFF" font-size="13.5" font-weight="700" x="790" y="135">م٨</text>
+<text fill="var(--ink)" font-size="14" font-weight="700" x="790" y="164">ميزان اليقين</text>
+<!-- رسم ميزان اليقين -->
+<rect fill="var(--ink-soft)" height="7" rx="3.5" width="54" x="763" y="264"></rect>
+<line stroke="var(--ink)" stroke-linecap="round" stroke-width="3" x1="790" x2="790" y1="186" y2="264"></line>
+<circle cx="790" cy="186" fill="#0A8E6E" r="5"></circle>
+<!-- ذراع الميزان مائل نحو كفة اليقين (اليمين) -->
+<line stroke="var(--ink)" stroke-linecap="round" stroke-width="3" x1="742" x2="838" y1="192" y2="206"></line>
+<!-- حبال الكفة اليمنى (اليقين الأثقل) -->
+<line stroke="var(--line)" stroke-width="1.6" x1="836" x2="824" y1="206" y2="236"></line>
+<line stroke="var(--line)" stroke-width="1.6" x1="836" x2="848" y1="206" y2="236"></line>
+<path d="M816 236 Q836 250 856 236 Z" fill="#0A8E6E"></path>
+<circle cx="836" cy="224" fill="#0E8345" r="11"></circle>
+<text fill="#FFFFFF" font-size="12" font-weight="700" x="836" y="229">✓</text>
+<!-- حبال الكفة اليسرى (الشك الأخف) -->
+<line stroke="var(--line)" stroke-width="1.6" x1="744" x2="732" y1="192" y2="220"></line>
+<line stroke="var(--line)" stroke-width="1.6" x1="744" x2="756" y1="192" y2="220"></line>
+<path d="M726 220 Q744 232 762 220 Z" fill="var(--line)" stroke="var(--ink-soft)" stroke-width="1.2"></path>
+<circle cx="744" cy="208" fill="var(--surface)" r="10" stroke="var(--ink-soft)" stroke-dasharray="3 2" stroke-width="1.4"></circle>
+<text fill="var(--ink-soft)" font-size="12" font-weight="700" x="744" y="213">؟</text>
+<text fill="var(--ink-soft)" font-size="11.5" x="790" y="295">اليقين لا يزول بالشك</text>
+<rect fill="#0A8E6E" height="34" rx="10" width="134" x="723" y="316"></rect>
+<text fill="#FFFFFF" font-size="12" font-weight="700" x="790" y="338">يبنى على اليقين</text>
 </g>
-<g class="svg-hot" data-doubt="m11" role="button" tabindex="0">
-<rect fill="var(--surface-2)" height="162" rx="14" stroke="#4056E3" stroke-width="2.2" width="132" x="447" y="88"></rect>
-<circle cx="513" cy="116" fill="#4056E3" r="16"></circle>
-<text fill="#FFFFFF" font-size="13" font-weight="800" x="513" y="121">م١١</text>
-<text fill="var(--ink)" font-size="13.5" font-weight="800" x="513" y="152">طهور × طاهر</text>
-<text fill="var(--ink-soft)" font-size="11.5" x="513" y="176">ماء مطلق ومستعمل</text>
-<rect fill="#4056E3" height="36" rx="8" width="112" x="457" y="198"></rect>
-<text fill="#FFFFFF" font-size="11.5" font-weight="700" x="513" y="220">يتوضأ منهما معاً</text>
+<!-- ==================== ٢) المسألة ٩: ثوب بكمّين وخفاء الموضع ==================== -->
+<g aria-label="المسألة ٩: خفاء موضع النجاسة في الثوب" class="svg-hot" data-doubt="m9" role="button" tabindex="0">
+<rect fill="var(--surface-2)" height="266" rx="16" stroke="#00AEDA" stroke-width="2.2" width="156" x="542" y="104"></rect>
+<circle cx="620" cy="130" fill="#00AEDA" r="17"></circle>
+<text fill="#FFFFFF" font-size="13.5" font-weight="700" x="620" y="135">م٩</text>
+<text fill="var(--ink)" font-size="14" font-weight="700" x="620" y="164">خفاء الموضع</text>
+<!-- رسم ثوب بكمّين متقابلين -->
+<path d="M604 178 Q620 187 636 178 L652 184 L672 214 L658 224 L645 206 L646 270 L594 270 L595 206 L582 224 L568 214 L588 184 Z" fill="var(--surface)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="2"></path>
+<line stroke="var(--line)" stroke-width="1.5" x1="620" x2="620" y1="184" y2="210"></line>
+<!-- دائرتا الشك والغسل على الكمّين معاً -->
+<circle cx="661" cy="212" fill="rgba(0,174,218,0.22)" r="13" stroke="#00AEDA" stroke-dasharray="3 2" stroke-width="1.8"></circle>
+<text fill="#0284C7" font-size="11" font-weight="700" x="661" y="216">؟</text>
+<circle cx="579" cy="212" fill="rgba(0,174,218,0.22)" r="13" stroke="#00AEDA" stroke-dasharray="3 2" stroke-width="1.8"></circle>
+<text fill="#0284C7" font-size="11" font-weight="700" x="579" y="216">؟</text>
+<!-- قطرات غسل الكمّين معاً -->
+<g class="rain" fill="#00AEDA">
+<circle cx="661" cy="236" r="3"></circle>
+<circle cx="579" cy="236" r="3"></circle>
 </g>
-<g class="svg-hot" data-doubt="m12" role="button" tabindex="0">
-<rect fill="var(--surface-2)" height="162" rx="14" stroke="#D97706" stroke-width="2.2" width="132" x="590" y="88"></rect>
-<circle cx="656" cy="116" fill="#D97706" r="16"></circle>
-<text fill="#FFFFFF" font-size="13" font-weight="800" x="656" y="121">م١٢</text>
-<text fill="var(--ink)" font-size="13.5" font-weight="800" x="656" y="152">اشتباه الثياب</text>
-<text fill="var(--ink-soft)" font-size="11.5" x="656" y="176">ثياب طاهرة ونجسة</text>
-<rect fill="#B45309" height="36" rx="8" width="112" x="600" y="198"></rect>
-<text fill="#FFFFFF" font-size="11.5" font-weight="700" x="656" y="220">عدد النجس + ١</text>
+<path class="flow" d="M579 252 Q620 264 661 252" fill="none" stroke="#00AEDA" stroke-width="2"></path>
+<text fill="var(--ink-soft)" font-size="11.5" x="620" y="295">يغسل الكمّين أو الثوب</text>
+<rect fill="#0284C7" height="34" rx="10" width="134" x="553" y="316"></rect>
+<text fill="#FFFFFF" font-size="12" font-weight="700" x="620" y="338">يغسل حتى يتيقّن</text>
+</g>
+<!-- ==================== ٣) المسألة ١٠: إبريقان بأمواج وعلامة نجس ==================== -->
+<g aria-label="المسألة ١٠: اشتباه الماء الطاهر بالنجس" class="svg-hot" data-doubt="m10" role="button" tabindex="0">
+<rect fill="var(--surface-2)" height="266" rx="16" stroke="#C02D2B" stroke-width="2.2" width="156" x="372" y="104"></rect>
+<circle cx="450" cy="130" fill="#C02D2B" r="17"></circle>
+<text fill="#FFFFFF" font-size="13.5" font-weight="700" x="450" y="135">م١٠</text>
+<text fill="var(--ink)" font-size="14" font-weight="700" x="450" y="164">طاهر × نجس</text>
+<!-- إبريق أيمن (طهور) مع أمواج -->
+<rect fill="var(--surface)" height="54" rx="10" stroke="#00AEDA" stroke-width="2" width="42" x="459" y="176"></rect>
+<path d="M501 186 Q511 196 501 214" fill="none" stroke="#00AEDA" stroke-width="2"></path>
+<g clip-path="url(#clipM10A)">
+<g class="wave">
+<path d="M448 202 q20 -5 40 0 t40 0 t40 0 t40 0 V236 H448 Z" fill="url(#dWaterPure)"></path>
+</g>
+</g>
+<!-- إبريق أيسر (نجس) مع أمواج وعلامة نجس -->
+<rect fill="var(--surface)" height="54" rx="10" stroke="#C02D2B" stroke-width="2" width="42" x="399" y="176"></rect>
+<path d="M399 186 Q389 196 399 214" fill="none" stroke="#C02D2B" stroke-width="2"></path>
+<g clip-path="url(#clipM10B)">
+<g class="wave">
+<path d="M388 202 q20 -5 40 0 t40 0 t40 0 t40 0 V236 H388 Z" fill="url(#dWaterNajis)"></path>
+</g>
+</g>
+<!-- شارة النجس والاشتباه -->
+<circle cx="420" cy="212" fill="#C02D2B" r="10"></circle>
+<text fill="#FFFFFF" font-size="12" font-weight="700" x="420" y="216">✗</text>
+<circle cx="480" cy="212" fill="#0A8E6E" r="10"></circle>
+<text fill="#FFFFFF" font-size="12" font-weight="700" x="480" y="216">✓</text>
+<!-- مسار العدول إلى الصعيد (التيمم) -->
+<path class="flow" d="M450 236 V256" fill="none" stroke="#C02D2B" stroke-width="2.2"></path>
+<polygon fill="#C79A63" points="424,272 450,256 476,272" stroke="#8C5A2B" stroke-width="1.5"></polygon>
+<text fill="var(--ink-soft)" font-size="11.5" x="450" y="295">بلا ماء غيرهما ← صعيد</text>
+<rect fill="#C02D2B" height="34" rx="10" width="134" x="383" y="316"></rect>
+<text fill="#FFFFFF" font-size="12" font-weight="700" x="450" y="338">يتركهما ويتيمم</text>
+</g>
+<!-- ==================== ٤) المسألة ١١: إبريقان طاهران بمسار وضوء ==================== -->
+<g aria-label="المسألة ١١: اشتباه الطهور بالطاهر غير المطهر" class="svg-hot" data-doubt="m11" role="button" tabindex="0">
+<rect fill="var(--surface-2)" height="266" rx="16" stroke="#4056E3" stroke-width="2.2" width="156" x="202" y="104"></rect>
+<circle cx="280" cy="130" fill="#4056E3" r="17"></circle>
+<text fill="#FFFFFF" font-size="13.5" font-weight="700" x="280" y="135">م١١</text>
+<text fill="var(--ink)" font-size="14" font-weight="700" x="280" y="164">طهور × طاهر</text>
+<!-- إبريق طهور -->
+<rect fill="var(--surface)" height="50" rx="10" stroke="#00AEDA" stroke-width="2" width="40" x="291" y="172"></rect>
+<path d="M331 182 Q340 192 331 208" fill="none" stroke="#00AEDA" stroke-width="2"></path>
+<g clip-path="url(#clipM11A)">
+<g class="wave">
+<path d="M280 196 q20 -5 40 0 t40 0 t40 0 t40 0 V228 H280 Z" fill="url(#dWaterPure)"></path>
+</g>
+</g>
+<!-- إبريق طاهر غير مطهّر -->
+<rect fill="var(--surface)" height="50" rx="10" stroke="#D99326" stroke-width="2" width="40" x="229" y="172"></rect>
+<path d="M229 182 Q220 192 229 208" fill="none" stroke="#D99326" stroke-width="2"></path>
+<g clip-path="url(#clipM11B)">
+<g class="wave">
+<path d="M218 196 q20 -5 40 0 t40 0 t40 0 t40 0 V228 H218 Z" fill="url(#dWaterTahir)"></path>
+</g>
+</g>
+<!-- مسارا الوضوء المتجمعان في طهارة واحدة متيقّنة -->
+<path class="flow" d="M311 224 C311 244 290 246 284 256" fill="none" stroke="#00AEDA" stroke-width="2.4"></path>
+<path class="flow" d="M249 224 C249 244 270 246 276 256" fill="none" stroke="#4056E3" stroke-width="2.4"></path>
+<circle cx="280" cy="264" fill="#4056E3" r="12"></circle>
+<text fill="#FFFFFF" font-size="12" font-weight="700" x="280" y="269">١</text>
+<text fill="var(--ink-soft)" font-size="11.5" x="280" y="295">وضوء منهما ← صلاة واحدة</text>
+<rect fill="#4056E3" height="34" rx="10" width="134" x="213" y="316"></rect>
+<text fill="#FFFFFF" font-size="12" font-weight="700" x="280" y="338">يتوضأ منهما معاً</text>
+</g>
+<!-- ==================== ٥) المسألة ١٢: ٤ أثواب معلقة (٢ نجس + ٢ طاهر ← ٣ صلوات) ==================== -->
+<g aria-label="المسألة ١٢: اشتباه الثياب الطاهرة بالنجسة" class="svg-hot" data-doubt="m12" role="button" tabindex="0">
+<rect fill="var(--surface-2)" height="266" rx="16" stroke="#D97706" stroke-width="2.2" width="156" x="32" y="104"></rect>
+<circle cx="110" cy="130" fill="#D97706" r="17"></circle>
+<text fill="#FFFFFF" font-size="13.5" font-weight="700" x="110" y="135">م١٢</text>
+<text fill="var(--ink)" font-size="14" font-weight="700" x="110" y="164">اشتباه الثياب</text>
+<!-- حبل التعليق الأفقي -->
+<line stroke="var(--ink)" stroke-linecap="round" stroke-width="2.5" x1="44" x2="176" y1="184" y2="184"></line>
+<!-- ثوب ١ (طاهر) -->
+<line stroke="var(--ink-soft)" stroke-width="1.5" x1="60" x2="60" y1="184" y2="192"></line>
+<path d="M54 192 H66 L72 204 L67 207 L65 202 V236 H55 V202 L53 207 L48 204 Z" fill="rgba(10,142,110,0.2)" stroke="#0A8E6E" stroke-width="1.6"></path>
+<text fill="#0A8E6E" font-size="10.5" font-weight="700" x="60" y="224">✓</text>
+<!-- ثوب ٢ (نجس) -->
+<line stroke="var(--ink-soft)" stroke-width="1.5" x1="93" x2="93" y1="184" y2="192"></line>
+<path d="M87 192 H99 L105 204 L100 207 L98 202 V236 H88 V202 L86 207 L81 204 Z" fill="rgba(192,45,43,0.18)" stroke="#C02D2B" stroke-width="1.6"></path>
+<text fill="#C02D2B" font-size="10.5" font-weight="700" x="93" y="224">✗</text>
+<!-- ثوب ٣ (طاهر) -->
+<line stroke="var(--ink-soft)" stroke-width="1.5" x1="127" x2="127" y1="184" y2="192"></line>
+<path d="M121 192 H133 L139 204 L134 207 L132 202 V236 H122 V202 L120 207 L115 204 Z" fill="rgba(10,142,110,0.2)" stroke="#0A8E6E" stroke-width="1.6"></path>
+<text fill="#0A8E6E" font-size="10.5" font-weight="700" x="127" y="224">✓</text>
+<!-- ثوب ٤ (نجس) -->
+<line stroke="var(--ink-soft)" stroke-width="1.5" x1="160" x2="160" y1="184" y2="192"></line>
+<path d="M154 192 H166 L172 204 L167 207 L165 202 V236 H155 V202 L153 207 L148 204 Z" fill="rgba(192,45,43,0.18)" stroke="#C02D2B" stroke-width="1.6"></path>
+<text fill="#C02D2B" font-size="10.5" font-weight="700" x="160" y="224">✗</text>
+<!-- شريط المعادلة: ٢ نجس + ١ = ٣ صلوات -->
+<rect fill="var(--surface)" height="26" rx="8" stroke="#D97706" stroke-width="1.4" width="132" x="44" y="248"></rect>
+<text fill="var(--ink)" font-size="11.5" font-weight="700" x="110" y="265">٢ نجس + ١ = ٣ صلوات</text>
+<text fill="var(--ink-soft)" font-size="11.5" x="110" y="295">قطعاً بوقوع صلاة في طاهر</text>
+<rect fill="#B45309" height="34" rx="10" width="134" x="43" y="316"></rect>
+<text fill="#FFFFFF" font-size="12" font-weight="700" x="110" y="338">عدد النجس + ١</text>
 </g>
 </g>
 </svg>
 </figure>
 <div aria-live="polite" class="info-panel" id="doubtInfo"></div>
 </div>
-<div class="live-box" id="liveDoubtBox">
-<div class="live-box-head">
-<h4>📊 تصويت القاعة — حالات الشك والاشتباه</h4>
-<span class="live-count" id="doubtCount">٠ مشارك</span>
+</section><section aria-labelledby="t-m4d" class="slide" id="s-m4-doubt">
+<h2 class="section-title" id="t-m4d">مختبر محاكاة الشك والاشتباه والتصويت الحي <span class="chip">تطبيق عملي · المسائل ٨–١٢</span></h2>
+<div class="warmup-split">
+<div class="card" style="margin:0">
+<h3 class="layer-title" style="margin-top:0">
+<span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v5.5L5.5 17A3 3 0 0 0 8 21h8a3 3 0 0 0 2.5-4L14 8.5V3"></path></svg></span>
+        مختبر الشك والاشتباه التفاعلي (م٨–م١٢)
+      </h3>
+<p class="muted" style="margin-top:0"><b>١)</b> اختر حالة الشك أو الاشتباه من الحالات الخمس، <b>٢)</b> اختر زاوية العرض (المعتمد في العدة أم القاعدة والتعليل)، <b>٣)</b> عاين الحكم الفقهي المحرّر:</p>
+<div class="lab" id="doubtLab">
+<div>
+<div aria-label="حالات الشك والاشتباه الخمس" class="pick-grid" id="doubtScenarios" role="group"></div>
 </div>
-<div class="live-bars" id="liveDoubtBars"></div>
+<div>
+<div aria-label="اختيار منظور التحليل" class="lab-actions" role="group">
+<button aria-pressed="true" class="act" data-dact="madhhab" type="button">المعتمد في العدة<br/><small>(الحكم الفقهي)</small></button>
+<button aria-pressed="false" class="act" data-dact="usul" type="button">القاعدة والتعليل<br/><small>(الدليل والمقارنة)</small></button>
+</div>
+<div aria-live="polite" class="verdict" id="doubtVerdict">
+<h4>النتيجة الفقهية تظهر هنا</h4>
+<p class="muted" style="margin:0">اختر إحدى حالات الشك أو الاشتباه من اليمين لعرض الحكم والدليل.</p>
+</div>
+</div>
+</div>
+<details class="enrich enrich-toggle">
+<summary><span class="tag" style="margin:0">إثراء فقهي مقارن</span> <span>التحرّي بالقرائن عند شيخ الإسلام ابن تيمية والشافعية في اشتباه المياه والثياب</span> <small class="muted" style="margin-inline-start:auto">(اضغط للعرض)</small></summary>
+<div class="enrich-body"><p style="margin:0">المعتمد في المذهب الحنبلي — كما قرّره المصنف في المسألتين (١٠) و(١٢) — تركُ الإناءين والتيمم عند اشتباه الطهور بالنجس، وتكرارُ الصلاة بعدد الثياب النجسة مع زيادة صلاة. وفي القول الثاني — وهو مذهب الشافعية واختيار شيخ الإسلام ابن تيمية في «شرح العمدة» — جوازُ <b>التحرّي بالقرائن والعلامات</b> فيتوضأ بما يغلب على ظنه طهارته ويصلي صلاةً واحدة فيما يترجّح طهره؛ لأن غلبة الظن حجةٌ شرعية في العبادات كالتحرّي في جهة القبلة، وذلك أرفع للمشقة خصوصاً عند كثرة الثياب أو تعذّر التيمم.</p>
+<div class="ref">توثيق: المغني لابن قدامة (١/ ٥٢–٥٧)، شرح العمدة لابن تيمية (١/ ١٤٣)، الشرح الممتع لابن عثيمين (١/ ٧٤–٨٠).</div>
+</div>
+</details>
+</div>
+<div class="live-agg-card" id="liveDoubtBox">
+<div class="live-agg-head">
+<span>📊 تصويت القاعة — حالات الشك والاشتباه</span>
+<span class="live-agg-badge" id="liveDoubtCount">٠ مشارك</span>
+</div>
+<div class="live-agg-grid" id="liveDoubtBars"></div>
 </div>
 </div>
 </section><section aria-labelledby="t-quiz" class="slide" id="s-quiz">
@@ -1193,6 +1801,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 </div>
 <div class="fiqh-err" id="authErr"></div>
 <button class="hud-btn primary" style="width:100%;justify-content:center;padding:11px" type="submit">دخول وبدء الجلسة</button>
+<button class="hud-btn" id="btnPreviewOnly" style="width:100%;justify-content:center;padding:9px;margin-top:8px;background:#EEF2FA;color:#111144;border-color:#DCE1F2" type="button">معاينة الشرائح دون بث حي</button>
 </form>
 </div>
 </div>
@@ -1207,28 +1816,35 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
   window.LESSON_TEXT = window.LESSON_01_DATA.text;
 </script>
 <script src="./courses/islm-124/lessons/lesson-01/app.js"></script>
+<script src="./courses/islm-124/lessons/lesson-01/tracks.js"></script>
 <script>
 (function () {
   "use strict";
   const DATA = window.LESSON_01_DATA;
 
   const SLIDES = [
-    { title: "١. الغلاف ونواتج التعلم", sections: ["s-hero", "s-goals"], station: 0 },
-    { title: "٢. التهيئة (٩ سوائل)", sections: ["s-warmup"], station: 1 },
-    { title: "٣. التمهيد وخريطة الطهارة", sections: ["s-intro"], station: 0 },
-    { title: "٤. م١: المتن والحاشية", sections: ["s-m1-text"], station: 2 },
-    { title: "٥. ميزان أوصاف المياه", sections: ["s-m1-analysis"], station: 2 },
-    { title: "٦. مصادر الماء السبعة", sections: ["s-m1-lifts"], station: 2 },
-    { title: "٧. م٢: المتن والحاشية", sections: ["s-m2-text"], station: 2 },
-    { title: "٨. البرهان الأصولي (م٢)", sections: ["s-m2-analysis"], station: 2 },
-    { title: "٩. مختبر السوائل (محوران)", sections: ["s-m2-lab"], station: 3 },
-    { title: "١٠. م٣–٦: المتن والحاشية", sections: ["s-m3-text"], station: 4 },
-    { title: "١١. ميزان القلتين والجمع الأصولي", sections: ["s-m3-analysis"], station: 4 },
-    { title: "١٢. م٧: سوالب الطهورية", sections: ["s-m7-text"], station: 4 },
-    { title: "١٣. تطبيق حي: حالات القلتين", sections: ["s-m3-cases"], station: 4 },
-    { title: "١٤. م٨–١٢: المتن والحاشية", sections: ["s-m8-text"], station: 5 },
-    { title: "١٥. مصفوفة الشك والاشتباه", sections: ["s-m4-doubt"], station: 5 },
-    { title: "١٦. التقويم الختامي (١٠ أسئلة)", sections: ["s-quiz"], station: 6 }
+    { title: "١. الغلاف", sections: ["s-hero"], station: 0 },
+    { title: "٢. نواتج التعلم", sections: ["s-goals"], station: 0 },
+    { title: "٣. التهيئة (٩ سوائل)", sections: ["s-warmup"], station: 1 },
+    { title: "٤. التمهيد وخريطة الطهارة", sections: ["s-intro"], station: 0 },
+    { title: "٥. م١: المتن والحاشية", sections: ["s-m1-text"], station: 2 },
+    { title: "٦. ميزان أوصاف المياه", sections: ["s-m1-analysis"], station: 2 },
+    { title: "٧. مصادر الماء السبعة", sections: ["s-m1-lifts"], station: 2 },
+    { title: "٨. م٢: المتن والحاشية", sections: ["s-m2-text"], station: 2 },
+    { title: "٩. البرهان الأصولي (م٢)", sections: ["s-m2-analysis"], station: 2 },
+    { title: "١٠. حديث أسماء والقياس", sections: ["s-m2-visuals"], station: 2 },
+    { title: "١١. مختبر السوائل (محوران)", sections: ["s-m2-lab"], station: 3 },
+    { title: "١٢. نوازل الواقع (م١–م٢)", sections: ["s-real-cases"], station: 3 },
+    { title: "١٣. م٣–٦: المتن والحاشية", sections: ["s-m3-text"], station: 4 },
+    { title: "١٤. مشهد القلتين والجاري", sections: ["s-m3-analysis"], station: 4 },
+    { title: "١٥. الجمع الأصولي والتقريب", sections: ["s-m3-proof"], station: 4 },
+    { title: "١٦. مختبر القلتين والتصويت", sections: ["s-m3-cases"], station: 5 },
+    { title: "١٧. م٧: المتن والحاشية", sections: ["s-m7-text"], station: 6 },
+    { title: "١٨. مشهد سوالب الطهورية", sections: ["s-m7-analysis"], station: 6 },
+    { title: "١٩. م٨–١٢: المتن والحاشية", sections: ["s-m8-text"], station: 7 },
+    { title: "٢٠. مصفوفة الشك والاشتباه", sections: ["s-m4-doubt-viz"], station: 7 },
+    { title: "٢١. مختبر الشك والتصويت", sections: ["s-m4-doubt"], station: 8 },
+    { title: "٢٢. التقويم الختامي (١٠ أسئلة)", sections: ["s-quiz"], station: 9 }
   ];
 
   let activeSlide = 0;
@@ -1265,11 +1881,15 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 
       const notes = DATA.text.masail[num]?.notes || {};
       sharh.querySelectorAll("[data-note]").forEach((span) => {
-        span.addEventListener("click", () => {
+        const openSideNote = () => {
           const n = notes[span.dataset.note];
           if (!n) return;
           leftCol.innerHTML = `<div class="g-head"><strong>${n.title}</strong><span class="badge mid">${n.kind}</span></div><div class="g-body">${n.body}</div>`;
           leftCol.classList.remove("flash"); void leftCol.offsetWidth; leftCol.classList.add("flash");
+        };
+        span.addEventListener("click", openSideNote);
+        span.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSideNote(); }
         });
       });
     }
@@ -1282,18 +1902,12 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
     const warmSec = document.getElementById("s-warmup");
     if (warmSec && !warmSec.dataset.upgraded) {
       warmSec.dataset.upgraded = "1";
-      const wg = document.getElementById("warmGrid");
+      const warmCard = warmSec.querySelector(".card");
       const lb = document.getElementById("liveWarmupBox");
-      if (wg && lb) {
+      if (warmCard && lb) {
         const split = document.createElement("div");
         split.className = "warmup-split";
-        const rightBox = document.createElement("div");
-        const hint = warmSec.querySelector("p.muted");
-        if (hint) rightBox.appendChild(hint);
-        rightBox.appendChild(wg);
-        const saved = document.getElementById("warmSaved");
-        if (saved) rightBox.appendChild(saved);
-        split.appendChild(rightBox);
+        split.appendChild(warmCard);
         split.appendChild(lb);
         warmSec.appendChild(split);
       }
@@ -1302,30 +1916,44 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
     const labSec = document.getElementById("s-m2-lab");
     if (labSec && !labSec.dataset.upgraded) {
       labSec.dataset.upgraded = "1";
-      const labBox = labSec.querySelector(".lab") || labSec.querySelector(".layer");
+      const labCard = labSec.querySelector(".card");
       const lb = document.getElementById("liveLabBox");
-      if (labBox && lb) {
+      const enrich = labSec.querySelector("details.enrich");
+      if (labCard && lb) {
+        if (enrich) labCard.appendChild(enrich);
         const split = document.createElement("div");
         split.className = "warmup-split";
-        split.appendChild(labBox);
+        split.appendChild(labCard);
         split.appendChild(lb);
         labSec.appendChild(split);
       }
     }
 
     [
+      { svgId: "treeSvg", infoId: "treeInfo" },
       { svgId: "srcSvg", infoId: "srcInfo" },
-      { svgId: "cmpSvg", infoId: "cmpInfo" }
+      { svgId: "cmpSvg", infoId: "cmpInfo" },
+      { svgId: "qullaSvg", infoId: "qullaInfo" },
+      { svgId: "salbSvg", infoId: "salbInfo" },
+      { svgId: "doubtSvg", infoId: "doubtInfo" }
     ].forEach((cfg) => {
       const svg = document.getElementById(cfg.svgId);
       const info = document.getElementById(cfg.infoId);
-      if (svg && info && svg.parentElement && !svg.parentElement.dataset.upgraded) {
-        svg.parentElement.dataset.upgraded = "1";
+      const fig = svg ? svg.closest("figure") : null;
+      const host = fig ? fig.parentElement : null;
+      if (svg && info && fig && host && !host.dataset.upgraded) {
+        host.dataset.upgraded = "1";
         const split = document.createElement("div");
         split.className = "diagram-split";
-        svg.parentNode.insertBefore(split, svg);
-        split.appendChild(svg);
-        split.appendChild(info);
+        const side = document.createElement("div");
+        side.className = "diagram-side";
+        fig.parentNode.insertBefore(split, fig);
+        split.appendChild(fig);
+        side.appendChild(info);
+        const sec = host.closest("section");
+        const enrich = sec ? sec.querySelector(":scope > details.enrich") : null;
+        if (enrich) side.appendChild(enrich);
+        split.appendChild(side);
       }
     });
   }
@@ -1621,6 +2249,11 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
     toast("تم تصفير إجابات الجلسة ✓");
   };
 
+  const btnPreviewOnly = document.getElementById("btnPreviewOnly");
+  if (btnPreviewOnly) {
+    btnPreviewOnly.onclick = () => document.getElementById("authModal").classList.remove("open");
+  }
+
   document.getElementById("authForm").onsubmit = async (e) => {
     e.preventDefault();
     const errEl = document.getElementById("authErr");
@@ -1648,24 +2281,6 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
     if (!res.ok) toast("تنبيه: " + (res.error || "تعذر تهيئة الجلسة"));
   }
 
-
-  // Interactive Qullatayn & Treated Water Cases Explorer on s-m3-cases
-  const qcExp = document.getElementById("qullaCasesExplorer");
-  const qcPanel = document.getElementById("qullaCasePanel");
-  if (qcExp && qcPanel && Array.isArray(DATA.qullataynCases)) {
-    DATA.qullataynCases.forEach((c, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "pick";
-      btn.setAttribute("aria-pressed", "false");
-      btn.innerHTML = `<span class="badge mid" style="margin-bottom:6px">الحالة ${idx + 1}</span><span class="lbl" style="font-size:13.5px;line-height:1.5">${c.q}</span>`;
-      btn.addEventListener("click", () => {
-        qcExp.querySelectorAll(".pick").forEach((x) => x.setAttribute("aria-pressed", String(x === btn)));
-        qcPanel.innerHTML = `<h4>الحالة ${idx + 1}: الحكم الصحيح ← ${c.o[c.a]}</h4><p style="margin:6px 0 0">${c.f}</p>`;
-      });
-      qcExp.appendChild(btn);
-    });
-  }
 
   upgradeLayoutsForProjector();
   const initialSlide = Number(new URLSearchParams(window.location.search).get("slide") || 0);

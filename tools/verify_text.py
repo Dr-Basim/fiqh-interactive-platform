@@ -2,12 +2,29 @@
 """
 أداة التحقق الحرفي (100% Verbatim Check) لنص العمدة والعدة في الدرس الأول الكامل (المسائل ١–١٢).
 """
-import json, pathlib, re, sys
-import docx
+import json, pathlib, re, sys, zipfile
+import xml.etree.ElementTree as ET
 
 def norm(s: str) -> str:
-    s = re.sub(r"\s+", " ", s).strip()
-    return s
+    return re.sub(r"\s+", " ", s).strip()
+
+def read_docx_paragraphs(docx_path: pathlib.Path) -> list[str]:
+    try:
+        import docx  # type: ignore
+        doc = docx.Document(str(docx_path))
+        paras = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
+    except ImportError:
+        with zipfile.ZipFile(docx_path) as z:
+            root = ET.fromstring(z.read("word/document.xml"))
+        ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+        paras = [
+            "".join(t.text or "" for t in p.findall(".//w:t", ns)).strip()
+            for p in root.findall(".//w:p", ns)
+        ]
+    return [
+        p for p in paras
+        if p and not re.match(r"^—\s*صفحة\s*\d+\s*—$", p) and p != "ــ"
+    ]
 
 def main():
     repo = pathlib.Path(__file__).resolve().parent.parent
@@ -16,8 +33,7 @@ def main():
         print(f"لم يُعثر على ملف الكتاب المرجعي: {docx_arg}")
         sys.exit(2)
 
-    doc = docx.Document(str(docx_arg))
-    full_book = norm(" ".join(p.text.strip() for p in doc.paragraphs if p.text.strip()))
+    full_book = norm(" ".join(read_docx_paragraphs(docx_arg)))
 
     lesson_js = (repo / "courses/islm-124/lessons/lesson-01/lesson.js").read_text(encoding="utf-8")
     m = re.search(r"window\.LESSON_01_DATA\s*=\s*(\{.*\});\s*$", lesson_js, flags=re.S)
@@ -29,7 +45,6 @@ def main():
     for k in sorted(masail.keys(), key=lambda x: int(x)):
         item = masail[k]
         matn = norm(item["matn"])
-        # For masala 7, matn joins 3 parenthesized clauses; verify each clause & every sharh paragraph verbatim
         def para_str(p):
             return "".join(seg[1] for seg in p) if isinstance(p, list) else str(p)
 

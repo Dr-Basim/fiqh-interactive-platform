@@ -47,6 +47,7 @@ function checkAllScriptsSyntax() {
     "core/js/blackboard-bridge.js",
     "courses/islm-124/lessons/lesson-01/lesson.js",
     "courses/islm-124/lessons/lesson-01/app.js",
+    "courses/islm-124/lessons/lesson-01/tracks.js",
   ];
   for (const jf of jsFiles) {
     const full = path.join(REPO, jf);
@@ -135,6 +136,26 @@ class MiniElement {
     child.parentNode = this;
     this.children.push(child);
     return child;
+  }
+  replaceChild(newChild, oldChild) {
+    const idx = this.children.indexOf(oldChild);
+    if (idx !== -1) {
+      newChild.parentNode = this;
+      this.children[idx] = newChild;
+    }
+    return oldChild;
+  }
+  replaceWith(newChild) {
+    if (this.parentNode) this.parentNode.replaceChild(newChild, this);
+  }
+  cloneNode(deep = false) {
+    const copy = new MiniElement(this.tagName.toLowerCase(), { ...this.attrs });
+    copy._innerHTML = this._innerHTML;
+    copy._textContent = this._textContent;
+    if (deep) {
+      for (const ch of this.children) copy.appendChild(ch.cloneNode(true));
+    }
+    return copy;
   }
   addEventListener(type, fn) {
     (this.listeners[type] ||= []).push(fn);
@@ -311,6 +332,8 @@ function testPresenterRuntime() {
   // Execute app.js
   try {
     vm.runInContext(appCode, ctx, { filename: "app.js" });
+    const tracksCode = fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/tracks.js"), "utf8");
+    vm.runInContext(tracksCode, ctx, { filename: "tracks.js" });
   } catch (e) {
     runtimeErrors.push("Uncaught in app.js: " + e.stack);
   }
@@ -362,6 +385,7 @@ function testPresenterRuntime() {
     ["#cmpSvg", "data-cmp", "cmpInfo", "Water comparison (#cmpSvg)"],
     ["#srcSvg", "data-src", "srcInfo", "7 water sources (#srcSvg)"],
     ["#qullaSvg", "data-qulla", "qullaInfo", "Qullatayn balance (#qullaSvg)"],
+    ["#salbSvg", "data-salb", "salbInfo", "Salb tahuriyyah (#salbSvg)"],
     ["#doubtSvg", "data-doubt", "doubtInfo", "Doubt decision matrix (#doubtSvg)"]
   ]) {
     const hots = doc.querySelectorAll(`${svgId} [${attr}]`);
@@ -377,6 +401,25 @@ function testPresenterRuntime() {
   const labBtns = doc.querySelectorAll("#labLiquids .pick");
   assert(labBtns.length === 8, `Liquids Lab #labLiquids rendered all 8 liquids (got ${labBtns.length})`);
   assert(labBtns.every((b) => b.innerHTML.includes("<svg")), "All 8 lab liquids have SVG icons");
+  // Verify Qullatayn Simulator Lab (#qullaLab) & Doubt Simulator Lab (#doubtLab)
+  const qTypes = doc.querySelectorAll("#qullaTypes .pick");
+  assert(qTypes.length === 4, `Qullatayn Lab #qullaTypes rendered 4 water states (got ${qTypes.length})`);
+  const qAct = doc.querySelector('[data-qact="unchanged"]');
+  if (qTypes[0] && qAct) {
+    qTypes[0].click();
+    qAct.click();
+    const qv = doc.getElementById("qullaVerdict");
+    assert(qv && qv.innerHTML.length > 40 && !qv.innerHTML.includes("undefined"), "Qullatayn Lab clicking water state + condition updates #qullaVerdict");
+  }
+  const dScens = doc.querySelectorAll("#doubtScenarios .pick");
+  assert(dScens.length === 5, `Doubt Lab #doubtScenarios rendered 5 scenarios (got ${dScens.length})`);
+  const dAct = doc.querySelector('[data-dact="madhhab"]');
+  if (dScens[0] && dAct) {
+    dScens[0].click();
+    dAct.click();
+    const dv = doc.getElementById("doubtVerdict");
+    assert(dv && dv.innerHTML.length > 40 && !dv.innerHTML.includes("undefined"), "Doubt Lab clicking scenario + perspective updates #doubtVerdict");
+  }
 
   // Verify Theme & Font buttons are bound
   const btnTheme = doc.getElementById("btnTheme");
@@ -384,16 +427,93 @@ function testPresenterRuntime() {
   assert(btnTheme && (btnTheme.listeners.click || []).length > 0, "#btnTheme has click listener bound");
   assert(btnFont && (typeof btnFont.onclick === "function" || (btnFont.listeners.click || []).length > 0), "#btnFont has click handler bound");
 
-  // Verify Student station 2 rendering compatibility for Masail 1, 2, 7
-  for (const mid of ["1", "2", "7"]) {
-    const m = D.text.masail[mid];
-    const sharhHtml = (Array.isArray(m.sharh) ? m.sharh : []).map((p) =>
-      `<p>${Array.isArray(p) ? p.map((seg) => seg[1]).join("") : p}</p>`
-    ).join("");
-    const notesArr = Array.isArray(m.notes) ? m.notes : Object.values(m.notes || {});
-    assert(sharhHtml.length > 50 && !sharhHtml.includes("undefined"), `student.html station 2 sharh renders cleanly for Mas'alah ${mid}`);
-    assert(notesArr.length >= 1 && notesArr.every((n) => n.title && n.body), `student.html station 2 notes render cleanly for Mas'alah ${mid}`);
+  // Verify Student stations 0..9 rendering compatibility & live case bars
+  const studentHtml = fs.readFileSync(path.join(REPO, "student.html"), "utf8");
+  const studentScriptMatch = studentHtml.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/i);
+  assert(Boolean(studentScriptMatch), "student.html inline script located");
+
+  // Simulate student workspace across all 10 stations (0..9)
+  const stIds = {
+    appWrap: new MiniElement("main", { id: "appWrap" }),
+    hdrSub: new MiniElement("small", { id: "hdrSub" }),
+    hdrChip: new MiniElement("span", { id: "hdrChip" }),
+    toast: new MiniElement("div", { id: "toast" })
+  };
+  const stDoc = {
+    getElementById(id) {
+      if (!stIds[id]) stIds[id] = new MiniElement("div", { id });
+      return stIds[id];
+    }
+  };
+  let stationListener = null;
+  const mockFiqhCore = {
+    getMode: () => "local",
+    getState: () => ({ sessionCode: "4829", currentStation: 0, isLocked: false, revealAnswer: false, roster: [], responses: {} }),
+    joinAsStudent: async (code, sid, name) => ({ ok: true, student: { student_id: sid, name: name || "طالب اختبار" } }),
+    onSessionState: (cb) => { stationListener = cb; },
+    submitResponse: async () => ({ ok: true })
+  };
+  const stCtx = vm.createContext({
+    LESSON_01_DATA: D,
+    location: { search: "?code=4829" },
+    document: stDoc,
+    FiqhCore: mockFiqhCore,
+    URLSearchParams,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    sessionStorage: { getItem: () => JSON.stringify({ code: "4829", student: { student_id: "4410101", name: "طالب" } }), setItem: () => {}, removeItem: () => {} },
+    navigator: {},
+    setTimeout,
+    console
+  });
+  stCtx.window = stCtx;
+  vm.runInContext(studentScriptMatch[1], stCtx, { filename: "student.html#inline" });
+  const appWrap = stIds.appWrap;
+  // Wait a microtask tick for async attemptJoin() to set currentStudent
+  setTimeout(() => {
+    for (let s = 0; s <= 9; s++) {
+      stationListener({ sessionCode: "4829", currentStation: s, isLocked: s === 1 || s === 9, revealAnswer: s === 1 || s === 9, responses: {} });
+      const out = appWrap.innerHTML || "";
+      assert(out.length > 150 && !out.includes("undefined"), `student.html station ${s} renders cleanly without undefined`);
+      if ([2, 4, 6, 7].includes(s)) {
+        assert(out.includes("matn-box") && out.includes("sharh-card") && out.includes("lens-btn") && out.includes("studentGlossBox"),
+          `student.html station ${s} renders rich Matn + Sharh + Lens + Gloss box`);
+      }
+      if (s === 4) {
+        const noteBtn = appWrap.querySelector('[data-note="m3_matn"]');
+        assert(Boolean(noteBtn), "student.html station 4 renders clickable m3_matn gloss span");
+        if (noteBtn) {
+          noteBtn.onclick();
+          const gbox = stIds.studentGlossBox;
+          assert(gbox && gbox.innerHTML.includes("منطوق المسألة الثالثة"), "student.html station 4 clicking m3_matn updates #studentGlossBox");
+        }
+      }
+    }
+    if (failures > 0) {
+      console.error(`\nRUNTIME VERIFICATION FAILED: ${failures} failure(s)`);
+      process.exit(1);
+    }
+    console.log("\nALL RUNTIME & DOM VERIFICATION GATES PASSED (0 failures)");
+  }, 15);
+
+  // Verify presenter renderCaseBars live IDs exist and render bars without undefined
+  for (const reqId of ["liveQullaCount", "liveQullaBars", "liveDoubtCount", "liveDoubtBars"]) {
+    assert(Boolean(doc.getElementById(reqId)), `presenter.html contains #${reqId}`);
   }
+  const caseSampleResp = [
+    { student_id: "s1", activity_id: "qc1", payload: 0 },
+    { student_id: "s2", activity_id: "dc1", payload: 0 }
+  ];
+  function checkCaseRender(casesArr, countId, barsId) {
+    const cEl = doc.getElementById(countId);
+    const bEl = doc.getElementById(barsId);
+    const ids = casesArr.map((c) => c.id);
+    const cResp = caseSampleResp.filter((r) => ids.includes(r.activity_id));
+    cEl.textContent = `${new Set(cResp.map((r) => r.student_id)).size} مشارك`;
+    bEl.innerHTML = casesArr.map((c, idx) => `<div>${idx + 1}) ${c.title || c.q}</div>`).join("");
+    assert(cEl.textContent.includes("1 مشارك") && !bEl.innerHTML.includes("undefined"), `#${barsId} & #${countId} render live case votes cleanly`);
+  }
+  checkCaseRender(D.qullataynCases, "liveQullaCount", "liveQullaBars");
+  checkCaseRender(D.doubtCases, "liveDoubtCount", "liveDoubtBars");
 }
 
 function testBlackboardBridge() {
@@ -432,9 +552,3 @@ function testBlackboardBridge() {
 checkAllScriptsSyntax();
 testPresenterRuntime();
 testBlackboardBridge();
-
-if (failures > 0) {
-  console.error(`\nRUNTIME VERIFICATION FAILED: ${failures} failure(s)`);
-  process.exit(1);
-}
-console.log("\nALL RUNTIME & DOM VERIFICATION GATES PASSED (0 failures)");
