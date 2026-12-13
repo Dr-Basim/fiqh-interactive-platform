@@ -464,6 +464,39 @@ details.sharh[open] > summary::after { transform: rotate(180deg); }
 }
 .gloss-box .g-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .25rem; }
 .gloss-box strong { color: var(--brand); }
+.gloss-lead {
+  padding: 8px 11px; margin: 4px 0 9px; border-radius: 10px;
+  background: var(--matn-bg); color: var(--matn-ink);
+  border-inline-start: 4px solid var(--accent);
+  font-weight: 600; font-size: 14.5px; line-height: 1.75;
+}
+.gloss-list { display: grid; gap: 7px; margin: 6px 0 9px; }
+.gloss-item {
+  padding: 8px 11px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent);
+  font-size: 14px; line-height: 1.72; color: var(--ink);
+}
+.gloss-item.tone-teal { border-inline-start-color: var(--teal); }
+.gloss-item.tone-amber { border-inline-start-color: var(--hadith); }
+.gloss-item.tone-navy { border-inline-start-color: var(--brand); }
+.gloss-item-lbl {
+  display: inline-block; font-weight: 800; font-size: 13px;
+  color: var(--accent); margin-bottom: 2px; margin-inline-end: 6px;
+}
+.gloss-item.tone-teal .gloss-item-lbl { color: var(--teal); }
+.gloss-item.tone-amber .gloss-item-lbl { color: var(--hadith); }
+.gloss-item.tone-navy .gloss-item-lbl { color: var(--brand); }
+.gloss-example {
+  padding: 8px 11px; border-radius: 10px; margin-top: 6px;
+  background: var(--enrich-bg); border: 1px dashed var(--enrich);
+  font-size: 13.5px; line-height: 1.7; color: var(--ink);
+}
+.gloss-example strong { color: var(--enrich); }
+.gloss-src {
+  margin-top: 7px; font-size: 12px; color: var(--ink-soft);
+  border-top: 1px dashed var(--line); padding-top: 5px;
+}
 .source-note {
   margin-top: .75rem; font-size: .82rem; color: var(--ink-soft); font-family: var(--f-ui);
   display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem;

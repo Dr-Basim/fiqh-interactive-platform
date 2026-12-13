@@ -100,7 +100,7 @@ details.sharh > summary { padding: .55rem 1rem !important; font-size: 13.5px !im
   max-height: calc(100vh - 340px); overflow-y: auto;
 }
 .masala-tab-panel .sharh-body { max-height: calc(100vh - 435px); }
-.masala-tab-panel .gloss-side-box { max-height: calc(100vh - 235px); }
+.masala-tab-panel .gloss-side-box { max-height: calc(100vh - 265px); }
 .sharh-body p { font-size: 1.24rem !important; line-height: 1.88 !important; margin-bottom: .55rem !important; }
 .source-note { margin-top: .45rem !important; font-size: .76rem !important; }
 
@@ -218,6 +218,78 @@ details.enrich.enrich-toggle .enrich-body {
 .step .si { width: 36px !important; height: 36px !important; font-size: 14px !important; }
 .step-arrow { font-size: 14px !important; line-height: .9 !important; }
 .step-ctrl { margin-top: 8px !important; }
+
+/* مسارات التفكيك والبيان البصري التفاعلية الأفقية (#s-m2-visuals) */
+.hflow-stack { display: flex; flex-direction: column; gap: 10px; }
+.hf-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.hf-head .layer-title { margin-bottom: 0 !important; }
+.hf-ctrl { display: flex; gap: 6px; flex-wrap: wrap; }
+.hf-ctrl .btn { padding: 5px 12px !important; font-size: 12.5px !important; border-radius: 10px !important; }
+.hflow {
+  display: grid; align-items: stretch; gap: 8px;
+}
+.hflow-3 { grid-template-columns: 1fr 28px 1fr 28px 1fr; }
+.hflow-4 { grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr; }
+@media (max-width: 960px) {
+  .hflow-3, .hflow-4 { grid-template-columns: 1fr; }
+  .hf-arrow { transform: rotate(90deg); justify-self: center; }
+}
+.hf-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center;
+  padding: 14px 12px; border-radius: 16px;
+  background: var(--surface-2); border: 2px solid var(--line); color: var(--ink);
+  cursor: pointer; position: relative;
+  opacity: .24; filter: grayscale(.85); transform: translateY(6px) scale(.97);
+  transition: opacity .34s ease, transform .34s cubic-bezier(.22,1,.36,1), filter .34s ease, box-shadow .34s ease, border-color .3s ease;
+}
+.hf-card:hover { opacity: .68; filter: grayscale(.2); }
+.hf-card.on {
+  opacity: 1; filter: none; transform: translateY(0) scale(1);
+  box-shadow: 0 8px 20px rgba(17,17,68,.12);
+}
+.hf-card.on.hf-amber { border-color: var(--hadith); background: var(--sharh-bg); }
+.hf-card.on.hf-royal { border-color: var(--accent); background: var(--matn-bg); }
+.hf-card.on.hf-teal { border-color: var(--tu-teal); background: var(--enrich-bg); }
+.hf-card.on.hf-sky { border-color: var(--tu-sky); background: var(--surface); }
+.hf-card.on.hf-final {
+  background: linear-gradient(135deg, var(--tu-navy), #1e2470);
+  border-color: var(--tu-sky); color: #fff;
+}
+.hf-num {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 6px;
+  background: var(--accent);
+}
+.hf-amber .hf-num { background: var(--hadith); }
+.hf-royal .hf-num { background: var(--accent); }
+.hf-teal .hf-num { background: var(--tu-teal); }
+.hf-sky .hf-num { background: var(--water); }
+.hf-final .hf-num { background: var(--tu-teal); }
+.hf-tag {
+  font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 3px;
+}
+.hf-amber .hf-tag { color: var(--hadith); }
+.hf-teal .hf-tag { color: var(--teal); }
+.hf-sky .hf-tag { color: var(--water); }
+.hf-final .hf-tag { color: var(--tu-sky); }
+.hf-title {
+  font-family: var(--f-text); font-size: 20px; font-weight: 700; line-height: 1.45;
+  color: var(--brand); margin-bottom: 4px;
+}
+.hf-final .hf-title { color: #fff; }
+.hf-sub { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.5; }
+.hf-final .hf-sub { color: rgba(255,255,255,.92); }
+.hf-note { font-size: 12px; color: var(--ink-soft); margin-top: 4px; font-weight: 600; }
+.hf-teal .hf-note { color: var(--teal); }
+.hf-final .hf-note { color: #9EE8FF; }
+.hf-arrow {
+  display: grid; place-items: center; font-size: 22px; font-weight: 800; color: var(--accent);
+  opacity: .2; transform: scale(.85); transition: opacity .3s ease, transform .3s ease;
+}
+.hf-arrow.on { opacity: 1; transform: scale(1.08); }
 
 /* بطاقات التزامن الحي */
 .live-agg-card {
@@ -748,74 +820,87 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
 
 </section>
 <section aria-labelledby="t-m2v" class="slide" id="s-m2-visuals">
-<h2 class="section-title" id="t-m2v">تفكيك حديث أسماء وأركان القياس الفقهي (م٢) <span class="chip teal">بيان بصري متكامل</span></h2>
-<div class="grid grid-2">
+<h2 class="section-title" id="t-m2v">تفكيك حديث أسماء وأركان القياس الفقهي (م٢) <span class="chip teal">عرض تفاعلي متدرّج</span></h2>
+<div class="hflow-stack">
 <div class="card">
-<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v6m0 0l3-3m-3 3L9 5M5 12h14M7 16h10M9 20h6"></path></svg></span>بيانٌ بصري لألفاظ الحديث النبوي: «حُتِّيه ثم اقرُصيه ثم اغسليه بالماء»</h3>
-<figure class="viz">
-<svg aria-labelledby="asmaT" role="img" viewBox="0 0 900 205">
-<title id="asmaT">المراتب الثلاث لإزالة النجاسة اليابسة عن الثوب في حديث أسماء: الحت ثم القرص ثم الغسل بالماء</title>
-<g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
-<rect fill="var(--surface-2)" height="168" rx="18" stroke="var(--line)" stroke-width="2" width="250" x="625" y="18"></rect>
-<circle cx="750" cy="60" fill="var(--hadith)" r="24"></circle>
-<text fill="#fff" font-size="20" font-weight="700" x="750" y="68">١</text>
-<text fill="var(--brand)" font-size="21" font-weight="700" x="750" y="112">«حُتِّيه»</text>
-<text fill="var(--ink)" font-size="15" x="750" y="140">قشّريه وحُكّي جِرمه اليابس</text>
-<text fill="var(--ink-soft)" font-size="14" x="750" y="164">لتخفيف عين النجاسة قبل البلل</text>
-<g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
-<path d="M612 102 H584"></path><path d="M593 93 L582 102 L593 111"></path>
-</g>
-<rect fill="var(--surface-2)" height="168" rx="18" stroke="var(--line)" stroke-width="2" width="245" x="325" y="18"></rect>
-<circle cx="447" cy="60" fill="var(--accent)" r="24"></circle>
-<text fill="#fff" font-size="20" font-weight="700" x="447" y="68">٢</text>
-<text fill="var(--brand)" font-size="21" font-weight="700" x="447" y="112">«ثُمَّ اقْرُصِيه»</text>
-<text fill="var(--ink)" font-size="15" x="447" y="140">ادلكيه بأطراف الأصابع مع ماء</text>
-<text fill="var(--ink-soft)" font-size="14" x="447" y="164">لاستخراج ما تشربته خيوط الثوب</text>
-<g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
-<path d="M312 102 H284"></path><path d="M293 93 L282 102 L293 111"></path>
-</g>
-<rect fill="var(--matn-bg)" height="168" rx="18" stroke="var(--tu-teal)" stroke-width="2.5" width="245" x="25" y="18"></rect>
-<circle cx="147" cy="60" fill="var(--tu-teal)" r="24"></circle>
-<text fill="#fff" font-size="20" font-weight="700" x="147" y="68">٣</text>
-<text fill="var(--matn-ink)" font-size="21" font-weight="700" x="147" y="112">«ثُمَّ اغْسِلِيهِ بِالْمَاءِ»</text>
-<text fill="var(--ink)" font-size="15" x="147" y="140">أفيضي عليه الماء الطهور</text>
-<text fill="var(--teal)" font-size="14" font-weight="700" x="147" y="164">موضع الشاهد: أمر + تخصيص الماء</text>
-</g>
-</svg>
-</figure>
+<div class="hf-head">
+<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v6m0 0l3-3m-3 3L9 5M5 12h14M7 16h10M9 20h6"></path></svg></span>١) بيانٌ بصري متحرك لألفاظ حديث أسماء: «حُتِّيه ثم اقرُصيه ثم اغسليه بالماء»</h3>
+<div class="hf-ctrl">
+<button class="btn" data-hflow="asmaFlow" data-hdir="1" type="button">اكشف المرتبة التالية</button>
+<button class="btn ghost" data-hflow="asmaFlow" data-hdir="all" type="button">عرض الكل</button>
+<button class="btn ghost" data-hflow="asmaFlow" data-hdir="0" type="button">إعادة</button>
 </div>
-<div class="card">
-<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 7v10M16 7v10"></path></svg></span>تفكيك القياس في قول الشارح: «ولأنها طهارة فلا تجوز بغير الماء كطهارة الحدث»</h3>
-<figure class="viz">
-<svg aria-labelledby="qiyT" role="img" viewBox="0 0 900 195">
-<title id="qiyT">أركان القياس الأربعة: الأصل طهارة الحدث، والفرع طهارة النجاسة، والعلة الجامعة كونهما طهارة شرعية، والحكم لا تجوز بغير الماء</title>
-<g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" text-anchor="middle">
-<rect fill="var(--matn-bg)" height="145" rx="18" stroke="var(--accent)" stroke-width="2" width="196" x="684" y="25"></rect>
-<text fill="var(--accent)" font-size="15" font-weight="700" x="782" y="66">١. الأصل (المقيس عليه)</text>
-<text fill="var(--ink)" font-size="21" font-weight="700" x="782" y="108">طهارة الحدث</text>
-<text fill="var(--ink-soft)" font-size="14" x="782" y="138">ثبتت بآية التيمم</text>
-<rect fill="var(--sharh-bg)" height="145" rx="18" stroke="var(--hadith)" stroke-width="2" width="196" x="462" y="25"></rect>
-<text fill="var(--hadith)" font-size="15" font-weight="700" x="560" y="66">٢. الفرع (المقيس)</text>
-<text fill="var(--ink)" font-size="21" font-weight="700" x="560" y="108">طهارة النجاسة</text>
-<text fill="var(--ink-soft)" font-size="14" x="560" y="138">محلّ الإلحاق</text>
-<rect fill="var(--surface-2)" height="145" rx="18" stroke="var(--tu-sky)" stroke-width="2" width="196" x="240" y="25"></rect>
-<text fill="var(--water)" font-size="15" font-weight="700" x="338" y="66">٣. العلّة الجامعة</text>
-<text fill="var(--ink)" font-size="21" font-weight="700" x="338" y="108">كلاهما «طهارة»</text>
-<text fill="var(--ink-soft)" font-size="14" x="338" y="138">وصفٌ جامع مناسب</text>
-<rect fill="var(--tu-navy)" height="145" rx="18" width="196" x="18" y="25"></rect>
-<text fill="var(--tu-sky)" font-size="15" font-weight="700" x="116" y="66">٤. الحكم المتعدّي</text>
-<text fill="#fff" font-size="19" font-weight="700" x="116" y="105">لا تجوز الطهارة</text>
-<text fill="#fff" font-size="19" font-weight="700" x="116" y="134">بمائعٍ غير الماء</text>
-</g>
-<g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
-<path d="M679 98 H663"></path><path d="M670 91 L662 98 L670 105"></path>
-<path d="M457 98 H441"></path><path d="M448 91 L440 98 L448 105"></path>
-<path d="M235 98 H219"></path><path d="M226 91 L218 98 L226 105"></path>
-</g>
-</svg>
-</figure>
+</div>
+<div aria-label="المراتب الثلاث في حديث أسماء" class="hflow hflow-3" id="asmaFlow">
+<div class="hf-card hf-amber on" data-step="1" role="button" tabindex="0">
+<div class="hf-num">١</div>
+<div class="hf-tag">المرتبة الأولى: إزالة الجِرم</div>
+<div class="hf-title">«حُتِّيه»</div>
+<div class="hf-sub">قشّريه وحُكّي جِرمه اليابس</div>
+<div class="hf-note">لتخفيف عين النجاسة قبل البلل</div>
+</div>
+<div class="hf-arrow" data-arrow="2" aria-hidden="true">←</div>
+<div class="hf-card hf-royal" data-step="2" role="button" tabindex="0">
+<div class="hf-num">٢</div>
+<div class="hf-tag">المرتبة الثانية: الاستخراج</div>
+<div class="hf-title">«ثُمَّ اقْرُصِيه»</div>
+<div class="hf-sub">ادلكيه بأطراف الأصابع مع ماء</div>
+<div class="hf-note">لاستخراج ما تشربته خيوط الثوب</div>
+</div>
+<div class="hf-arrow" data-arrow="3" aria-hidden="true">←</div>
+<div class="hf-card hf-teal" data-step="3" role="button" tabindex="0">
+<div class="hf-num">٣</div>
+<div class="hf-tag">المرتبة الثالثة: التطهير الشرعي</div>
+<div class="hf-title">«ثُمَّ اغْسِلِيهِ بِالْمَاءِ»</div>
+<div class="hf-sub">أفيضي عليه الماء الطهور</div>
+<div class="hf-note">موضع الشاهد: أمر (للوجوب) + تخصيص الماء</div>
+</div>
+</div>
 </div>
 
+<div class="card">
+<div class="hf-head">
+<h3 class="layer-title"><span class="ic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 7v10M16 7v10"></path></svg></span>٢) تفكيك أركان القياس الأربعة: «ولأنها طهارة فلا تجوز بغير الماء كطهارة الحدث»</h3>
+<div class="hf-ctrl">
+<button class="btn" data-hflow="qiyasFlow" data-hdir="1" type="button">اكشف الركن التالي</button>
+<button class="btn ghost" data-hflow="qiyasFlow" data-hdir="all" type="button">عرض الكل</button>
+<button class="btn ghost" data-hflow="qiyasFlow" data-hdir="0" type="button">إعادة</button>
+</div>
+</div>
+<div aria-label="أركان القياس الأربعة" class="hflow hflow-4" id="qiyasFlow">
+<div class="hf-card hf-royal on" data-step="1" role="button" tabindex="0">
+<div class="hf-num">١</div>
+<div class="hf-tag">الأصل (المقيس عليه)</div>
+<div class="hf-title">طهارة الحدث</div>
+<div class="hf-sub">ثبتت بآية التيمم</div>
+<div class="hf-note">أصلٌ متفق على تعيّن الماء فيه</div>
+</div>
+<div class="hf-arrow" data-arrow="2" aria-hidden="true">←</div>
+<div class="hf-card hf-amber" data-step="2" role="button" tabindex="0">
+<div class="hf-num">٢</div>
+<div class="hf-tag">الفرع (المقيس)</div>
+<div class="hf-title">طهارة النجاسة</div>
+<div class="hf-sub">محلّ الإلحاق</div>
+<div class="hf-note">تطهير البدن والثوب والمكان</div>
+</div>
+<div class="hf-arrow" data-arrow="3" aria-hidden="true">←</div>
+<div class="hf-card hf-sky" data-step="3" role="button" tabindex="0">
+<div class="hf-num">٣</div>
+<div class="hf-tag">العلّة الجامعة</div>
+<div class="hf-title">كلاهما «طهارة»</div>
+<div class="hf-sub">وصفٌ جامع مناسب</div>
+<div class="hf-note">عبادة تشترط لصحة الصلاة</div>
+</div>
+<div class="hf-arrow" data-arrow="4" aria-hidden="true">←</div>
+<div class="hf-card hf-final" data-step="4" role="button" tabindex="0">
+<div class="hf-num">✓</div>
+<div class="hf-tag">الحكم المتعدّي</div>
+<div class="hf-title">لا تجوز بمائعٍ غير الماء</div>
+<div class="hf-sub">تعيّن الماء في الحدث والخبث</div>
+<div class="hf-note">بناءً على القياس الصحيح</div>
+</div>
+</div>
+</div>
 </div>
 </section>
 <!-- @ENDONLY:FULL -->
@@ -1879,12 +1964,27 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
       if (anchor) container.insertBefore(grid, anchor);
       else container.appendChild(grid);
 
+      function renderRichGloss(n) {
+        if (!n) return "";
+        if (!n.lead && !Array.isArray(n.points)) return `<div class="g-body">${n.body || ""}</div>`;
+        const lead = n.lead ? `<div class="gloss-lead">${n.lead}</div>` : "";
+        const pts = Array.isArray(n.points) && n.points.length
+          ? `<div class="gloss-list">${n.points.map((pt) =>
+              `<div class="gloss-item tone-${pt.tone || "royal"}"><span class="gloss-item-lbl">${pt.label}</span><div>${pt.text}</div></div>`
+            ).join("")}</div>`
+          : "";
+        const ex = n.example ? `<div class="gloss-example"><strong>مثال وتطبيق:</strong> ${n.example}</div>` : "";
+        const src = n.source ? `<div class="gloss-src">المصدر المعتمد: ${n.source}</div>` : "";
+        return `${lead}${pts}${ex}${src}`;
+      }
+
       const notes = DATA.text.masail[num]?.notes || {};
       sharh.querySelectorAll("[data-note]").forEach((span) => {
         const openSideNote = () => {
           const n = notes[span.dataset.note];
           if (!n) return;
-          leftCol.innerHTML = `<div class="g-head"><strong>${n.title}</strong><span class="badge mid">${n.kind}</span></div><div class="g-body">${n.body}</div>`;
+          sharh.querySelectorAll("[data-note]").forEach((x) => x.classList.toggle("active-note", x === span));
+          leftCol.innerHTML = `<div class="g-head"><strong>${n.title}</strong><span class="badge mid">${n.kind}</span></div>${renderRichGloss(n)}`;
           leftCol.classList.remove("flash"); void leftCol.offsetWidth; leftCol.classList.add("flash");
         };
         span.addEventListener("click", openSideNote);
@@ -2281,6 +2381,43 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
     if (!res.ok) toast("تنبيه: " + (res.error || "تعذر تهيئة الجلسة"));
   }
 
+
+  const hflowState = {};
+  function drawHflow(id) {
+    const root = document.getElementById(id);
+    if (!root) return;
+    const cards = [...root.querySelectorAll(".hf-card[data-step]")];
+    const arrows = [...root.querySelectorAll(".hf-arrow[data-arrow]")];
+    const n = hflowState[id] ?? 1;
+    cards.forEach((c) => c.classList.toggle("on", Number(c.dataset.step) <= n));
+    arrows.forEach((a) => a.classList.toggle("on", Number(a.dataset.arrow) <= n));
+    const nextBtn = document.querySelector(`[data-hflow="${id}"][data-hdir="1"]`);
+    if (nextBtn) nextBtn.disabled = n >= cards.length;
+  }
+  document.querySelectorAll("[data-hflow]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.hflow;
+      const root = document.getElementById(id);
+      if (!root) return;
+      const max = root.querySelectorAll(".hf-card[data-step]").length;
+      const dir = btn.dataset.hdir;
+      hflowState[id] = dir === "all" ? max : dir === "1" ? Math.min(max, (hflowState[id] ?? 1) + 1) : 1;
+      drawHflow(id);
+    });
+  });
+  document.querySelectorAll(".hflow[id]").forEach((root) => {
+    drawHflow(root.id);
+    root.querySelectorAll(".hf-card[data-step]").forEach((card) => {
+      const activate = () => {
+        hflowState[root.id] = Number(card.dataset.step);
+        drawHflow(root.id);
+      };
+      card.addEventListener("click", activate);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+      });
+    });
+  });
 
   upgradeLayoutsForProjector();
   const initialSlide = Number(new URLSearchParams(window.location.search).get("slide") || 0);

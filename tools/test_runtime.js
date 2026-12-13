@@ -484,7 +484,13 @@ function testPresenterRuntime() {
         if (noteBtn) {
           noteBtn.onclick();
           const gbox = stIds.studentGlossBox;
-          assert(gbox && gbox.innerHTML.includes("منطوق المسألة الثالثة"), "student.html station 4 clicking m3_matn updates #studentGlossBox");
+          assert(gbox && gbox.innerHTML.includes("منطوق المسألة الثالثة") && gbox.innerHTML.includes("gloss-list"), "student.html station 4 clicking m3_matn renders rich structured #studentGlossBox");
+        }
+        const mantuqBtn = appWrap.querySelector('[data-note="m3_mantuq"]');
+        if (mantuqBtn) {
+          mantuqBtn.onclick();
+          const gbox = stIds.studentGlossBox;
+          assert(gbox && gbox.innerHTML.includes("مفهوم الموافقة") && gbox.innerHTML.includes("مفهوم المخالفة"), "student.html m3_mantuq explains مفهوم الموافقة and مفهوم المخالفة");
         }
       }
     }
@@ -494,6 +500,18 @@ function testPresenterRuntime() {
     }
     console.log("\nALL RUNTIME & DOM VERIFICATION GATES PASSED (0 failures)");
   }, 15);
+
+  // Verify all 45 notes have rich structured lead + points & Slide 10 #asmaFlow/#qiyasFlow exist
+  let noteCount = 0;
+  for (const [mid, mobj] of Object.entries(D.text.masail)) {
+    for (const [nid, n] of Object.entries(mobj.notes || {})) {
+      noteCount++;
+      assert(Boolean(n.lead) && Array.isArray(n.points) && n.points.length >= 2, `Rich gloss structure for M${mid}.${nid}`);
+    }
+  }
+  assert(noteCount === 45, `All 45 gloss notes enriched (got ${noteCount})`);
+  assert(doc.querySelectorAll("#asmaFlow .hf-card").length === 3, "Slide 10 #asmaFlow has 3 interactive cards");
+  assert(doc.querySelectorAll("#qiyasFlow .hf-card").length === 4, "Slide 10 #qiyasFlow has 4 interactive cards");
 
   // Verify presenter renderCaseBars live IDs exist and render bars without undefined
   for (const reqId of ["liveQullaCount", "liveQullaBars", "liveDoubtCount", "liveDoubtBars"]) {

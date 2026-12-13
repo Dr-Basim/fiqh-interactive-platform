@@ -69,6 +69,20 @@
       `<span>النص مطابق للأصل حرفيًّا</span>` +
       `</div>`;
 
+    const renderRichGloss = note => {
+      if (!note) return "";
+      if (!note.lead && !Array.isArray(note.points)) return `<div>${esc(note.body || "")}</div>`;
+      const lead = note.lead ? `<div class="gloss-lead">${esc(note.lead)}</div>` : "";
+      const pts = Array.isArray(note.points) && note.points.length
+        ? `<div class="gloss-list">${note.points.map(pt =>
+            `<div class="gloss-item tone-${esc(pt.tone || "royal")}"><span class="gloss-item-lbl">${esc(pt.label)}</span><div>${esc(pt.text)}</div></div>`
+          ).join("")}</div>`
+        : "";
+      const ex = note.example ? `<div class="gloss-example"><strong>مثال وتطبيق:</strong> ${esc(note.example)}</div>` : "";
+      const src = note.source ? `<div class="gloss-src">المصدر المعتمد: ${esc(note.source)}</div>` : "";
+      return `${lead}${pts}${ex}${src}`;
+    };
+
     if (!isInteractive) {
       const gloss = $(".gloss-box", body);
       $$("[data-note]", body).forEach(span => {
@@ -79,7 +93,7 @@
           span.classList.add("active-note");
           gloss.innerHTML =
             `<div class="g-head"><strong>${esc(note.title)}</strong><span class="badge mid">${esc(note.kind)}</span></div>` +
-            `<div>${esc(note.body)}</div>`;
+            renderRichGloss(note);
         };
         span.addEventListener("click", showNote);
         span.addEventListener("keydown", e => {

@@ -242,6 +242,35 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
   background: var(--enrich); padding: 1px 8px; border-radius: 999px; margin-bottom: 4px;
 }
 
+.gloss-lead {
+  padding: 8px 10px; margin: 6px 0 8px; border-radius: 9px;
+  background: var(--matn-bg); color: var(--matn-ink);
+  border-right: 4px solid var(--tu-royal); font-weight: 600; font-size: 13px; line-height: 1.7;
+}
+.gloss-list { display: grid; gap: 6px; margin: 6px 0; }
+.gloss-item {
+  padding: 7px 10px; border-radius: 9px; background: #FAFBFD;
+  border: 1px solid var(--line); border-right: 4px solid var(--tu-royal);
+  font-size: 12.8px; line-height: 1.68;
+}
+.gloss-item.tone-teal { border-right-color: var(--tu-teal); }
+.gloss-item.tone-amber { border-right-color: var(--hadith); }
+.gloss-item.tone-navy { border-right-color: var(--tu-navy); }
+.gloss-item-lbl { display: block; font-weight: 800; font-size: 12.2px; color: var(--tu-royal); margin-bottom: 2px; }
+.gloss-item.tone-teal .gloss-item-lbl { color: var(--tu-teal); }
+.gloss-item.tone-amber .gloss-item-lbl { color: var(--hadith); }
+.gloss-item.tone-navy .gloss-item-lbl { color: var(--tu-navy); }
+.gloss-example {
+  padding: 7px 10px; border-radius: 9px; margin-top: 6px;
+  background: var(--enrich-bg); border: 1px dashed var(--enrich);
+  font-size: 12.5px; line-height: 1.65;
+}
+.gloss-example strong { color: var(--enrich); }
+.gloss-src {
+  margin-top: 6px; font-size: 11px; color: var(--ink-soft);
+  border-top: 1px dashed var(--line); padding-top: 4px;
+}
+
 .note-drawer {
   margin: 8px 0; background: #F0F5FF; border: 1px solid #C8D6FF;
   border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75;
@@ -316,6 +345,20 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
   let showManualCode = !qrCodeFromUrl;
 
   const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function renderRichGlossBody(n) {
+    if (!n) return "";
+    if (!n.lead && !Array.isArray(n.points)) return `<div>${esc(n.body || "")}</div>`;
+    const lead = n.lead ? `<div class="gloss-lead">${esc(n.lead)}</div>` : "";
+    const pts = Array.isArray(n.points) && n.points.length
+      ? `<div class="gloss-list">${n.points.map((pt) =>
+          `<div class="gloss-item tone-${esc(pt.tone || "royal")}"><span class="gloss-item-lbl">${esc(pt.label)}</span><div>${esc(pt.text)}</div></div>`
+        ).join("")}</div>`
+      : "";
+    const ex = n.example ? `<div class="gloss-example"><strong>مثال وتطبيق:</strong> ${esc(n.example)}</div>` : "";
+    const src = n.source ? `<div class="gloss-src">المصدر المعتمد: ${esc(n.source)}</div>` : "";
+    return `${lead}${pts}${ex}${src}`;
+  }
 
   function toast(msg) {
     const el = document.getElementById("toast");
@@ -472,7 +515,7 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
 
         <div class="gloss-box" id="studentGlossBox" aria-live="polite">
           ${activeNote
-            ? `<div class="gloss-head"><strong>${esc(activeNote.title)}</strong><span class="gloss-badge">${esc(activeNote.kind)}</span></div><div>${esc(activeNote.body)}</div>`
+            ? `<div class="gloss-head"><strong>${esc(activeNote.title)}</strong><span class="gloss-badge">${esc(activeNote.kind)}</span></div>${renderRichGlossBody(activeNote)}`
             : `<span style="color:var(--ink-soft)">انقر على أي عبارة تحتها تنقيط في نص الشرح أعلاه ليظهر بيانها اللغوي والأصولي هنا فوراً.</span>`}
         </div>
 
@@ -480,7 +523,7 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
           <details class="all-notes-details">
             <summary>استعراض جميع حواشي المسألة (${notesArr.length})</summary>
             <div style="margin-top:8px">
-              ${notesArr.map((n) => `<div class="note-drawer"><strong>${esc(n.title)}</strong> <span class="gloss-badge">${esc(n.kind)}</span><div style="margin-top:3px">${esc(n.body)}</div></div>`).join("")}
+              ${notesArr.map((n) => `<div class="note-drawer"><strong>${esc(n.title)}</strong> <span class="gloss-badge">${esc(n.kind)}</span><div style="margin-top:4px">${renderRichGlossBody(n)}</div></div>`).join("")}
             </div>
           </details>` : ""}
 
@@ -791,7 +834,7 @@ body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: 
         wrap.querySelectorAll("[data-note]").forEach((x) => x.classList.toggle("active-note", x === sp));
         const gbox = document.getElementById("studentGlossBox");
         if (gbox) {
-          gbox.innerHTML = `<div class="gloss-head"><strong>${esc(n.title)}</strong><span class="gloss-badge">${esc(n.kind)}</span></div><div>${esc(n.body)}</div>`;
+          gbox.innerHTML = `<div class="gloss-head"><strong>${esc(n.title)}</strong><span class="gloss-badge">${esc(n.kind)}</span></div>${renderRichGlossBody(n)}`;
           if (typeof gbox.scrollIntoView === "function") gbox.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
       };
