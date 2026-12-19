@@ -140,12 +140,30 @@
     return false;
   }
 
-  function buildPlateMarkup(plateNum, title, hostId) {
+  function openVisualZoom(title, methodName, visualOpts) {
+    const dlg = document.getElementById("visualZoomDialog");
+    const ttl = document.getElementById("zoomDlgTitle");
+    const host = document.getElementById("visualZoomHost");
+    if (!dlg || !host) return false;
+    if (ttl) ttl.textContent = title || "معاينة مكبّرة للرسم التفاعلي";
+    const optsCopy = visualOpts && typeof visualOpts === "object"
+      ? Object.assign({}, visualOpts, { embedded: false })
+      : undefined;
+    mountVisual(host, methodName, title, optsCopy);
+    if (typeof dlg.showModal === "function") {
+      try { dlg.showModal(); } catch {}
+    } else {
+      dlg.open = true;
+    }
+    return true;
+  }
+
+  function buildPlateMarkup(plateNum, title, hostId, zoomBtnId) {
     return `
       <figure class="ms-figure-plate" style="margin:0;height:100%">
         <figcaption class="ms-figure-meta">
-          <span class="ms-figure-num">${esc(plateNum)}</span>
-          <span>${esc(title)}</span>
+          <span><span class="ms-figure-num">${esc(plateNum)}</span> · ${esc(title)}</span>
+          ${zoomBtnId ? `<button type="button" class="rail-zoom-btn" id="${esc(zoomBtnId)}" title="تكبير الرسم لملء الشاشة">تكبير ⛶</button>` : ""}
         </figcaption>
         <div class="ms-figure-host" id="${esc(hostId)}"></div>
       </figure>`;
@@ -306,13 +324,37 @@
       return base.toString();
     }
 
+    function updateLiveStatusUI(modeKind, text, needsAuth) {
+      const badge = document.getElementById("btnLiveBadge");
+      const dot = document.getElementById("hudLiveDot");
+      const qrBox = document.getElementById("qrSyncStatus");
+      const qrText = document.getElementById("qrSyncText");
+      const authBtn = document.getElementById("btnOpenAuthFromQR");
+
+      if (badge) badge.classList.toggle("is-warn", Boolean(needsAuth));
+      if (dot) {
+        dot.classList.toggle("is-warn", Boolean(needsAuth));
+        dot.classList.toggle("is-local", modeKind === "local");
+      }
+      if (qrBox) {
+        qrBox.classList.toggle("is-ok", modeKind === "connected");
+        qrBox.classList.toggle("is-warn", Boolean(needsAuth));
+      }
+      if (qrText && text) qrText.textContent = text;
+      if (authBtn) authBtn.hidden = !needsAuth;
+    }
+
     function renderQR(code) {
       const codeEl = document.getElementById("qrCodeText");
       const urlEl = document.getElementById("qrUrlText");
+      const inRoom = document.getElementById("inRoomCode");
+      const dash = document.getElementById("lnkDashboard");
       const box = document.getElementById("qrBox");
       const url = getJoinUrl(code);
       if (codeEl) codeEl.textContent = code;
       if (urlEl) urlEl.textContent = url;
+      if (inRoom && !inRoom.value) inRoom.value = code;
+      if (dash) dash.setAttribute("href", `../../../../../../dashboard.html?code=${encodeURIComponent(code)}`);
       if (box && typeof window.qrcode === "function") {
         const qr = window.qrcode(0, "M");
         qr.addData(url);
@@ -327,18 +369,20 @@
       }
     };
 
-    // Build dual-tab left rail: [اللوحة البصرية المتحركة] | [هامش التحقيق والحاشية]
+    // Build dual-tab left rail: [اللوحة البصرية المتحركة] | [هامش التحقيق والحاشية] + زر تكبير ⛶
     function renderToggleableRail(railKey, railId, opts) {
       const rail = document.getElementById(railId);
       if (!rail) return;
       const mode = railTabState[railKey] || "visual";
       const sum = DATA.masalaSummaries[opts.mid];
       const hostId = `${railId}SvgHost`;
+      const zoomBtnId = `${railId}ZoomBtn`;
 
       rail.innerHTML = `
         <div class="rail-switch" role="tablist" aria-label="تبديل اللوحة والهامش">
           <button type="button" class="rail-switch-btn" role="tab" data-rail-tab="gloss" aria-selected="${mode === "gloss"}">هامش التحقيق والحاشية</button>
           <button type="button" class="rail-switch-btn" role="tab" data-rail-tab="visual" aria-selected="${mode === "visual"}">${esc(opts.visualTabLabel)}</button>
+          <button type="button" class="rail-zoom-btn" id="${esc(zoomBtnId)}" title="تكبير الرسم لملء الشاشة">تكبير ⛶</button>
         </div>
         <div class="rail-panel ${mode === "gloss" ? "is-active" : ""}" data-rail-panel="gloss">
           <div id="${railId}GlossBody">
@@ -359,6 +403,12 @@
         </div>`;
 
       mountVisual(document.getElementById(hostId), opts.visualMethod, opts.plateTitle, opts.visualOpts);
+      const zBtn = document.getElementById(zoomBtnId);
+      if (zBtn) {
+        zBtn.addEventListener("click", () => {
+          openVisualZoom(opts.plateTitle, opts.visualMethod, opts.visualOpts);
+        });
+      }
       rail.scrollTop = 0;
       rail.querySelectorAll(".rail-panel").forEach((p) => { p.scrollTop = 0; });
 
@@ -716,9 +766,15 @@
           <div class="cover-rule-note"><strong>قواعد الباب:</strong> الأصل في العبادات التوقيف، والنية شرط لرفع الحدث لا لإزالة النجاسة، واليقين لا يزول بالشك.</div>
         </div>
         <aside class="marginalia-rail" style="padding:0.55rem">
-          ${buildPlateMarkup("لوحة ١", "الدائرة المنطقية للطهارة والحدث والنية", "msF0SvgHost")}
+          ${buildPlateMarkup("لوحة ١", "الدائرة المنطقية للطهارة والحدث والنية", "msF0SvgHost", "msF0ZoomBtn")}
         </aside>`;
       mountVisual(document.getElementById("msF0SvgHost"), "renderPuritySimulator", "الدائرة المنطقية للطهارة والحدث والنية");
+      const f0z = document.getElementById("msF0ZoomBtn");
+      if (f0z) {
+        f0z.addEventListener("click", () => {
+          openVisualZoom("الدائرة المنطقية للطهارة والحدث والنية", "renderPuritySimulator");
+        });
+      }
     }
 
     // Folio 2: م١ + renderHydroCycle
@@ -782,7 +838,7 @@
           plateNum: "لوحة ٦",
           plateTitle: "محرك الشك والاشتباه وحاسبة الثياب",
           method: "renderDoubtGarmentEngine",
-          opts: { initialMode }
+          opts: { initialMode, embedded: true }
         });
         if (syncStation && typeof FiqhCore !== "undefined") FiqhCore.setStation(7);
       }
@@ -852,22 +908,152 @@
       });
     }
 
-    // Broadcast QR Dialog
+    // Broadcast QR Dialog, Instructor Auth & Live Real-Time Sync Boot
     const btnBroadcast = document.getElementById("btnOpenBroadcast");
+    const btnLiveBadge = document.getElementById("btnLiveBadge");
     const dlg = document.getElementById("broadcastDialog");
-    if (btnBroadcast && dlg) {
-      btnBroadcast.addEventListener("click", () => {
-        renderQR(typeof FiqhCore !== "undefined" ? FiqhCore.getState().sessionCode : "4829");
-        if (typeof dlg.showModal === "function") dlg.showModal();
+    const authDlg = document.getElementById("authDialog");
+    let authRequiredFlag = false;
+
+    function openBroadcastDialog() {
+      renderQR(typeof FiqhCore !== "undefined" ? FiqhCore.getState().sessionCode : "4829");
+      if (dlg && typeof dlg.showModal === "function") {
+        try { dlg.showModal(); } catch {}
+      }
+    }
+    if (btnBroadcast) btnBroadcast.addEventListener("click", openBroadcastDialog);
+    if (btnLiveBadge) {
+      btnLiveBadge.addEventListener("click", () => {
+        if (authRequiredFlag && authDlg && typeof authDlg.showModal === "function") {
+          try { authDlg.showModal(); } catch {}
+        } else {
+          openBroadcastDialog();
+        }
       });
     }
+
+    const btnOpenAuthFromQR = document.getElementById("btnOpenAuthFromQR");
+    if (btnOpenAuthFromQR && authDlg) {
+      btnOpenAuthFromQR.addEventListener("click", () => {
+        if (dlg && typeof dlg.close === "function") { try { dlg.close(); } catch {} }
+        if (typeof authDlg.showModal === "function") { try { authDlg.showModal(); } catch {} }
+      });
+    }
+
+    const btnPreviewNoAuth = document.getElementById("btnPreviewWithoutAuth");
+    if (btnPreviewNoAuth && authDlg) {
+      btnPreviewNoAuth.addEventListener("click", () => {
+        if (typeof authDlg.close === "function") { try { authDlg.close(); } catch {} }
+      });
+    }
+
+    async function bootPresenterSession(explicitCode) {
+      if (typeof FiqhCore === "undefined" || typeof FiqhCore.initInstructorSession !== "function") return;
+      const urlCode = typeof window !== "undefined" && window.location && window.location.search
+        ? new URLSearchParams(window.location.search).get("code")
+        : "";
+      const code = String(explicitCode || urlCode || (FiqhCore.getState && FiqhCore.getState().sessionCode) || "4829").trim();
+      const mode = typeof FiqhCore.getMode === "function" ? FiqhCore.getMode() : "local";
+      try {
+        const res = (await FiqhCore.initInstructorSession(code, "lesson-01")) || { ok: true };
+        if (!res.ok && res.reason === "auth_required") {
+          authRequiredFlag = true;
+          updateLiveStatusUI("needs-auth", "يلزم تسجيل دخول الأستاذ لتفعيل البث الحي", true);
+          if (authDlg && typeof authDlg.showModal === "function") {
+            try { authDlg.showModal(); } catch {}
+          }
+          return;
+        }
+        if (!res.ok) {
+          authRequiredFlag = false;
+          updateLiveStatusUI("needs-auth", `تعذر الاتصال: ${res.error || "خطأ غير متوقع"}`, false);
+          toast(`تنبيه: ${res.error || "تعذر تهيئة الجلسة"}`);
+          return;
+        }
+        authRequiredFlag = false;
+        updateLiveStatusUI(
+          mode === "supabase" ? "connected" : "local",
+          mode === "supabase" ? `تزامن حي متصل (Supabase · قاعة ${code})` : `وضع المحاكاة المحلي (قاعة ${code})`,
+          false
+        );
+        renderQR(code);
+        if (typeof FiqhCore.getState === "function") renderLiveDynamicPanels(FiqhCore.getState());
+      } catch (err) {
+        updateLiveStatusUI("needs-auth", "تعذر الاتصال بخادم البث الحي", false);
+      }
+    }
+
+    const authForm = document.getElementById("authForm");
+    if (authForm) {
+      authForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("authErr");
+        const emailEl = document.getElementById("authEmail");
+        const passEl = document.getElementById("authPass");
+        if (errEl) errEl.textContent = "جاري التحقق من الحساب...";
+        if (typeof FiqhCore === "undefined" || typeof FiqhCore.signInInstructor !== "function") return;
+        const res = await FiqhCore.signInInstructor(emailEl ? emailEl.value.trim() : "", passEl ? passEl.value : "");
+        if (!res || !res.ok) {
+          if (errEl) errEl.textContent = `تعذر تسجيل الدخول: ${(res && res.error) || "تحقق من البريد وكلمة المرور"}`;
+          return;
+        }
+        if (errEl) errEl.textContent = "";
+        if (authDlg && typeof authDlg.close === "function") { try { authDlg.close(); } catch {} }
+        await bootPresenterSession();
+        toast("تم تفعيل البث الحي بنجاح ✓");
+      });
+    }
+
+    const btnJoinCode = document.getElementById("btnJoinRoomCode");
+    if (btnJoinCode) {
+      btnJoinCode.addEventListener("click", async () => {
+        const inRoom = document.getElementById("inRoomCode");
+        const code = inRoom && inRoom.value ? inRoom.value.trim() : "";
+        if (!code) return;
+        await bootPresenterSession(code);
+        renderQR(code);
+        toast(`تم فتح القاعة: ${code}`);
+      });
+    }
+
     const btnNewCode = document.getElementById("btnNewRoomCode");
     if (btnNewCode) {
       btnNewCode.addEventListener("click", async () => {
         const code = String(Math.floor(1000 + Math.random() * 9000));
         await startNewRoom(code);
+        await bootPresenterSession(code);
+        const inRoom = document.getElementById("inRoomCode");
+        if (inRoom) inRoom.value = code;
         renderQR(code);
         toast(`تم إنشاء قاعة جديدة: ${code}`);
+      });
+    }
+
+    const btnCopyJoin = document.getElementById("btnCopyJoin");
+    if (btnCopyJoin) {
+      btnCopyJoin.addEventListener("click", async () => {
+        const txt = document.getElementById("qrUrlText") ? document.getElementById("qrUrlText").textContent : "";
+        try {
+          if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txt);
+            toast("تم نسخ رابط الانضمام ✓");
+          } else {
+            toast("انسخ الرابط من الحقل أعلاه");
+          }
+        } catch {
+          toast("انسخ الرابط من الحقل أعلاه");
+        }
+      });
+    }
+
+    const btnResetResp = document.getElementById("btnResetResponses");
+    if (btnResetResp) {
+      btnResetResp.addEventListener("click", async () => {
+        if (typeof confirm === "function" && !confirm("هل تريد تصفير جميع إجابات الطلاب في هذه الجلسة؟")) return;
+        if (typeof FiqhCore !== "undefined" && typeof FiqhCore.resetResponses === "function") {
+          await FiqhCore.resetResponses();
+          toast("تم تصفير إجابات الجلسة ✓");
+        }
       });
     }
 
@@ -875,6 +1061,13 @@
       FiqhCore.onSessionState((st) => {
         const badge = document.getElementById("hudRoomCode");
         if (badge) badge.textContent = st.sessionCode;
+        const cntEl = document.getElementById("hudLiveCount");
+        if (cntEl) {
+          const uniq = new Set(Object.values(st.responses || {}).map((r) => r.student_id)).size;
+          cntEl.textContent = `· ${toAr(uniq)}`;
+        }
+        const dash = document.getElementById("lnkDashboard");
+        if (dash) dash.setAttribute("href", `../../../../../../dashboard.html?code=${encodeURIComponent(st.sessionCode)}`);
         if (btnLock) {
           btnLock.textContent = st.isLocked ? "فتح الإجابات" : "قفل الإجابات وكشف الصواب";
           btnLock.classList.toggle("burgundy", !st.isLocked);
@@ -884,6 +1077,7 @@
       });
       renderQR(FiqhCore.getState().sessionCode);
       renderLiveDynamicPanels(FiqhCore.getState());
+      bootPresenterSession();
     }
     showFolio(0, false);
   }
@@ -1101,7 +1295,8 @@
           const okIds = DATA.warmup.filter((w) => w.ok).map((w) => w.id);
           const arr = [...warmDraft];
           const res = await sendResp("warmup", arr, arr.length === okIds.length && okIds.every((i) => warmDraft.has(i)));
-          if (res.ok) { sentFlags.warmup = true; toast("تم الإرسال ✓"); renderWorkspace(activeSt); }
+          if (res && res.ok) { sentFlags.warmup = true; toast("تم الإرسال ✓"); renderWorkspace(activeSt); }
+          else { toast(res && res.reason === "locked" ? "الإجابات مقفلة حالياً" : "تعذر إرسال الإجابة، تحقّق من الاتصال"); }
         });
       }
 
@@ -1121,7 +1316,8 @@
             return e.hadath === exp && e.khabath === exp;
           });
           const res = await sendResp("lab", JSON.parse(JSON.stringify(labDraft)), allOk);
-          if (res.ok) { sentFlags.lab = true; toast("تم حفظ المختبر ✓"); renderWorkspace(activeSt); }
+          if (res && res.ok) { sentFlags.lab = true; toast("تم حفظ المختبر ✓"); renderWorkspace(activeSt); }
+          else { toast(res && res.reason === "locked" ? "الإجابات مقفلة حالياً" : "تعذر إرسال المختبر، تحقّق من الاتصال"); }
         });
       }
 
@@ -1129,8 +1325,8 @@
         b.addEventListener("click", async () => {
           const oi = Number(b.dataset.oi);
           caseDraft[b.dataset.cid] = oi;
-          await sendResp(b.dataset.cid, oi, oi === Number(b.dataset.ans));
-          toast("تم الحفظ ✓");
+          const res = await sendResp(b.dataset.cid, oi, oi === Number(b.dataset.ans));
+          toast(res && res.ok ? "تم الحفظ ✓" : (res && res.reason === "locked" ? "الإجابات مقفلة حالياً" : "تعذر الإرسال، تحقّق من الاتصال"));
           renderWorkspace(activeSt);
         });
       });
@@ -1140,8 +1336,8 @@
           const oi = Number(b.dataset.oi);
           const qObj = DATA.quiz.find((x) => x.id === b.dataset.qid);
           quizDraft[b.dataset.qid] = oi;
-          await sendResp(b.dataset.qid, oi, oi === qObj.a);
-          toast("تم الحفظ ✓");
+          const res = await sendResp(b.dataset.qid, oi, oi === qObj.a);
+          toast(res && res.ok ? "تم الحفظ ✓" : (res && res.reason === "locked" ? "الإجابات مقفلة حالياً" : "تعذر الإرسال، تحقّق من الاتصال"));
           renderWorkspace(activeSt);
         });
       });
@@ -1273,7 +1469,7 @@
           </div>
           <h1>${esc(DATA.title)}</h1>
           <p class="ms-study-lead">${esc(DATA.text.source)}</p>
-          ${buildPlateMarkup("لوحة ١", "الدائرة المنطقية للطهارة والحدث والنية", "msStudySvg1")}
+          ${buildPlateMarkup("لوحة ١", "الدائرة المنطقية للطهارة والحدث والنية", "msStudySvg1", "msStudyZoom1")}
           <details class="ms-acc" open style="margin-top:0.9rem">
             <summary>نواتج التعلم المستهدفة (${toAr(DATA.syllabus.clos.length)})</summary>
             <div class="ms-acc-body">
@@ -1301,7 +1497,7 @@
               <article class="ms-masalah-block" id="ms-m-${mid}">
                 ${renderSharhMarkup(mid, st.lens)}
                 ${renderLedgerSummary(mid)}
-                ${plate ? `<div class="ms-masalah-plate-slot">${buildPlateMarkup(plate.num, plate.title, plate.hostId)}</div>` : ""}
+                ${plate ? `<div class="ms-masalah-plate-slot">${buildPlateMarkup(plate.num, plate.title, plate.hostId, `${plate.hostId}Zoom`)}</div>` : ""}
                 ${sum && sum.enrich ? `
                   <details class="ms-acc">
                     <summary>إثراء مقارن: ${esc(sum.enrichTitle || "فائدة")}</summary>
@@ -1328,8 +1524,12 @@
 
       // Mount all 6 live StudioVisuals simulators ONCE (no jitter when answering self-tests!)
       mountVisual(document.getElementById("msStudySvg1"), "renderPuritySimulator", "الدائرة المنطقية للطهارة والحدث والنية");
+      const sz1 = document.getElementById("msStudyZoom1");
+      if (sz1) sz1.addEventListener("click", () => openVisualZoom("الدائرة المنطقية للطهارة والحدث والنية", "renderPuritySimulator"));
       Object.values(MASALAH_PLATES).forEach((p) => {
         mountVisual(document.getElementById(p.hostId), p.method, p.title, p.opts);
+        const zb = document.getElementById(`${p.hostId}Zoom`);
+        if (zb) zb.addEventListener("click", () => openVisualZoom(p.title, p.method, p.opts));
       });
 
       // Bind dotted notes to update the sticky marginalia rail at eye level

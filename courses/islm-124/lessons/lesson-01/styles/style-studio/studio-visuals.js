@@ -37,6 +37,8 @@
       ".sv-btn.amber.active { background: var(--amber); color: #1A1405; border-color: var(--amber); }",
       ".sv-btn.bad.active { background: var(--bad-ink); color: #fff; border-color: var(--bad-ink); }",
       ".sv-svg { display: block; width: 100%; height: auto; }",
+      ".sv-stage-wrap { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }",
+      ".sv-stage-wrap .sv-svg { max-width: 100%; max-height: 100%; width: 100%; height: auto; }",
       ".sv-svg .wave { animation: sv-wave-shift 3.8s linear infinite; }",
       ".sv-svg .wave.slow { animation-duration: 6.2s; }",
       ".sv-svg .rain { animation: sv-rain-fall 1.8s linear infinite; }",
@@ -99,13 +101,13 @@
     for (let y = s; y < h; y += s) {
       lines += '<line x1="0" y1="' + y + '" x2="' + w + '" y2="' + y + '" stroke="var(--line)" stroke-width="0.5" stroke-opacity="0.45"/>';
     }
-    const pillW = Math.max(290, title.length * 9.8 + 68);
+    const pillW = Math.min(w - 36, Math.max(320, Math.round(title.length * 10.6 + 76)));
     return (
       '<rect x="4" y="4" width="' + (w - 8) + '" height="' + (h - 8) + '" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="1.3"/>' +
-      '<g opacity="0.72">' + lines + "</g>" +
-      '<rect x="' + ((w - pillW) / 2) + '" y="14" width="' + pillW + '" height="30" rx="15" fill="var(--surface-2)" stroke="' + C_ROYAL + '" stroke-width="1.2"/>' +
-      '<text x="' + (w / 2) + '" y="34" text-anchor="middle" fill="var(--ink)" font-size="13.2" font-weight="700" font-family="' + FONT_UI + '">' + esc(title) + "</text>" +
-      (sub ? '<text x="' + (w / 2) + '" y="60" text-anchor="middle" fill="var(--ink-soft)" font-size="11" font-family="' + FONT_UI + '">' + esc(sub) + "</text>" : "")
+      '<g opacity="0.62">' + lines + "</g>" +
+      '<rect x="' + ((w - pillW) / 2) + '" y="14" width="' + pillW + '" height="34" rx="17" fill="var(--surface-2)" stroke="' + C_ROYAL + '" stroke-width="1.4"/>' +
+      '<text x="' + (w / 2) + '" y="36" text-anchor="middle" fill="var(--ink)" font-size="15.5" font-weight="700" font-family="' + FONT_UI + '">' + esc(title) + "</text>" +
+      (sub ? '<text x="' + (w / 2) + '" y="68" text-anchor="middle" fill="var(--ink-soft)" font-size="12.5" font-family="' + FONT_UI + '">' + esc(sub) + "</text>" : "")
     );
   }
 
@@ -246,57 +248,57 @@
       };
 
       const svg =
-        '<svg class="sv-svg" viewBox="0 0 860 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="دائرة منطقية تفاعلية للطهارة والنية">' +
+        '<svg class="sv-svg" viewBox="0 0 820 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="دائرة منطقية تفاعلية للطهارة والنية">' +
         "<defs>" +
         '<linearGradient id="' + p + 'on" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--teal)"/><stop offset="100%" stop-color="' + C_ROYAL + '"/></linearGradient>' +
         "</defs>" +
-        archGrid(860, 320, 36, "الدائرة المنطقية لأثر النية في الحدث والخبث", "يتتبّع المسار النشط كيف يفرق الفقه بين المأمورات (الحدث) والتروك (الخبث)") +
+        archGrid(820, 380, 40, "الدائرة المنطقية لأثر النية في الحدث والخبث", "يتتبّع المسار النشط كيف يفرق الفقه بين المأمورات (الحدث) والتروك (الخبث)") +
         /* مسارات التوصيل (من اليمين لليسار RTL) */
-        '<path class="' + (isHadath ? "flow" : "") + '" d="M684 176 L628 176 L628 134 L570 134" fill="none" stroke="' + wireTop + '" stroke-width="' + (isHadath ? "3.2" : "1.8") + '"/>' +
-        '<path class="' + (!isHadath ? "flow" : "") + '" d="M684 176 L628 176 L628 228 L570 228" fill="none" stroke="' + wireBot + '" stroke-width="' + (!isHadath ? "3.2" : "1.8") + '"/>' +
-        '<path class="' + (isHadath ? "flow" : "") + '" d="M402 134 L366 134 L366 176 L342 176" fill="none" stroke="' + wireTop + '" stroke-width="' + (isHadath ? "3.2" : "1.8") + '"/>' +
-        '<path class="' + (!isHadath ? "flow" : "") + '" d="M402 228 L366 228 L366 176 L342 176" fill="none" stroke="' + wireBot + '" stroke-width="' + (!isHadath ? "3.2" : "1.8") + '"/>' +
-        '<path class="flow" d="M210 176 L166 176" fill="none" stroke="var(--teal)" stroke-width="3.2"/>' +
+        '<path class="' + (isHadath ? "flow" : "") + '" d="M648 208 L602 208 L602 152 L556 152" fill="none" stroke="' + wireTop + '" stroke-width="' + (isHadath ? "3.6" : "2") + '"/>' +
+        '<path class="' + (!isHadath ? "flow" : "") + '" d="M648 208 L602 208 L602 264 L556 264" fill="none" stroke="' + wireBot + '" stroke-width="' + (!isHadath ? "3.6" : "2") + '"/>' +
+        '<path class="' + (isHadath ? "flow" : "") + '" d="M380 152 L352 152 L352 208 L328 208" fill="none" stroke="' + wireTop + '" stroke-width="' + (isHadath ? "3.6" : "2") + '"/>' +
+        '<path class="' + (!isHadath ? "flow" : "") + '" d="M380 264 L352 264 L352 208 L328 208" fill="none" stroke="' + wireBot + '" stroke-width="' + (!isHadath ? "3.6" : "2") + '"/>' +
+        '<path class="flow" d="M188 208 L156 208" fill="none" stroke="var(--teal)" stroke-width="3.6"/>' +
         /* عقدة المدخل */
-        '<circle cx="684" cy="176" r="4" fill="' + C_ROYAL + '"/>' +
-        '<circle cx="570" cy="134" r="4" fill="' + wireTop + '"/><circle cx="570" cy="228" r="4" fill="' + wireBot + '"/>' +
-        '<circle cx="402" cy="134" r="4" fill="' + wireTop + '"/><circle cx="402" cy="228" r="4" fill="' + wireBot + '"/>' +
-        '<circle cx="342" cy="176" r="4" fill="' + niyyahColor + '"/><circle cx="210" cy="176" r="4" fill="var(--teal)"/>' +
-        '<circle cx="166" cy="176" r="4" fill="var(--teal)"/>' +
+        '<circle cx="648" cy="208" r="5" fill="' + C_ROYAL + '"/>' +
+        '<circle cx="556" cy="152" r="5" fill="' + wireTop + '"/><circle cx="556" cy="264" r="5" fill="' + wireBot + '"/>' +
+        '<circle cx="380" cy="152" r="5" fill="' + wireTop + '"/><circle cx="380" cy="264" r="5" fill="' + wireBot + '"/>' +
+        '<circle cx="328" cy="208" r="5" fill="' + niyyahColor + '"/><circle cx="188" cy="208" r="5" fill="var(--teal)"/>' +
+        '<circle cx="156" cy="208" r="5" fill="var(--teal)"/>' +
         '<g class="svg-hot" data-hot="input" tabindex="0" role="button" aria-label="مدخل السيناريو">' +
-        '<rect class="sv-hot-ring" x="684" y="132" width="144" height="88" rx="14" fill="var(--surface-2)" stroke="' + C_ROYAL + '" stroke-width="2"/>' +
-        '<circle cx="808" cy="150" r="5" fill="var(--teal)"/>' +
-        '<text x="756" y="164" text-anchor="middle" fill="' + C_ROYAL + '" font-size="11" font-weight="700" font-family="' + FONT_UI + '">المدخل</text>' +
-        '<text x="756" y="186" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="700" font-family="' + FONT_UI + '">' + esc(sc.label) + "</text>" +
-        '<text x="756" y="206" text-anchor="middle" fill="var(--ink-soft)" font-size="9.8" font-family="' + FONT_UI + '">' + (sc.hasNiyyah ? "مع قصد" : "بلا قصد") + "</text>" +
+        '<rect class="sv-hot-ring" x="648" y="148" width="146" height="120" rx="14" fill="var(--surface-2)" stroke="' + C_ROYAL + '" stroke-width="2.2"/>' +
+        '<circle cx="774" cy="168" r="6" fill="var(--teal)"/>' +
+        '<text x="721" y="182" text-anchor="middle" fill="' + C_ROYAL + '" font-size="13" font-weight="700" font-family="' + FONT_UI + '">المدخل</text>' +
+        '<text x="721" y="212" text-anchor="middle" fill="var(--ink)" font-size="14.5" font-weight="700" font-family="' + FONT_UI + '">' + esc(sc.label) + "</text>" +
+        '<text x="721" y="242" text-anchor="middle" fill="var(--ink-soft)" font-size="12.5" font-family="' + FONT_UI + '">' + (sc.hasNiyyah ? "مع قصد" : "بلا قصد") + "</text>" +
         "</g>" +
         /* بوابة التصنيف (حدث / خبث) */
         '<g class="svg-hot" data-hot="gate1" tabindex="0" role="button" aria-label="بوابة نوع الطهارة">' +
-        '<rect class="sv-hot-ring" x="402" y="102" width="168" height="62" rx="12" fill="' + (isHadath ? "var(--ok-bg, var(--surface-2))" : "var(--surface)") + '" stroke="' + wireTop + '" stroke-width="' + (isHadath ? "2.4" : "1.4") + '"/>' +
-        '<text x="486" y="128" text-anchor="middle" fill="' + (isHadath ? "var(--teal)" : "var(--ink-soft)") + '" font-size="12.5" font-weight="700" font-family="' + FONT_UI + '">طهارة الحدث</text>' +
-        '<text x="486" y="148" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="' + FONT_UI + '">مأمورات (حكمية)</text>' +
-        '<rect x="402" y="196" width="168" height="62" rx="12" fill="' + (!isHadath ? "var(--surface-2)" : "var(--surface)") + '" stroke="' + wireBot + '" stroke-width="' + (!isHadath ? "2.4" : "1.4") + '"/>' +
-        '<text x="486" y="222" text-anchor="middle" fill="' + (!isHadath ? C_ROYAL : "var(--ink-soft)") + '" font-size="12.5" font-weight="700" font-family="' + FONT_UI + '">طهارة الخبث</text>' +
-        '<text x="486" y="242" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="' + FONT_UI + '">تروك (حسية)</text>' +
+        '<rect class="sv-hot-ring" x="380" y="108" width="176" height="84" rx="14" fill="' + (isHadath ? "var(--ok-bg, var(--surface-2))" : "var(--surface)") + '" stroke="' + wireTop + '" stroke-width="' + (isHadath ? "2.6" : "1.5") + '"/>' +
+        '<text x="468" y="145" text-anchor="middle" fill="' + (isHadath ? "var(--teal)" : "var(--ink-soft)") + '" font-size="15.5" font-weight="700" font-family="' + FONT_UI + '">طهارة الحدث</text>' +
+        '<text x="468" y="172" text-anchor="middle" fill="var(--ink-soft)" font-size="12.8" font-family="' + FONT_UI + '">مأمورات (حكمية)</text>' +
+        '<rect class="sv-hot-ring" x="380" y="220" width="176" height="84" rx="14" fill="' + (!isHadath ? "var(--surface-2)" : "var(--surface)") + '" stroke="' + wireBot + '" stroke-width="' + (!isHadath ? "2.6" : "1.5") + '"/>' +
+        '<text x="468" y="257" text-anchor="middle" fill="' + (!isHadath ? C_ROYAL : "var(--ink-soft)") + '" font-size="15.5" font-weight="700" font-family="' + FONT_UI + '">طهارة الخبث</text>' +
+        '<text x="468" y="284" text-anchor="middle" fill="var(--ink-soft)" font-size="12.8" font-family="' + FONT_UI + '">تروك (حسية)</text>' +
         "</g>" +
         /* بوابة النية */
         '<g class="svg-hot" data-hot="gate2" tabindex="0" role="button" aria-label="بوابة شرط النية">' +
-        '<rect class="sv-hot-ring" x="210" y="128" width="132" height="96" rx="14" fill="var(--surface-2)" stroke="' + niyyahColor + '" stroke-width="2.2"/>' +
-        '<text x="276" y="156" text-anchor="middle" fill="' + niyyahColor + '" font-size="11.2" font-weight="700" font-family="' + FONT_UI + '">شرط النية</text>' +
-        pill(276, 184, sc.niyyahReq ? "مطلوبة ✓" : "غير مطلوبة", "var(--surface)", niyyahColor, niyyahColor, 11, 26) +
-        '<text x="276" y="212" text-anchor="middle" fill="var(--ink-soft)" font-size="10" font-family="' + FONT_UI + '">النية: ' + (sc.hasNiyyah ? "متحققة" : "مفقودة") + "</text>" +
+        '<rect class="sv-hot-ring" x="188" y="144" width="140" height="128" rx="14" fill="var(--surface-2)" stroke="' + niyyahColor + '" stroke-width="2.4"/>' +
+        '<text x="258" y="176" text-anchor="middle" fill="' + niyyahColor + '" font-size="13.8" font-weight="700" font-family="' + FONT_UI + '">شرط النية</text>' +
+        pill(258, 212, sc.niyyahReq ? "مطلوبة ✓" : "غير مطلوبة", "var(--surface)", niyyahColor, niyyahColor, 12.8, 28) +
+        '<text x="258" y="248" text-anchor="middle" fill="var(--ink-soft)" font-size="12.5" font-family="' + FONT_UI + '">النية: ' + (sc.hasNiyyah ? "متحققة" : "مفقودة") + "</text>" +
         "</g>" +
         /* المخرج النهائي */
         '<g class="svg-hot" data-hot="output" tabindex="0" role="button" aria-label="المخرج الشرعي">' +
-        '<rect class="sv-hot-ring" x="28" y="126" width="138" height="100" rx="14" fill="var(--ok-bg, var(--surface-2))" stroke="var(--teal)" stroke-width="2.5"/>' +
-        '<circle cx="97" cy="152" r="11" fill="var(--teal)" fill-opacity="0.2" stroke="var(--teal)" stroke-width="1.6"/>' +
-        '<path d="M92 152 l3.5 3.5 l6.5 -7" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"/>' +
-        '<text x="97" y="182" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="' + FONT_UI + '">المخرج: صحيح</text>' +
-        '<text x="97" y="202" text-anchor="middle" fill="var(--teal)" font-size="10.2" font-weight="700" font-family="' + FONT_UI + '">' + (isHadath ? "يرتفع الحدث" : "تزول النجاسة") + "</text>" +
+        '<rect class="sv-hot-ring" x="26" y="142" width="130" height="132" rx="14" fill="var(--ok-bg, var(--surface-2))" stroke="var(--teal)" stroke-width="2.6"/>' +
+        '<circle cx="91" cy="176" r="14" fill="var(--teal)" fill-opacity="0.2" stroke="var(--teal)" stroke-width="2"/>' +
+        '<path d="M84 176 l5 5 l9 -10" fill="none" stroke="var(--teal)" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<text x="91" y="216" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="700" font-family="' + FONT_UI + '">المخرج: صحيح</text>' +
+        '<text x="91" y="244" text-anchor="middle" fill="var(--teal)" font-size="12.8" font-weight="700" font-family="' + FONT_UI + '">' + (isHadath ? "يرتفع الحدث" : "تزول النجاسة") + "</text>" +
         "</g>" +
         /* شريط التوضيح السفلي */
-        '<rect x="28" y="274" width="800" height="30" rx="15" fill="var(--surface-2)" stroke="var(--line)"/>' +
-        '<text x="428" y="294" text-anchor="middle" fill="var(--ink)" font-size="11.8" font-weight="700" font-family="' + FONT_UI + '">' + esc(sc.output + " · " + sc.rule) + "</text>" +
+        '<rect x="26" y="324" width="768" height="38" rx="19" fill="var(--surface-2)" stroke="var(--line)"/>' +
+        '<text x="410" y="348" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">' + esc(sc.output + " · " + sc.rule) + "</text>" +
         "</svg>";
 
       const btns = Object.keys(SCENARIOS).map(function (k) {
@@ -306,7 +308,7 @@
       host.innerHTML =
         '<div class="sv-root"><div class="sv-shell">' +
         '<div class="sv-toolbar"><span class="sv-lbl">اختر سيناريو التشغيل:</span><div class="sv-group">' + btns + "</div></div>" +
-        svg +
+        '<div class="sv-stage-wrap">' + svg + "</div>" +
         '<div class="sv-readout" aria-live="polite"></div>' +
         "</div></div>";
 
@@ -355,7 +357,7 @@
       '<line class="rain d2" x1="392" y1="126" x2="387" y2="144" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"/>' +
       '<line class="rain d3" x1="416" y1="126" x2="411" y2="144" stroke="' + C_ROYAL + '" stroke-width="2.2" stroke-linecap="round"/>' +
       '<line class="rain d4" x1="440" y1="126" x2="435" y2="144" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"/>' +
-      pill(400, 160, "١. المطر", "var(--surface)", C_ROYAL, C_ROYAL, 11, 30) +
+      pill(400, 160, "١. المطر", "var(--surface)", C_ROYAL, C_ROYAL, 13.2, 30) +
       "</g>" +
       /* الثلج والبرد */
       '<g class="svg-hot" data-hot="snow" tabindex="0" role="button" aria-label="الثلج والبرد">' +
@@ -365,14 +367,14 @@
       '<circle class="rain d2" cx="668" cy="130" r="3" fill="none" stroke="var(--teal)" stroke-width="1.6"/>' +
       '<circle class="rain d3" cx="692" cy="134" r="3.4" fill="var(--amber)"/>' +
       '<circle class="rain d4" cx="716" cy="131" r="3" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.6"/>' +
-      pill(672, 160, "٢–٣. الثلج والبَرَد", "var(--surface)", "var(--teal)", "var(--ink)", 11, 30) +
+      pill(672, 160, "٢–٣. الثلج والبَرَد", "var(--surface)", "var(--teal)", "var(--ink)", 13, 30) +
       "</g>" +
       /* الجبل والعين */
       '<g class="svg-hot" data-hot="spring" tabindex="0" role="button" aria-label="العيون والينابيع">' +
       '<polygon class="sv-hot-ring" points="704,342 778,196 850,342" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.6"/>' +
       '<polygon points="753,245 778,196 803,245 786,238 778,247 768,238" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="1.2"/>' +
       '<circle cx="728" cy="290" r="7" fill="var(--teal)"/>' +
-      pill(776, 368, "٤. العيون", "var(--surface-2)", "var(--teal)", "var(--teal)", 11, 28) +
+      pill(776, 368, "٤. العيون", "var(--surface-2)", "var(--teal)", "var(--teal)", 13, 28) +
       "</g>" +
       /* النهر الجاري */
       '<g class="svg-hot" data-hot="river" tabindex="0" role="button" aria-label="الأنهار الجارية">' +
@@ -380,7 +382,7 @@
       '<path d="M686 286 C640 264, 570 318, 488 292" fill="none" stroke="var(--teal)" stroke-width="16" stroke-opacity="0.22" stroke-linecap="round"/>' +
       '<path class="flow" d="M686 286 C640 264, 570 318, 488 292" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round"/>' +
       '<path class="flow" d="M686 293 C640 271, 570 325, 488 299" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.5" stroke-linecap="round"/>' +
-      pill(587, 368, "٥. الأنهار (جارٍ)", "var(--surface-2)", "var(--teal)", "var(--ink)", 11, 28) +
+      pill(587, 368, "٥. الأنهار (جارٍ)", "var(--surface-2)", "var(--teal)", "var(--ink)", 12.8, 28) +
       "</g>" +
       /* البئر الارتوازية */
       '<g class="svg-hot" data-hot="well" tabindex="0" role="button" aria-label="الآبار الجوفية">' +
@@ -390,7 +392,7 @@
       '<g clip-path="url(#' + p + 'well-clip)">' +
       '<g class="wave"><path d="' + wavePath(366, 76, 288, 5, 346) + '" fill="url(#' + p + 'aq)"/><path d="' + wavePath(366, 76, 288, 5) + '" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.7"/></g>' +
       "</g>" +
-      pill(389, 368, "٦. الآبار", "var(--surface-2)", C_ROYAL, C_ROYAL, 11, 28) +
+      pill(389, 368, "٦. الآبار", "var(--surface-2)", C_ROYAL, C_ROYAL, 13, 28) +
       "</g>" +
       /* البحر والمحيط */
       '<g class="svg-hot" data-hot="sea" tabindex="0" role="button" aria-label="البحار والمحيطات">' +
@@ -400,16 +402,16 @@
       '<g class="wave"><path d="' + wavePath(30, 256, 274, 7, 346) + '" fill="url(#' + p + 'aq)"/><path d="' + wavePath(30, 256, 274, 7) + '" fill="none" stroke="' + C_ROYAL + '" stroke-width="2"/></g>' +
       '<g class="wave slow"><path d="' + wavePath(30, 256, 298, 5, 346) + '" fill="var(--teal)" fill-opacity="0.22"/></g>' +
       "</g>" +
-      pill(158, 368, "٧. البحار (مالح خِلقياً · طهور)", "var(--surface-2)", "var(--teal)", "var(--ink)", 10.5, 28) +
+      pill(158, 368, "٧. البحار (طهور)", "var(--surface-2)", "var(--teal)", "var(--ink)", 12.8, 30) +
       "</g>" +
       /* خط التغذية الجوفية */
       '<path class="flow" d="M442 322 L530 322" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.8" stroke-opacity="0.65"/>' +
       '<path class="flow" d="M286 322 L366 322" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.8" stroke-opacity="0.5"/>' +
       '<circle cx="110" cy="116" r="14" fill="var(--amber)" fill-opacity="0.24" stroke="var(--amber)" stroke-width="1.5"/>' +
-      '<text x="110" y="120" text-anchor="middle" fill="var(--amber)" font-size="9.5" font-weight="700" font-family="' + FONT_UI + '">تبخر</text>' +
+      '<text x="110" y="120" text-anchor="middle" fill="var(--amber)" font-size="11.5" font-weight="700" font-family="' + FONT_UI + '">تبخر</text>' +
       "</svg>";
 
-    host.innerHTML = '<div class="sv-root"><div class="sv-shell">' + svg + '<div class="sv-readout" aria-live="polite"></div></div></div>';
+    host.innerHTML = '<div class="sv-root"><div class="sv-shell"><div class="sv-stage-wrap">' + svg + '</div><div class="sv-readout" aria-live="polite"></div></div></div>';
     bindHotspots(host, INFO, host.querySelector(".sv-readout"), "rain");
   }
 
@@ -434,7 +436,7 @@
     function paint() {
       const activeIdx = step;
       const s = STEPS[activeIdx];
-      const coords = [664, 456, 248, 40];
+      const coords = [618, 424, 230, 36];
       const colors = ["var(--teal)", C_ROYAL, "var(--amber)", "var(--bad-ink)"];
 
       let nodesSvg = "";
@@ -445,34 +447,34 @@
         const c = colors[i];
         nodesSvg +=
           '<g class="svg-hot ' + (cur ? "is-selected" : "") + '" data-hot="' + st.key + '" data-pc-idx="' + i + '" tabindex="0" role="button" aria-label="' + esc(st.title) + '" opacity="' + (lit ? "1" : "0.35") + '">' +
-          '<rect class="sv-hot-ring" x="' + x + '" y="106" width="176" height="122" rx="14" fill="' + (cur ? "var(--ok-bg, var(--surface-2))" : "var(--surface-2)") + '" stroke="' + (cur ? c : lit ? c : "var(--line)") + '" stroke-width="' + (cur ? "2.8" : "1.5") + '"/>' +
-          '<rect x="' + x + '" y="106" width="176" height="8" rx="4" fill="' + c + '" fill-opacity="' + (lit ? "0.9" : "0.3") + '"/>' +
-          '<circle cx="' + (x + 150) + '" cy="134" r="12" fill="var(--surface)" stroke="' + c + '" stroke-width="1.4"/>' +
-          '<text x="' + (x + 150) + '" y="138" text-anchor="middle" fill="' + c + '" font-size="11.5" font-weight="700" font-family="' + FONT_UI + '">' + st.num + "</text>" +
-          '<text x="' + (x + 80) + '" y="164" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700" font-family="' + FONT_UI + '">' + esc(st.title) + "</text>" +
-          '<text x="' + (x + 88) + '" y="190" text-anchor="middle" fill="' + c + '" font-size="10.6" font-weight="700" font-family="' + FONT_UI + '">' + esc(st.sub) + "</text>" +
-          pill(x + 88, 212, st.tag, "var(--surface)", c, c, 9.6, 22) +
+          '<rect class="sv-hot-ring" x="' + x + '" y="106" width="166" height="170" rx="14" fill="' + (cur ? "var(--ok-bg, var(--surface-2))" : "var(--surface-2)") + '" stroke="' + (cur ? c : lit ? c : "var(--line)") + '" stroke-width="' + (cur ? "2.8" : "1.6") + '"/>' +
+          '<rect x="' + x + '" y="106" width="166" height="10" rx="4" fill="' + c + '" fill-opacity="' + (lit ? "0.9" : "0.3") + '"/>' +
+          '<circle cx="' + (x + 138) + '" cy="140" r="14" fill="var(--surface)" stroke="' + c + '" stroke-width="1.8"/>' +
+          '<text x="' + (x + 138) + '" y="145" text-anchor="middle" fill="' + c + '" font-size="14" font-weight="700" font-family="' + FONT_UI + '">' + st.num + "</text>" +
+          '<text x="' + (x + 74) + '" y="180" text-anchor="middle" fill="var(--ink)" font-size="14.5" font-weight="700" font-family="' + FONT_UI + '">' + esc(st.title) + "</text>" +
+          '<text x="' + (x + 83) + '" y="212" text-anchor="middle" fill="' + c + '" font-size="12.5" font-weight="700" font-family="' + FONT_UI + '">' + esc(st.sub) + "</text>" +
+          pill(x + 83, 248, st.tag, "var(--surface)", c, c, 12, 24) +
           "</g>";
 
         if (i < 3) {
           const x1 = x - 2;
-          const x2 = coords[i + 1] + 178;
+          const x2 = coords[i + 1] + 168;
           const flowOn = showAll || i < activeIdx;
           nodesSvg +=
-            '<path class="' + (flowOn ? "flow" : "") + '" d="M' + x1 + " 167 L" + (x2 + 6) + ' 167" fill="none" stroke="' + (flowOn ? colors[i + 1] : "var(--line)") + '" stroke-width="' + (flowOn ? "3" : "1.6") + '"/>' +
-            '<polygon points="' + x2 + ",167 " + (x2 + 9) + ",161 " + (x2 + 9) + ',173" fill="' + (flowOn ? colors[i + 1] : "var(--line)") + '"/>';
+            '<path class="' + (flowOn ? "flow" : "") + '" d="M' + x1 + " 191 L" + (x2 + 6) + ' 191" fill="none" stroke="' + (flowOn ? colors[i + 1] : "var(--line)") + '" stroke-width="' + (flowOn ? "3.4" : "1.8") + '"/>' +
+            '<polygon points="' + x2 + ",191 " + (x2 + 10) + ",184 " + (x2 + 10) + ',198" fill="' + (flowOn ? colors[i + 1] : "var(--line)") + '"/>';
         }
       });
 
       const svg =
-        '<svg class="sv-svg" viewBox="0 0 880 286" preserveAspectRatio="xMidYMid meet" role="img" aria-label="دائرة الاستدلال الأصولي للمسألة الثانية">' +
+        '<svg class="sv-svg" viewBox="0 0 820 350" preserveAspectRatio="xMidYMid meet" role="img" aria-label="دائرة الاستدلال الأصولي للمسألة الثانية">' +
         "<defs>" +
         '<linearGradient id="' + p + 'rail" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--teal)"/><stop offset="100%" stop-color="' + C_ROYAL + '"/></linearGradient>' +
         "</defs>" +
-        archGrid(880, 286, 40, "دائرة الاستدلال الأصولي (م٢): لماذا لا يجزئ غير الماء؟", "اتبع تدفّق الحجة من النص القرآني إلى القياس الفقهي") +
-        '<line x1="40" y1="252" x2="840" y2="252" stroke="url(#' + p + 'rail)" stroke-width="2" stroke-opacity="0.45"/>' +
+        archGrid(820, 350, 40, "دائرة الاستدلال الأصولي (م٢): لماذا لا يجزئ غير الماء؟", "اتبع تدفّق الحجة من النص القرآني إلى القياس الفقهي") +
+        '<line x1="36" y1="302" x2="784" y2="302" stroke="url(#' + p + 'rail)" stroke-width="2.4" stroke-opacity="0.5"/>' +
         nodesSvg +
-        '<text x="440" y="272" text-anchor="middle" fill="var(--ink-soft)" font-size="11" font-family="' + FONT_UI + '">الخطوة النشطة: ' + (activeIdx + 1) + " من 4 · اضغط على أي عقدة أو استخدم الأزرار أعلاه</text>" +
+        '<text x="410" y="328" text-anchor="middle" fill="var(--ink-soft)" font-size="13" font-family="' + FONT_UI + '">الخطوة النشطة: ' + (activeIdx + 1) + " من 4 · اضغط على أي عقدة أو استخدم الأزرار أعلاه</text>" +
         "</svg>";
 
       host.innerHTML =
@@ -484,7 +486,7 @@
         '<button type="button" class="sv-btn active" data-pc-act="next">التالي</button>' +
         '<button type="button" class="sv-btn teal ' + (showAll ? "active" : "") + '" data-pc-act="all">عرض الكل</button>' +
         "</div></div>" +
-        svg +
+        '<div class="sv-stage-wrap">' + svg + "</div>" +
         '<div class="sv-readout" aria-live="polite">' +
         '<div class="sv-readout-head"><span class="sv-readout-title">' + esc(s.title + " — " + s.sub) + '</span><span class="sv-chip">' + esc(s.tag) + "</span></div>" +
         '<div class="sv-readout-body">' + esc(s.body) + "</div>" +
@@ -616,8 +618,8 @@
         '<rect class="sv-hot-ring" x="638" y="168" width="212" height="58" rx="10" fill="var(--surface-2)" stroke="' + (flowing ? "var(--teal)" : "var(--line)") + '" stroke-width="' + (flowing ? "2.4" : "1.4") + '"/>' +
         '<path d="M620 197 h30" stroke="' + (flowing ? "var(--teal)" : "var(--line)") + '" stroke-width="10"/>' +
         '<path class="' + (flowing ? "flow" : "") + '" d="M820 197 L632 197" fill="none" stroke="' + (flowing ? "var(--teal)" : "var(--ink-soft)") + '" stroke-width="3" stroke-opacity="' + (flowing ? "1" : "0.35") + '"/>' +
-        '<text x="744" y="185" text-anchor="middle" fill="' + (flowing ? "var(--teal)" : "var(--ink-soft)") + '" font-size="11.5" font-weight="700" font-family="' + FONT_UI + '">' + (flowing ? "تدفق نشط: ماء جارٍ" : "تدفق متوقف: ماء راكد") + "</text>" +
-        '<text x="744" y="214" text-anchor="middle" fill="var(--ink-soft)" font-size="10.2" font-family="' + FONT_UI + '">أنبوب التغذية</text>' +
+        '<text x="744" y="185" text-anchor="middle" fill="' + (flowing ? "var(--teal)" : "var(--ink-soft)") + '" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">' + (flowing ? "تدفق نشط: ماء جارٍ" : "تدفق متوقف: ماء راكد") + "</text>" +
+        '<text x="744" y="216" text-anchor="middle" fill="var(--ink-soft)" font-size="12.2" font-family="' + FONT_UI + '">أنبوب التغذية</text>' +
         "</g>" +
         /* جسم الخزان */
         '<g class="svg-hot" data-hot="tank" tabindex="0" role="button" aria-label="حجم الماء في الخزان">' +
@@ -646,31 +648,31 @@
         '<line x1="238" y1="' + y160 + '" x2="254" y2="' + y160 + '" stroke="var(--amber)" stroke-width="1.6"/>' +
         '<line x1="240" y1="' + Math.round(tankY + tankH - (100 / maxL) * (tankH - 16)) + '" x2="252" y2="' + Math.round(tankY + tankH - (100 / maxL) * (tankH - 16)) + '" stroke="var(--line)" stroke-width="1.1"/>' +
         '<line x1="238" y1="' + (tankY + tankH) + '" x2="252" y2="' + (tankY + tankH) + '" stroke="var(--ink-soft)" stroke-width="1.3"/>' +
-        '<text x="234" y="' + (tankY + 12) + '" text-anchor="end" fill="var(--ink-soft)" font-size="10" font-family="' + FONT_UI + '">500L</text>' +
-        '<text x="234" y="' + (y270 + 4) + '" text-anchor="end" fill="var(--amber)" font-size="10" font-weight="700" font-family="' + FONT_UI + '">270L</text>' +
-        '<text x="234" y="' + (y160 + 4) + '" text-anchor="end" fill="var(--amber)" font-size="10" font-weight="700" font-family="' + FONT_UI + '">160L</text>' +
-        '<text x="234" y="' + (tankY + tankH) + '" text-anchor="end" fill="var(--ink-soft)" font-size="10" font-family="' + FONT_UI + '">0L</text>' +
+        '<text x="232" y="' + (tankY + 12) + '" direction="ltr" text-anchor="end" fill="var(--ink-soft)" font-size="12" font-weight="700" font-family="' + FONT_UI + '">500L</text>' +
+        '<text x="232" y="' + (y270 + 4) + '" direction="ltr" text-anchor="end" fill="var(--amber)" font-size="12.2" font-weight="700" font-family="' + FONT_UI + '">270L</text>' +
+        '<text x="232" y="' + (y160 + 4) + '" direction="ltr" text-anchor="end" fill="var(--amber)" font-size="12.2" font-weight="700" font-family="' + FONT_UI + '">160L</text>' +
+        '<text x="232" y="' + (tankY + tankH) + '" direction="ltr" text-anchor="end" fill="var(--ink-soft)" font-size="12" font-weight="700" font-family="' + FONT_UI + '">0L</text>' +
         "</g>" +
         /* خط نطاق القلتين */
         '<g class="svg-hot" data-hot="band" tabindex="0" role="button" aria-label="نطاق القلتين">' +
         '<line x1="' + tankX + '" y1="' + y270 + '" x2="' + (tankX + tankW) + '" y2="' + y270 + '" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="6 4"/>' +
         '<line x1="' + tankX + '" y1="' + y160 + '" x2="' + (tankX + tankW) + '" y2="' + y160 + '" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="6 4"/>' +
-        pill(tankX + tankW / 2, Math.round((y160 + y270) / 2), "نطاق القلتين (١٦٠–٢٧٠ لتر)", "var(--surface)", "var(--amber)", "var(--ink)", 10.2, 26) +
+        pill(tankX + tankW / 2, Math.round((y160 + y270) / 2), "نطاق القلتين (١٦٠–٢٧٠ لتر)", "var(--surface)", "var(--amber)", "var(--ink)", 12.2, 28) +
         "</g>" +
         /* لوحة القراءة اليسرى (النجاسة والحجم) */
         '<g class="svg-hot" data-hot="imp" tabindex="0" role="button" aria-label="مؤشر النجاسة والأوصاف">' +
         '<rect class="sv-hot-ring" x="30" y="106" width="164" height="170" rx="12" fill="var(--surface-2)" stroke="' + v.waterColor + '" stroke-width="2"/>' +
-        '<text x="112" y="134" text-anchor="middle" fill="var(--ink-soft)" font-size="11" font-weight="700" font-family="' + FONT_UI + '">القراءة الحية</text>' +
-        '<text x="112" y="168" text-anchor="middle" fill="' + v.waterColor + '" font-size="24" font-weight="700" font-family="' + FONT_UI + '">' + liters + 'L</text>' +
-        '<text x="112" y="190" text-anchor="middle" fill="var(--ink-soft)" font-size="11" font-family="' + FONT_UI + '">≈ ' + v.bottles + " قارورة (١٩ لتر)</text>" +
-        pill(112, 224, v.status, "var(--surface)", v.waterColor, v.waterColor, 10.5, 24) +
+        '<text x="112" y="134" text-anchor="middle" fill="var(--ink-soft)" font-size="13" font-weight="700" font-family="' + FONT_UI + '">القراءة الحية</text>' +
+        '<text x="112" y="168" text-anchor="middle" fill="' + v.waterColor + '" font-size="28" font-weight="700" font-family="' + FONT_UI + '">' + liters + 'L</text>' +
+        '<text x="112" y="192" text-anchor="middle" fill="var(--ink-soft)" font-size="12" font-family="' + FONT_UI + '">≈ ' + v.bottles + " قارورة</text>" +
+        pill(112, 224, v.status, "var(--surface)", v.waterColor, v.waterColor, 12, 24) +
         (impurity !== "clean"
           ? '<path class="rain" d="M112 242 c4 5 6 8 6 10 a6 6 0 1 1 -12 0 c0 -2 2 -5 6 -10 Z" fill="' + (impurity === "changed" ? "var(--bad-ink)" : "var(--amber)") + '"/>'
-          : '<text x="112" y="256" text-anchor="middle" fill="var(--teal)" font-size="11" font-weight="700" font-family="' + FONT_UI + '">لا مخالطة</text>') +
+          : '<text x="112" y="256" text-anchor="middle" fill="var(--teal)" font-size="12.5" font-weight="700" font-family="' + FONT_UI + '">لا مخالطة</text>') +
         "</g>" +
         /* شريط سفلي */
-        '<rect x="30" y="344" width="820" height="32" rx="16" fill="var(--surface-2)" stroke="var(--line)"/>' +
-        '<text x="440" y="365" text-anchor="middle" fill="var(--ink)" font-size="11.8" font-weight="700" font-family="' + FONT_UI + '">الوضع الحالي: ' + liters + " لتر · " + (flowing ? "جارٍ" : "راكد") + " · " + (impurity === "clean" ? "نقي" : impurity === "touch" ? "ملاقاة بلا تغيّر" : "تغيّر وصف") + " — " + esc(v.status) + "</text>" +
+        '<rect x="30" y="344" width="820" height="34" rx="17" fill="var(--surface-2)" stroke="var(--line)"/>' +
+        '<text x="440" y="366" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">الوضع الحالي: ' + liters + " لتر · " + (flowing ? "جارٍ" : "راكد") + " · " + (impurity === "clean" ? "نقي" : impurity === "touch" ? "ملاقاة بلا تغيّر" : "تغيّر وصف") + " — " + esc(v.status) + "</text>" +
         "</svg>";
 
       const presets = [50, 160, 220, 270, 450].map(function (val) {
@@ -695,7 +697,7 @@
         '<button type="button" class="sv-btn amber ' + (impurity === "touch" ? "active" : "") + '" data-qt-imp="touch">ملاقاة بلا تغيّر</button>' +
         '<button type="button" class="sv-btn bad ' + (impurity === "changed" ? "active" : "") + '" data-qt-imp="changed">تغيّر وصف</button></div>' +
         "</div>" +
-        svg +
+        '<div class="sv-stage-wrap">' + svg + "</div>" +
         '<div class="sv-matrix">' +
         '<div class="sv-card ' + v.hanbali.cls + '"><strong>' + esc(v.hanbali.title) + "</strong>" + esc(v.hanbali.text) + "</div>" +
         '<div class="sv-card ' + v.second.cls + '"><strong>' + esc(v.second.title) + "</strong>" + esc(v.second.text) + "</div>" +
@@ -748,11 +750,11 @@
     function paint() {
       const sub = SUBSTANCES[active];
       const dotsCoords = [
-        [360, 224], [412, 240], [456, 218], [386, 256], [434, 260], [478, 248], [344, 252]
+        [330, 244], [382, 260], [426, 238], [356, 276], [404, 280], [448, 268], [314, 272]
       ];
       let dotsSvg = "";
       for (let i = 0; i < sub.dots; i++) {
-        dotsSvg += '<circle cx="' + dotsCoords[i][0] + '" cy="' + dotsCoords[i][1] + '" r="' + (3.2 + (i % 2)) + '" fill="' + sub.color + '" fill-opacity="0.58"/>';
+        dotsSvg += '<circle cx="' + dotsCoords[i][0] + '" cy="' + dotsCoords[i][1] + '" r="' + (3.8 + (i % 2)) + '" fill="' + sub.color + '" fill-opacity="0.62"/>';
       }
 
       const HOT = {
@@ -763,54 +765,54 @@
       };
 
       const svg =
-        '<svg class="sv-svg" viewBox="0 0 860 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="مختبر مزج الأواني الحي للمسألة السابعة">' +
+        '<svg class="sv-svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="مختبر مزج الأواني الحي للمسألة السابعة">' +
         "<defs>" +
-        '<clipPath id="' + p + 'beaker-clip"><rect x="314" y="156" width="212" height="148" rx="14"/></clipPath>' +
-        '<linearGradient id="' + p + 'mix" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + sub.color + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + sub.color + '" stop-opacity="0.62"/></linearGradient>' +
+        '<clipPath id="' + p + 'beaker-clip"><rect x="284" y="168" width="212" height="162" rx="14"/></clipPath>' +
+        '<linearGradient id="' + p + 'mix" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + sub.color + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + sub.color + '" stop-opacity="0.64"/></linearGradient>' +
         "</defs>" +
-        archGrid(860, 360, 40, "مختبر مزج السوائل (المسألة ٧): ما يسلب الطهورية؟", "اختر المادة المضافة وشاهد تحوّل الإناء والمؤشر والحكم الفقهي فوراً") +
+        archGrid(800, 400, 40, "مختبر مزج السوائل (المسألة ٧): ما يسلب الطهورية؟", "اختر المادة المضافة وشاهد تحوّل الإناء والمؤشر والحكم الفقهي فوراً") +
         /* أنبوب الإضافة العلوي */
         '<g class="svg-hot" data-hot="pipette" tabindex="0" role="button" aria-label="أنبوب الإضافة">' +
-        '<rect class="sv-hot-ring" x="394" y="74" width="52" height="44" rx="8" fill="var(--surface-2)" stroke="' + sub.color + '" stroke-width="1.8"/>' +
-        '<polygon points="410,118 430,118 424,132 416,132" fill="' + sub.color + '" fill-opacity="0.65"/>' +
-        '<line class="flow" x1="420" y1="132" x2="420" y2="206" stroke="' + sub.color + '" stroke-width="3.6"/>' +
-        pill(548, 96, sub.label, "var(--surface)", sub.color, "var(--ink)", 11.2, 28) +
+        '<rect class="sv-hot-ring" x="364" y="84" width="52" height="46" rx="8" fill="var(--surface-2)" stroke="' + sub.color + '" stroke-width="2"/>' +
+        '<polygon points="380,130 400,130 394,144 386,144" fill="' + sub.color + '" fill-opacity="0.7"/>' +
+        '<line class="flow" x1="390" y1="144" x2="390" y2="218" stroke="' + sub.color + '" stroke-width="4"/>' +
+        pill(526, 108, sub.label, "var(--surface)", sub.color, "var(--ink)", 13.2, 30) +
         "</g>" +
         /* الإناء الزجاجي المعايَر */
         '<g class="svg-hot" data-hot="beaker" tabindex="0" role="button" aria-label="إناء المزج">' +
-        '<rect class="sv-hot-ring" x="314" y="156" width="212" height="148" rx="14" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="2.2" stroke-opacity="0.5"/>' +
+        '<rect class="sv-hot-ring" x="284" y="168" width="212" height="162" rx="14" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="2.4" stroke-opacity="0.5"/>' +
         '<g clip-path="url(#' + p + 'beaker-clip)">' +
         '<g class="wave">' +
-        '<path d="' + wavePath(314, 212, 198, sub.amp, 312) + '" fill="url(#' + p + 'mix)"/>' +
-        '<path d="' + wavePath(314, 212, 198, sub.amp) + '" fill="none" stroke="' + sub.color + '" stroke-width="2.2"/>' +
+        '<path d="' + wavePath(284, 212, 218, sub.amp, 338) + '" fill="url(#' + p + 'mix)"/>' +
+        '<path d="' + wavePath(284, 212, 218, sub.amp) + '" fill="none" stroke="' + sub.color + '" stroke-width="2.4"/>' +
         "</g>" +
         dotsSvg +
         "</g>" +
-        '<rect x="314" y="156" width="212" height="148" rx="14" fill="none" stroke="var(--ink)" stroke-width="2" stroke-opacity="0.45"/>' +
+        '<rect x="284" y="168" width="212" height="162" rx="14" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-opacity="0.45"/>' +
         /* خطوط تدرج */
-        '<line x1="318" y1="186" x2="334" y2="186" stroke="var(--ink-soft)" stroke-width="1.2"/>' +
-        '<line x1="318" y1="226" x2="334" y2="226" stroke="var(--ink-soft)" stroke-width="1.2"/>' +
-        '<line x1="318" y1="266" x2="334" y2="266" stroke="var(--ink-soft)" stroke-width="1.2"/>' +
+        '<line x1="288" y1="202" x2="306" y2="202" stroke="var(--ink-soft)" stroke-width="1.4"/>' +
+        '<line x1="288" y1="244" x2="306" y2="244" stroke="var(--ink-soft)" stroke-width="1.4"/>' +
+        '<line x1="288" y1="286" x2="306" y2="286" stroke="var(--ink-soft)" stroke-width="1.4"/>' +
         "</g>" +
         /* مؤشر الطهورية يمين الإناء */
         '<g class="svg-hot" data-hot="meter" tabindex="0" role="button" aria-label="مؤشر بقاء الطهورية">' +
-        '<rect class="sv-hot-ring" x="598" y="138" width="222" height="166" rx="12" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>' +
-        '<text x="709" y="168" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700" font-family="' + FONT_UI + '">مؤشر بقاء الاسم المطلق</text>' +
-        '<rect x="626" y="190" width="166" height="22" rx="11" fill="var(--surface)" stroke="var(--line)"/>' +
-        '<rect x="628" y="192" width="' + Math.round(1.62 * sub.meter) + '" height="18" rx="9" fill="' + sub.color + '" fill-opacity="0.82"/>' +
-        '<text x="709" y="242" text-anchor="middle" fill="' + sub.color + '" font-size="22" font-weight="700" font-family="' + FONT_UI + '">' + sub.meter + '%</text>' +
-        '<text x="709" y="274" text-anchor="middle" fill="var(--ink-soft)" font-size="10.8" font-family="' + FONT_UI + '">(مؤشر تعليمي توضيحي)</text>' +
+        '<rect class="sv-hot-ring" x="536" y="150" width="234" height="180" rx="12" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/>' +
+        '<text x="653" y="186" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="700" font-family="' + FONT_UI + '">مؤشر بقاء الاسم المطلق</text>' +
+        '<rect x="564" y="210" width="178" height="24" rx="12" fill="var(--surface)" stroke="var(--line)"/>' +
+        '<rect x="566" y="212" width="' + Math.round(1.74 * sub.meter) + '" height="20" rx="10" fill="' + sub.color + '" fill-opacity="0.86"/>' +
+        '<text x="653" y="272" text-anchor="middle" fill="' + sub.color + '" font-size="28" font-weight="700" font-family="' + FONT_UI + '">' + sub.meter + '%</text>' +
+        '<text x="653" y="304" text-anchor="middle" fill="var(--ink-soft)" font-size="12.5" font-family="' + FONT_UI + '">(مؤشر تعليمي توضيحي)</text>' +
         "</g>" +
         /* بطاقة الحكم يسار الإناء */
         '<g class="svg-hot" data-hot="stamp" tabindex="0" role="button" aria-label="بطاقة الحكم الشرعي">' +
-        '<rect class="sv-hot-ring" x="40" y="138" width="224" height="166" rx="12" fill="var(--surface-2)" stroke="' + sub.color + '" stroke-width="2"/>' +
-        '<text x="152" y="172" text-anchor="middle" fill="var(--ink-soft)" font-size="11.5" font-weight="700" font-family="' + FONT_UI + '">الحكم الشرعي</text>' +
-        pill(152, 208, sub.status, "var(--surface)", sub.color, sub.color, 11, 24) +
-        '<text x="152" y="250" text-anchor="middle" fill="var(--ink)" font-size="11.2" font-weight="700" font-family="' + FONT_UI + '">المادة: ' + esc(sub.label) + "</text>" +
-        '<text x="152" y="276" text-anchor="middle" fill="var(--ink-soft)" font-size="10" font-family="' + FONT_UI + '">الضابط: بقاء الاسم المطلق</text>' +
+        '<rect class="sv-hot-ring" x="30" y="150" width="222" height="180" rx="12" fill="var(--surface-2)" stroke="' + sub.color + '" stroke-width="2.2"/>' +
+        '<text x="141" y="186" text-anchor="middle" fill="var(--ink-soft)" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">الحكم الشرعي</text>' +
+        pill(141, 226, sub.status, "var(--surface)", sub.color, sub.color, 13, 28) +
+        '<text x="141" y="274" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">المادة: ' + esc(sub.label) + "</text>" +
+        '<text x="141" y="302" text-anchor="middle" fill="var(--ink-soft)" font-size="12.2" font-family="' + FONT_UI + '">الضابط: بقاء الاسم المطلق</text>' +
         "</g>" +
-        '<rect x="40" y="318" width="780" height="28" rx="14" fill="var(--surface-2)" stroke="var(--line)"/>' +
-        '<text x="430" y="337" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="' + FONT_UI + '">' + esc(sub.meta) + "</text>" +
+        '<rect x="30" y="346" width="740" height="36" rx="18" fill="var(--surface-2)" stroke="var(--line)"/>' +
+        '<text x="400" y="370" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">' + esc(sub.meta) + "</text>" +
         "</svg>";
 
       const btns = Object.keys(SUBSTANCES).map(function (k) {
@@ -822,7 +824,7 @@
       host.innerHTML =
         '<div class="sv-root"><div class="sv-shell">' +
         '<div class="sv-toolbar"><span class="sv-lbl">أضف مادةً للماء:</span><div class="sv-group">' + btns + "</div></div>" +
-        svg +
+        '<div class="sv-stage-wrap">' + svg + "</div>" +
         '<div class="sv-readout" aria-live="polite"></div>' +
         "</div></div>";
 
@@ -836,25 +838,108 @@
   }
 
   /* ========================================================================
-     6. renderDoubtGarmentEngine(host): محرك الشك وحاسبة الثياب (م٨–م١٢)
+     6. renderDoubtGarmentEngine(host, opts): محرك الشك وحاسبة الثياب (م٨–م١٢)
+        v16.0: لوحات متجهة كاملة بنسبة 640×440 واضحة للبروجكتر من آخر القاعة
+        مع دعم opts.embedded لإزالة التبويبات المكررة داخل شاشة العرض
      ======================================================================== */
   function renderDoubtGarmentEngine(host, opts) {
     if (!host) return;
     injectStyles();
     const p = uid("sv-dg");
     const cfg = opts && typeof opts === "object" ? opts : {};
+    const embedded = Boolean(cfg.embedded);
 
     const MODES = {
-      m8: { tab: "م٨ الشك", title: "الشك في الطهارة والبناء على اليقين", rule: "اليقين لا يزول بالشك", body: "إذا شك في طهارة الماء أو الثوب ونجاسته، بنى على اليقين السابق؛ والأصل بقاء ما كان على ما كان.", meta: "متن العمدة (م٨): بنى على اليقين" },
-      m9: { tab: "م٩ خفاء الموضع", title: "خفاء موضع النجاسة", rule: "يغسل ما يتيقن به غسلها", body: "إن علم نجاسة جزء من الثوب وخفي موضعه، غسل ما يتيقن به إزالتها ولو عمَّ الغسلُ الثوبَ كله.", meta: "متن العمدة (م٩): غسل ما يتيقن به غسلها" },
-      m10: { tab: "م١٠ طهور بنجس", title: "اشتباه طهور بنجس عند عدم غيرهما", rule: "يتركهما ويتيمم", body: "لا يجوز التحري على المذهب إذا اشتبه ماء طهور بنجس؛ بل يتركهما وينتقل للتيمم لعدم التيقن من طهارة أحدهما.", meta: "تنبيه: تجيز رواية أخرى التحري عند غلبة الظن" },
-      m11: { tab: "م١١ طهور بطاهر", title: "اشتباه طهور بطاهر غير مطهر", rule: "يتوضأ من كل واحدٍ منهما", body: "يتوضأ وضوءاً كاملاً من الإناء الأول ثم من الثاني؛ لأنه لا نجاسة هنا، فيحصل اليقين بالوضوء بالطهور.", meta: "متن العمدة (م١١): توضأ من كل واحد منهما" },
-      m12: { tab: "م١٢ اشتباه الثياب", title: "اشتباه الثياب الطاهرة بالنجسة", rule: "صلاة بعدد النجس + ١", body: "يصلي في كل ثوب صلاةً بعدد النجس ويزيد صلاةً واحدةً ليوقن أن إحدى صلواته في ثوب طاهر.", meta: "اختيار الجمهور وابن تيمية: التحري إن أمكن وغلب على الظن" }
+      m8: { tab: "م٨ الشك", title: "م٨: الشك في الطهارة والبناء على اليقين", rule: "اليقين لا يزول بالشك", body: "إذا شك في طهارة الماء أو الثوب ونجاسته، بنى على اليقين السابق؛ والأصل بقاء ما كان على ما كان.", meta: "متن العمدة (م٨): بنى على اليقين" },
+      m9: { tab: "م٩ خفاء الموضع", title: "م٩: خفاء موضع النجاسة في الثوب", rule: "يغسل ما يتيقن به غسلها", body: "إن علم نجاسة جزء من الثوب وخفي موضعه، غسل ما يتيقن به إزالتها ولو عمَّ الغسلُ الثوبَ كله.", meta: "متن العمدة (م٩): غسل ما يتيقن به غسلها" },
+      m10: { tab: "م١٠ طهور بنجس", title: "م١٠: اشتباه طهور بنجس عند عدم غيرهما", rule: "يتركهما ويتيمم", body: "لا يجوز التحري على المذهب إذا اشتبه ماء طهور بنجس؛ بل يتركهما وينتقل للتيمم لعدم التيقن من طهارة أحدهما.", meta: "تنبيه: تجيز رواية أخرى التحري عند غلبة الظن" },
+      m11: { tab: "م١١ طهور بطاهر", title: "م١١: اشتباه طهور بطاهر غير مطهر", rule: "يتوضأ من كل واحدٍ منهما", body: "يتوضأ وضوءاً كاملاً من الإناء الأول ثم من الثاني؛ لأنه لا نجاسة هنا، فيحصل اليقين بالوضوء بالطهور.", meta: "متن العمدة (م١١): توضأ من كل واحد منهما" },
+      m12: { tab: "م١٢ اشتباه الثياب", title: "م١٢: اشتباه الثياب الطاهرة بالنجسة", rule: "صلاة بعدد النجس + ١", body: "يصلي في كل ثوب صلاةً بعدد النجس ويزيد صلاةً واحدةً ليوقن أن إحدى صلواته في ثوب طاهر.", meta: "اختيار الجمهور وابن تيمية: التحري إن أمكن وغلب على الظن" }
     };
 
+    const modeKeys = ["m8", "m9", "m10", "m11", "m12"];
     let mode = (cfg.initialMode && MODES[cfg.initialMode]) ? cfg.initialMode : "m12";
     let totalG = typeof cfg.total === "number" ? Math.max(2, Math.min(6, Math.round(cfg.total))) : 4;
     let impureG = typeof cfg.impure === "number" ? Math.max(1, Math.min(Math.max(1, totalG - 1), Math.round(cfg.impure))) : 1;
+
+    /* Helper: sculpted water vessel with clipped 80px-cycle animated wave */
+    function drawVessel(x, y, w, h, clipId, strokeC, gradId, labelTop, labelSub, badgeTxt, badgeC) {
+      const innerX = x + 6, innerY = y + Math.round(h * 0.34), innerW = w - 12, innerH = Math.round(h * 0.61);
+      const waveY = innerY + 12;
+      const cx = x + w / 2;
+      return (
+        '<defs>' +
+        '<clipPath id="' + clipId + '"><rect x="' + innerX + '" y="' + innerY + '" width="' + innerW + '" height="' + innerH + '" rx="14"/></clipPath>' +
+        '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + strokeC + '" stop-opacity="0.34"/>' +
+        '<stop offset="100%" stop-color="' + strokeC + '" stop-opacity="0.72"/>' +
+        '</linearGradient>' +
+        '</defs>' +
+        /* عنق الإناء وفوهته */
+        '<path d="M' + (cx - 28) + ' ' + y + ' h56 v14 l18 16 v12 h-92 v-12 l18 -16 Z" fill="var(--surface-2)" stroke="' + strokeC + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<ellipse cx="' + cx + '" cy="' + y + '" rx="28" ry="6" fill="var(--surface)" stroke="' + strokeC + '" stroke-width="2.2"/>' +
+        /* جسم الإناء الزجاجي */
+        '<rect x="' + x + '" y="' + (y + 34) + '" width="' + w + '" height="' + (h - 34) + '" rx="22" fill="var(--surface)" stroke="' + strokeC + '" stroke-width="2.8"/>' +
+        /* لمعة الزجاج */
+        '<path d="M' + (x + 14) + ' ' + (y + 58) + ' v' + (h - 88) + '" stroke="var(--surface)" stroke-width="4" stroke-opacity="0.45" stroke-linecap="round"/>' +
+        /* السائل المتحرك المقصوص بدقة داخل الإناء */
+        '<g clip-path="url(#' + clipId + ')">' +
+        '<g class="wave">' +
+        '<path d="' + wavePath(innerX, innerW, waveY, 6, innerY + innerH + 14) + '" fill="url(#' + gradId + ')"/>' +
+        '<path d="' + wavePath(innerX, innerW, waveY, 6) + '" fill="none" stroke="' + strokeC + '" stroke-width="2.4"/>' +
+        '</g>' +
+        '<g class="wave slow">' +
+        '<path d="' + wavePath(innerX, innerW, waveY + 26, 4, innerY + innerH + 14) + '" fill="' + strokeC + '" fill-opacity="0.2"/>' +
+        '</g>' +
+        '</g>' +
+        /* خطوط المعايرة */
+        '<line x1="' + (x + 8) + '" y1="' + (innerY + 34) + '" x2="' + (x + 22) + '" y2="' + (innerY + 34) + '" stroke="' + strokeC + '" stroke-width="1.6" stroke-opacity="0.55"/>' +
+        '<line x1="' + (x + 8) + '" y1="' + (innerY + 62) + '" x2="' + (x + 18) + '" y2="' + (innerY + 62) + '" stroke="' + strokeC + '" stroke-width="1.4" stroke-opacity="0.45"/>' +
+        /* إعادة رسم الإطار الأنيق */
+        '<rect x="' + x + '" y="' + (y + 34) + '" width="' + w + '" height="' + (h - 34) + '" rx="22" fill="none" stroke="' + strokeC + '" stroke-width="2.6"/>' +
+        /* شارة الاستفهام أو الرقم فوق الفوهة بمسافة مريحة */
+        '<circle cx="' + cx + '" cy="' + (y - 24) + '" r="16" fill="var(--surface)" stroke="' + badgeC + '" stroke-width="2.5"/>' +
+        '<text x="' + cx + '" y="' + (y - 18) + '" text-anchor="middle" fill="' + badgeC + '" font-size="17" font-weight="700" font-family="' + FONT_UI + '">' + esc(badgeTxt) + '</text>' +
+        /* نصوص عالية الوضوح داخل الإناء */
+        '<text x="' + cx + '" y="' + (innerY + Math.round(innerH * 0.56)) + '" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="700" font-family="' + FONT_UI + '">' + esc(labelTop) + '</text>' +
+        '<text x="' + cx + '" y="' + (innerY + Math.round(innerH * 0.78)) + '" text-anchor="middle" fill="var(--ink-soft)" font-size="13.2" font-weight="600" font-family="' + FONT_UI + '">' + esc(labelSub) + '</text>'
+      );
+    }
+
+    /* Helper: sculpted Arabic thobe (robe silhouette) */
+    function drawThobe(cx, topY, scale, fillC, strokeC, centerText, subBadge, isAlert) {
+      const s = scale || 1;
+      const wCol = 28 * s;
+      const x = cx;
+      return (
+        '<g transform="translate(' + x + ',' + topY + ')">' +
+        /* علّاقة */
+        '<path d="M0 0 a7 7 0 0 1 7 -7 a7 7 0 0 1 7 7" fill="none" stroke="var(--amber)" stroke-width="2.2" transform="translate(-7,2)"/>' +
+        '<path d="M-' + (22 * s) + ' ' + (18 * s) + ' L0 ' + (4 * s) + ' L' + (22 * s) + ' ' + (18 * s) + '" fill="none" stroke="var(--amber)" stroke-width="2.4" stroke-linecap="round"/>' +
+        /* جسم الثوب العربي */
+        '<path d="M-' + (wCol * 0.55) + ' ' + (16 * s) +
+        ' Q0 ' + (27 * s) + ' ' + (wCol * 0.55) + ' ' + (16 * s) +
+        ' L' + (34 * s) + ' ' + (24 * s) +
+        ' L' + (56 * s) + ' ' + (54 * s) +
+        ' L' + (40 * s) + ' ' + (68 * s) +
+        ' L' + (26 * s) + ' ' + (50 * s) +
+        ' L' + (32 * s) + ' ' + (142 * s) +
+        ' Q0 ' + (150 * s) + ' -' + (32 * s) + ' ' + (142 * s) +
+        ' L-' + (26 * s) + ' ' + (50 * s) +
+        ' L-' + (40 * s) + ' ' + (68 * s) +
+        ' L-' + (56 * s) + ' ' + (54 * s) +
+        ' L-' + (34 * s) + ' ' + (24 * s) + ' Z" fill="' + fillC + '" stroke="' + strokeC + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        /* الياقة وجيب الصدر */
+        '<line x1="0" y1="' + (24 * s) + '" x2="0" y2="' + (56 * s) + '" stroke="' + strokeC + '" stroke-width="2" stroke-opacity="0.7"/>' +
+        '<path d="M-' + (16 * s) + ' ' + (140 * s) + ' Q-' + (14 * s) + ' ' + (108 * s) + ' -' + (16 * s) + ' ' + (92 * s) + '" fill="none" stroke="' + strokeC + '" stroke-width="1.2" stroke-opacity="0.3"/>' +
+        '<path d="M' + (16 * s) + ' ' + (140 * s) + ' Q' + (14 * s) + ' ' + (108 * s) + ' ' + (16 * s) + ' ' + (92 * s) + '" fill="none" stroke="' + strokeC + '" stroke-width="1.2" stroke-opacity="0.3"/>' +
+        (centerText
+          ? '<text x="0" y="' + (96 * s) + '" text-anchor="middle" fill="' + (isAlert ? "var(--bad-ink)" : strokeC) + '" font-size="' + Math.round(28 * s) + '" font-weight="700" font-family="' + FONT_UI + '">' + esc(centerText) + '</text>'
+          : '') +
+        (subBadge ? pill(0, Math.round(168 * s), subBadge, "var(--surface)", strokeC, strokeC, 13, 22) : '') +
+        '</g>'
+      );
+    }
 
     function paint() {
       if (impureG >= totalG) impureG = totalG - 1;
@@ -862,150 +947,190 @@
       const prayers = impureG + 1;
       const m = MODES[mode];
 
-      /* شريط المسائل الخمس العلوي */
-      const modeKeys = ["m8", "m9", "m10", "m11", "m12"];
-      let topRail = "";
-      modeKeys.forEach(function (mk, idx) {
-        const x = 708 - idx * 168;
-        const sel = mk === mode;
-        const c = mk === "m10" ? "var(--bad-ink)" : mk === "m11" ? C_ROYAL : mk === "m12" ? "var(--amber)" : "var(--teal)";
-        topRail +=
-          '<g class="svg-hot ' + (sel ? "is-selected" : "") + '" data-hot="' + mk + '" data-dg-key="' + mk + '" tabindex="0" role="button" aria-label="' + esc(MODES[mk].tab) + '">' +
-          '<rect class="sv-hot-ring" x="' + x + '" y="76" width="152" height="58" rx="10" fill="' + (sel ? "var(--ok-bg, var(--surface-2))" : "var(--surface-2)") + '" stroke="' + (sel ? c : "var(--line)") + '" stroke-width="' + (sel ? "2.6" : "1.3") + '"/>' +
-          '<text x="' + (x + 76) + '" y="101" text-anchor="middle" fill="' + c + '" font-size="11.5" font-weight="700" font-family="' + FONT_UI + '">' + esc(MODES[mk].tab) + "</text>" +
-          '<text x="' + (x + 76) + '" y="121" text-anchor="middle" fill="var(--ink-soft)" font-size="9.8" font-family="' + FONT_UI + '">' + esc(MODES[mk].rule) + "</text>" +
-          "</g>";
-      });
+      let sceneSvg = "";
+      let bannerText = "";
+      let bannerColor = "var(--teal)";
 
-      /* لوحة العرض الديناميكية حسب المسألة */
-      let stageSvg = "";
-      if (mode === "m12") {
-        const gap = 18;
-        const wG = 86;
-        const rowW = totalG * wG + (totalG - 1) * gap;
-        const sx = (880 - rowW) / 2;
-        stageSvg +=
-          '<rect x="34" y="154" width="812" height="196" rx="14" fill="var(--surface-2)" stroke="var(--amber)" stroke-width="1.6"/>' +
-          '<text x="440" y="182" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">الصلوات المطلوبة (نجس + ١): ' + impureG + " + 1 = " + prayers + " صلوات</text>" +
-          '<line x1="76" y1="202" x2="804" y2="202" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 4"/>' +
-          '<circle cx="76" cy="202" r="4" fill="var(--amber)"/><circle cx="804" cy="202" r="4" fill="var(--amber)"/>' +
-          '<line x1="76" y1="194" x2="76" y2="210" stroke="var(--amber)" stroke-width="1.5"/><line x1="804" y1="194" x2="804" y2="210" stroke="var(--amber)" stroke-width="1.5"/>';
-        for (let i = 0; i < totalG; i++) {
-          const gx = sx + i * (wG + gap);
-          const req = i < prayers;
-          const gc = req ? "var(--teal)" : "var(--ink-soft)";
-          const gf = req ? "var(--ok-bg, var(--surface))" : "var(--surface)";
-          stageSvg +=
-            '<g transform="translate(' + gx + ',208)">' +
-            '<path d="M43 0 a4 4 0 0 1 0 8" fill="none" stroke="var(--amber)" stroke-width="1.5"/>' +
-            '<path d="M24 14 l10 -8 h18 l10 8 l14 16 l-11 9 l-8 -9 v48 h-28 v-48 l-8 9 l-11 -9 Z" fill="' + gf + '" stroke="' + gc + '" stroke-width="2"/>' +
-            '<circle cx="43" cy="68" r="2.4" fill="' + gc + '" fill-opacity="0.5"/>' +
-            '<text x="43" y="50" text-anchor="middle" fill="' + gc + '" font-size="15" font-weight="700" font-family="' + FONT_UI + '">' + (i + 1) + "</text>" +
-            pill(43, 102, req ? "صلِّ فيه ✓" : "غير لازم", "var(--surface)", gc, gc, 10.2, 20) +
-            "</g>";
-        }
-      } else if (mode === "m8") {
-        stageSvg +=
-          '<rect x="34" y="154" width="812" height="196" rx="14" fill="var(--surface-2)" stroke="var(--teal)" stroke-width="1.6"/>' +
-          '<rect x="412" y="294" width="56" height="12" rx="4" fill="var(--teal)" fill-opacity="0.25" stroke="var(--teal)" stroke-width="1.4"/>' +
-          '<line x1="440" y1="184" x2="440" y2="294" stroke="var(--teal)" stroke-width="3"/>' +
-          '<circle cx="440" cy="184" r="6" fill="var(--surface)" stroke="var(--teal)" stroke-width="2"/>' +
-          '<line x1="250" y1="216" x2="630" y2="216" stroke="var(--ink)" stroke-width="3"/>' +
-          '<circle cx="250" cy="216" r="4" fill="var(--amber)"/><circle cx="630" cy="216" r="4" fill="var(--teal)"/>' +
-          '<line x1="250" y1="216" x2="250" y2="232" stroke="var(--amber)" stroke-width="1.8"/>' +
-          '<line x1="630" y1="216" x2="630" y2="220" stroke="var(--teal)" stroke-width="1.8"/>' +
-          '<line x1="80" y1="196" x2="140" y2="196" stroke="var(--line)" stroke-dasharray="4 3"/>' +
-          '<line x1="740" y1="196" x2="800" y2="196" stroke="var(--line)" stroke-dasharray="4 3"/>' +
-          '<rect x="550" y="220" width="160" height="70" rx="12" fill="var(--ok-bg, var(--surface))" stroke="var(--teal)" stroke-width="2"/>' +
-          '<text x="630" y="248" text-anchor="middle" fill="var(--teal)" font-size="14" font-weight="700" font-family="' + FONT_UI + '">اليقين (ثابت)</text>' +
-          '<text x="630" y="272" text-anchor="middle" fill="var(--ink-soft)" font-size="11" font-family="' + FONT_UI + '">يُبنى عليه الحكم</text>' +
-          '<rect x="170" y="232" width="160" height="60" rx="12" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="5 3"/>' +
-          '<text x="250" y="258" text-anchor="middle" fill="var(--amber)" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">الشك (طارئ)</text>' +
-          '<text x="250" y="278" text-anchor="middle" fill="var(--ink-soft)" font-size="10.8" font-family="' + FONT_UI + '">لا يرفع اليقين</text>' +
-          pill(440, 326, "القاعدة: اليقين لا يزول بالشك", "var(--surface)", "var(--teal)", "var(--teal)", 11.5, 34);
+      if (mode === "m8") {
+        /* م٨: ميزان معماري منحوت (اليقين ثابت أثقل vs الشك طارئ أخف) */
+        bannerText = "القاعدة: اليقين لا يزول بالشك — يُبنى على اليقين السابق";
+        bannerColor = "var(--teal)";
+        sceneSvg =
+          /* قاعدة الميزان وعموده */
+          '<ellipse cx="320" cy="340" rx="108" ry="14" fill="var(--teal)" fill-opacity="0.14"/>' +
+          '<path d="M250 338 L272 316 H368 L390 338 Z" fill="var(--surface-2)" stroke="var(--teal)" stroke-width="2.6" stroke-linejoin="round"/>' +
+          '<rect x="309" y="138" width="22" height="178" rx="6" fill="var(--surface-2)" stroke="var(--teal)" stroke-width="2.6"/>' +
+          '<circle cx="320" cy="138" r="16" fill="var(--surface)" stroke="var(--teal)" stroke-width="3"/>' +
+          '<circle cx="320" cy="138" r="6" fill="var(--teal)"/>' +
+          /* ذراع الميزان المائلة نحو اليقين (اليمين أثقل وأنزل) */
+          '<line x1="146" y1="126" x2="494" y2="176" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>' +
+          '<circle cx="146" cy="126" r="8" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.8"/>' +
+          '<circle cx="494" cy="176" r="8" fill="var(--surface)" stroke="var(--teal)" stroke-width="2.8"/>' +
+          /* سلاسل الكفة اليمنى (اليقين) */
+          '<line x1="494" y1="176" x2="424" y2="234" stroke="var(--teal)" stroke-width="2.4"/>' +
+          '<line x1="494" y1="176" x2="564" y2="234" stroke="var(--teal)" stroke-width="2.4"/>' +
+          /* كتلة اليقين الثقيلة الثابتة مع درع ✓ */
+          '<path d="M402 234 h184 a14 14 0 0 1 14 14 v62 a14 14 0 0 1 -14 14 h-184 a14 14 0 0 1 -14 -14 v-62 a14 14 0 0 1 14 -14 Z" fill="var(--ok-bg, var(--surface-2))" stroke="var(--teal)" stroke-width="3"/>' +
+          '<path d="M494 202 l20 8 v14 c0 12 -9 21 -20 25 c-11 -4 -20 -13 -20 -25 v-14 Z" fill="var(--teal)" stroke="var(--surface)" stroke-width="2"/>' +
+          '<path d="M486 223 l6 6 l11 -12" fill="none" stroke="var(--surface)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<text x="494" y="274" text-anchor="middle" fill="var(--teal)" font-size="18" font-weight="700" font-family="' + FONT_UI + '">اليقين (ثابت)</text>' +
+          '<text x="494" y="302" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="' + FONT_UI + '">الأصل الذي يُبنى عليه</text>' +
+          /* سلاسل الكفة اليسرى (الشك) مرسومة خلف السحابة */
+          '<line x1="146" y1="126" x2="86" y2="196" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"/>' +
+          '<line x1="146" y1="126" x2="206" y2="196" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"/>' +
+          /* سحابة الشك الطارئ الخفيفة */
+          '<path d="M72 246 h148 a26 26 0 0 0 2 -52 a34 34 0 0 0 -64 -10 a28 28 0 0 0 -54 14 a24 24 0 0 0 -32 48 Z" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.6" stroke-dasharray="7 4"/>' +
+          '<circle cx="146" cy="144" r="15" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.4"/>' +
+          '<text x="146" y="151" text-anchor="middle" fill="var(--amber)" font-size="18" font-weight="700" font-family="' + FONT_UI + '">؟</text>' +
+          '<text x="146" y="209" text-anchor="middle" fill="var(--amber)" font-size="17" font-weight="700" font-family="' + FONT_UI + '">الشك (طارئ)</text>' +
+          '<text x="146" y="233" text-anchor="middle" fill="var(--ink-soft)" font-size="13.2" font-weight="600" font-family="' + FONT_UI + '">لا يرفع اليقين</text>' +
+          /* سهم منع الانزياح من الشك إلى اليقين */
+          '<path class="flow" d="M236 226 Q320 264 388 264" fill="none" stroke="var(--bad-ink)" stroke-width="2.6" stroke-opacity="0.7"/>' +
+          '<circle cx="298" cy="248" r="15" fill="var(--surface)" stroke="var(--bad-ink)" stroke-width="2.4"/>' +
+          '<path d="M291 241 l14 14 M305 241 l-14 14" stroke="var(--bad-ink)" stroke-width="2.6" stroke-linecap="round"/>';
       } else if (mode === "m9") {
-        stageSvg +=
-          '<rect x="34" y="154" width="812" height="196" rx="14" fill="var(--surface-2)" stroke="var(--amber)" stroke-width="1.6"/>' +
-          '<rect x="330" y="176" width="220" height="128" rx="10" fill="var(--surface)" stroke="var(--amber)" stroke-width="2"/>' +
-          '<rect x="334" y="242" width="104" height="58" rx="6" fill="var(--bad-ink)" fill-opacity="0.12" stroke="var(--bad-ink)" stroke-dasharray="3 2"/>' +
-          '<line x1="440" y1="176" x2="440" y2="304" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 4"/>' +
-          '<line x1="330" y1="240" x2="550" y2="240" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 4"/>' +
-          '<circle cx="170" cy="236" r="24" fill="var(--surface)" stroke="var(--amber)" stroke-width="2"/>' +
-          '<circle cx="170" cy="236" r="10" fill="none" stroke="var(--amber)" stroke-dasharray="3 2"/>' +
-          '<line x1="188" y1="254" x2="206" y2="272" stroke="var(--amber)" stroke-width="3" stroke-linecap="round"/>' +
-          '<path class="flow" d="M214 236 L326 236" fill="none" stroke="var(--amber)" stroke-width="2.2"/>' +
-          '<circle cx="696" cy="236" r="24" fill="var(--ok-bg, var(--surface))" stroke="var(--teal)" stroke-width="2"/>' +
-          '<path d="M686 236 l7 7 l14 -14" fill="none" stroke="var(--teal)" stroke-width="2.4" stroke-linecap="round"/>' +
-          '<path class="flow" d="M554 236 L666 236" fill="none" stroke="var(--teal)" stroke-width="2.2"/>' +
-          '<text x="495" y="212" text-anchor="middle" fill="var(--teal)" font-size="12" font-weight="700" font-family="' + FONT_UI + '">مربع ١</text>' +
-          '<text x="385" y="212" text-anchor="middle" fill="var(--teal)" font-size="12" font-weight="700" font-family="' + FONT_UI + '">مربع ٢</text>' +
-          '<text x="495" y="276" text-anchor="middle" fill="var(--teal)" font-size="12" font-weight="700" font-family="' + FONT_UI + '">مربع ٣</text>' +
-          '<text x="385" y="276" text-anchor="middle" fill="var(--bad-ink)" font-size="12" font-weight="700" font-family="' + FONT_UI + '">؟ موضع محتمل</text>' +
-          pill(440, 326, "يغسل ما يتيقن به غسل النجاسة (ولو الثوب كله)", "var(--surface)", "var(--amber)", "var(--ink)", 11, 30);
+        /* م٩: ثوب عربي مفصّل + شبكة فحص + عدسة مكبّرة + تيار ماء طهور */
+        bannerText = "الحكم: يغسل ما يتيقن به غسل النجاسة (ولو عمَّ الثوب كله)";
+        bannerColor = "var(--amber)";
+        sceneSvg =
+          /* تيار ماء طهور على اليسار مع قطرات متحركة .rain */
+          '<g>' +
+          '<path d="M40 120 h110 a18 18 0 0 0 -2 -34 a22 22 0 0 0 -46 -4 a18 18 0 0 0 -36 10 a14 14 0 0 0 -26 28 Z" fill="var(--surface-2)" stroke="var(--teal)" stroke-width="2.4"/>' +
+          '<line class="rain" x1="68" y1="130" x2="62" y2="162" stroke="var(--teal)" stroke-width="3" stroke-linecap="round"/>' +
+          '<line class="rain d2" x1="94" y1="128" x2="88" y2="164" stroke="' + C_ROYAL + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<line class="rain d3" x1="120" y1="130" x2="114" y2="162" stroke="var(--teal)" stroke-width="3" stroke-linecap="round"/>' +
+          '<text x="95" y="109" text-anchor="middle" fill="var(--teal)" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">ماء طهور</text>' +
+          '<path class="flow" d="M142 198 L242 224" fill="none" stroke="var(--teal)" stroke-width="3.6"/>' +
+          '<polygon points="246,225 232,216 230,229" fill="var(--teal)"/>' +
+          '<circle cx="95" cy="264" r="38" fill="var(--ok-bg, var(--surface-2))" stroke="var(--teal)" stroke-width="2.8"/>' +
+          '<path d="M80 264 l11 11 l20 -22" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<text x="95" y="324" text-anchor="middle" fill="var(--teal)" font-size="14" font-weight="700" font-family="' + FONT_UI + '">طهارة بيقين</text>' +
+          '</g>' +
+          /* الثوب العربي الكبير في المنتصف */
+          drawThobe(320, 96, 1.55, "var(--surface)", "var(--amber)", "", "") +
+          /* شبكة الفحص فوق بدن الثوب */
+          '<rect x="272" y="190" width="96" height="114" rx="8" fill="var(--surface)" fill-opacity="0.35" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 3"/>' +
+          '<line x1="320" y1="190" x2="320" y2="304" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="5 3"/>' +
+          '<line x1="272" y1="247" x2="368" y2="247" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="5 3"/>' +
+          /* البقعة المشتبهة */
+          '<rect x="275" y="250" width="42" height="51" rx="5" fill="var(--bad-ink)" fill-opacity="0.22" stroke="var(--bad-ink)" stroke-width="2"/>' +
+          '<text x="296" y="282" text-anchor="middle" fill="var(--bad-ink)" font-size="22" font-weight="700" font-family="' + FONT_UI + '">؟</text>' +
+          '<text x="344" y="224" text-anchor="middle" fill="var(--teal)" font-size="14" font-weight="700" font-family="' + FONT_UI + '">✓</text>' +
+          '<text x="296" y="224" text-anchor="middle" fill="var(--teal)" font-size="14" font-weight="700" font-family="' + FONT_UI + '">✓</text>' +
+          '<text x="344" y="281" text-anchor="middle" fill="var(--teal)" font-size="14" font-weight="700" font-family="' + FONT_UI + '">✓</text>' +
+          pill(320, 354, "موضع النجاسة خفيّ ومحتمل", "var(--surface)", "var(--bad-ink)", "var(--bad-ink)", 13.5, 28) +
+          /* عدسة الفحص الكبيرة على اليمين */
+          '<g>' +
+          '<path class="flow" d="M472 224 L376 250" fill="none" stroke="var(--amber)" stroke-width="3.2"/>' +
+          '<polygon points="370,252 384,242 387,255" fill="var(--amber)"/>' +
+          '<circle cx="526" cy="202" r="46" fill="var(--surface-2)" stroke="var(--amber)" stroke-width="3.5"/>' +
+          '<circle cx="526" cy="202" r="34" fill="var(--surface)" stroke="var(--bad-ink)" stroke-width="2" stroke-dasharray="4 3"/>' +
+          '<circle cx="526" cy="202" r="14" fill="var(--bad-ink)" fill-opacity="0.24"/>' +
+          '<text x="526" y="209" text-anchor="middle" fill="var(--bad-ink)" font-size="22" font-weight="700" font-family="' + FONT_UI + '">؟</text>' +
+          '<line x1="559" y1="236" x2="594" y2="274" stroke="var(--amber)" stroke-width="10" stroke-linecap="round"/>' +
+          '<text x="526" y="302" text-anchor="middle" fill="var(--amber)" font-size="14.5" font-weight="700" font-family="' + FONT_UI + '">فحص الموضع</text>' +
+          '<text x="526" y="324" text-anchor="middle" fill="var(--ink-soft)" font-size="12.8" font-family="' + FONT_UI + '">لا يُجزئ الشك</text>' +
+          '</g>';
       } else if (mode === "m10") {
-        stageSvg +=
-          '<rect x="34" y="154" width="812" height="196" rx="14" fill="var(--surface-2)" stroke="var(--bad-ink)" stroke-width="1.6"/>' +
-          '<rect x="560" y="190" width="120" height="92" rx="10" fill="var(--surface)" stroke="var(--teal)" stroke-width="2"/>' +
-          '<line x1="572" y1="184" x2="668" y2="184" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"/>' +
-          '<line x1="566" y1="226" x2="674" y2="226" stroke="var(--teal)" stroke-width="1.4" stroke-dasharray="4 3"/>' +
-          '<text x="620" y="246" text-anchor="middle" fill="var(--teal)" font-size="13" font-weight="700" font-family="' + FONT_UI + '">إناء أ (؟)</text>' +
-          '<rect x="380" y="190" width="120" height="92" rx="10" fill="var(--surface)" stroke="var(--bad-ink)" stroke-width="2"/>' +
-          '<line x1="392" y1="184" x2="488" y2="184" stroke="var(--bad-ink)" stroke-width="2.2" stroke-linecap="round"/>' +
-          '<line x1="386" y1="226" x2="494" y2="226" stroke="var(--bad-ink)" stroke-width="1.4" stroke-dasharray="4 3"/>' +
-          '<text x="440" y="246" text-anchor="middle" fill="var(--bad-ink)" font-size="13" font-weight="700" font-family="' + FONT_UI + '">إناء ب (؟)</text>' +
-          '<circle cx="530" cy="236" r="14" fill="var(--surface)" stroke="var(--bad-ink)" stroke-width="1.4"/>' +
-          '<text x="530" y="241" text-anchor="middle" fill="var(--bad-ink)" font-size="13" font-weight="700" font-family="' + FONT_UI + '">≠</text>' +
-          '<path class="flow" d="M372 236 L264 236" fill="none" stroke="var(--bad-ink)" stroke-width="3"/>' +
-          '<polygon points="260,236 270,230 270,242" fill="var(--bad-ink)"/>' +
-          '<rect x="116" y="190" width="144" height="92" rx="12" fill="var(--surface)" stroke="var(--amber)" stroke-width="2"/>' +
-          '<line x1="142" y1="268" x2="234" y2="268" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 3"/>' +
-          '<text x="188" y="232" text-anchor="middle" fill="var(--amber)" font-size="14" font-weight="700" font-family="' + FONT_UI + '">التيمم</text>' +
-          '<text x="188" y="256" text-anchor="middle" fill="var(--ink-soft)" font-size="11" font-family="' + FONT_UI + '">ترك الإناءين معاً</text>' +
-          pill(440, 326, "المذهب: يتركهما ويتيمم لعدم التيقن", "var(--surface)", "var(--bad-ink)", "var(--bad-ink)", 11.2, 30);
+        /* م١٠: إناءان منحوتان بمياه متحركة مقصوصة + علامة ≠ + صحن الصعيد الطيب للتيمم */
+        bannerText = "المذهب: يترك الإناءين معاً ويتيمم لعدم التيقن من طهارة أحدهما";
+        bannerColor = "var(--bad-ink)";
+        sceneSvg =
+          drawVessel(446, 122, 148, 178, p + "m10a", "var(--teal)", p + "m10ga", "إناء أ", "طهور أو نجس", "؟", "var(--teal)") +
+          drawVessel(258, 122, 148, 178, p + "m10b", "var(--bad-ink)", p + "m10gb", "إناء ب", "طهور أو نجس", "؟", "var(--bad-ink)") +
+          /* علامة ≠ بين الإناءين */
+          '<circle cx="426" cy="228" r="21" fill="var(--surface)" stroke="var(--bad-ink)" stroke-width="2.6"/>' +
+          '<text x="426" y="236" text-anchor="middle" fill="var(--bad-ink)" font-size="22" font-weight="700" font-family="' + FONT_UI + '">≠</text>' +
+          /* قوس ترك الإناءين */
+          '<path d="M268 318 Q426 350 584 318" fill="none" stroke="var(--bad-ink)" stroke-width="2.4" stroke-dasharray="6 4"/>' +
+          pill(426, 336, "لا يجوز التحري على المذهب", "var(--surface)", "var(--bad-ink)", "var(--bad-ink)", 13.5, 28) +
+          /* سهم متحرك إلى التيمم */
+          '<path class="flow" d="M248 228 L194 228" fill="none" stroke="var(--bad-ink)" stroke-width="4"/>' +
+          '<polygon points="186,228 202,218 202,238" fill="var(--bad-ink)"/>' +
+          /* صحن الصعيد الطيب / التيمم المنحوت */
+          '<g>' +
+          '<rect x="28" y="132" width="152" height="196" rx="18" fill="var(--surface-2)" stroke="var(--amber)" stroke-width="2.8"/>' +
+          '<ellipse cx="104" cy="224" rx="54" ry="18" fill="var(--amber)" fill-opacity="0.2" stroke="var(--amber)" stroke-width="2.2"/>' +
+          '<path d="M52 224 Q104 170 156 224 Z" fill="var(--amber)" fill-opacity="0.32" stroke="var(--amber)" stroke-width="2.2"/>' +
+          '<circle cx="88" cy="212" r="2.8" fill="var(--amber)"/><circle cx="106" cy="204" r="2.5" fill="var(--amber)"/>' +
+          '<circle cx="122" cy="214" r="2.8" fill="var(--amber)"/><circle cx="98" cy="220" r="2.2" fill="var(--amber)"/>' +
+          '<circle cx="114" cy="222" r="2.2" fill="var(--amber)"/><circle cx="78" cy="222" r="2" fill="var(--amber)"/>' +
+          '<path class="rain" d="M90 162 l0 14 M104 156 l0 16 M118 162 l0 14" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<text x="104" y="274" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700" font-family="' + FONT_UI + '">التيمم</text>' +
+          '<text x="104" y="300" text-anchor="middle" fill="var(--amber)" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">بصعيد طيب</text>' +
+          '</g>';
+      } else if (mode === "m11") {
+        /* م١١: إناءان طاهران بمياه متحركة → مسارا وضوء متتابعان → وضوء بيقين ✓ */
+        bannerText = "الحكم: لا يتيمم — بل يتوضأ من كل واحدٍ منهما ليوقن بالطهارة";
+        bannerColor = C_ROYAL;
+        sceneSvg =
+          drawVessel(446, 122, 148, 178, p + "m11a", "var(--teal)", p + "m11ga", "إناء ١", "وضوء كامل أولاً", "١", "var(--teal)") +
+          drawVessel(258, 122, 148, 178, p + "m11b", C_ROYAL, p + "m11gb", "إناء ٢", "وضوء كامل ثانياً", "٢", C_ROYAL) +
+          /* علامة + بين الإناءين */
+          '<circle cx="426" cy="228" r="21" fill="var(--surface)" stroke="var(--teal)" stroke-width="2.6"/>' +
+          '<text x="426" y="236" text-anchor="middle" fill="var(--teal)" font-size="24" font-weight="700" font-family="' + FONT_UI + '">+</text>' +
+          /* قوس تأكيد عدم النجاسة */
+          '<path d="M268 318 Q426 350 584 318" fill="none" stroke="var(--teal)" stroke-width="2.4" stroke-dasharray="6 4"/>' +
+          pill(426, 336, "لا نجاسة هنا — كلاهما طاهر", "var(--surface)", "var(--teal)", "var(--teal)", 13.5, 28) +
+          /* سهم متحرك إلى النتيجة */
+          '<path class="flow" d="M248 228 L194 228" fill="none" stroke="var(--teal)" stroke-width="4"/>' +
+          '<polygon points="186,228 202,218 202,238" fill="var(--teal)"/>' +
+          /* شارة وضوء صحيح بيقين ✓ */
+          '<g>' +
+          '<rect x="28" y="132" width="152" height="196" rx="18" fill="var(--ok-bg, var(--surface-2))" stroke="var(--teal)" stroke-width="2.8"/>' +
+          '<circle cx="104" cy="198" r="36" fill="var(--teal)" fill-opacity="0.18" stroke="var(--teal)" stroke-width="3"/>' +
+          '<path d="M88 198 l12 12 l22 -24" fill="none" stroke="var(--teal)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<text x="104" y="266" text-anchor="middle" fill="var(--teal)" font-size="17.5" font-weight="700" font-family="' + FONT_UI + '">وضوء بيقين</text>' +
+          '<text x="104" y="294" text-anchor="middle" fill="var(--ink-soft)" font-size="13" font-weight="600" font-family="' + FONT_UI + '">طهور محقق ✓</text>' +
+          '</g>';
       } else {
-        stageSvg +=
-          '<rect x="34" y="154" width="812" height="196" rx="14" fill="var(--surface-2)" stroke="' + C_ROYAL + '" stroke-width="1.6"/>' +
-          '<rect x="576" y="190" width="126" height="92" rx="10" fill="var(--surface)" stroke="var(--teal)" stroke-width="2"/>' +
-          '<line x1="588" y1="184" x2="690" y2="184" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"/>' +
-          '<line x1="582" y1="216" x2="696" y2="216" stroke="var(--teal)" stroke-width="1.4" stroke-dasharray="4 3"/>' +
-          '<text x="639" y="238" text-anchor="middle" fill="var(--teal)" font-size="13" font-weight="700" font-family="' + FONT_UI + '">إناء ١</text>' +
-          '<text x="639" y="258" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="' + FONT_UI + '">يتوضأ منه أولاً</text>' +
-          '<circle cx="541" cy="236" r="14" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.4"/>' +
-          '<text x="541" y="241" text-anchor="middle" fill="var(--teal)" font-size="14" font-weight="700" font-family="' + FONT_UI + '">+</text>' +
-          '<rect x="380" y="190" width="126" height="92" rx="10" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="2"/>' +
-          '<line x1="392" y1="184" x2="494" y2="184" stroke="' + C_ROYAL + '" stroke-width="2.2" stroke-linecap="round"/>' +
-          '<line x1="386" y1="216" x2="500" y2="216" stroke="' + C_ROYAL + '" stroke-width="1.4" stroke-dasharray="4 3"/>' +
-          '<text x="443" y="238" text-anchor="middle" fill="' + C_ROYAL + '" font-size="13" font-weight="700" font-family="' + FONT_UI + '">إناء ٢</text>' +
-          '<text x="443" y="258" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="' + FONT_UI + '">يتوضأ منه ثانياً</text>' +
-          '<path class="flow" d="M372 236 L264 236" fill="none" stroke="var(--teal)" stroke-width="3"/>' +
-          '<polygon points="260,236 270,230 270,242" fill="var(--teal)"/>' +
-          '<rect x="116" y="190" width="144" height="92" rx="12" fill="var(--ok-bg, var(--surface))" stroke="var(--teal)" stroke-width="2"/>' +
-          '<circle cx="188" cy="212" r="9" fill="var(--teal)" fill-opacity="0.2" stroke="var(--teal)" stroke-width="1.4"/>' +
-          '<text x="188" y="242" text-anchor="middle" fill="var(--teal)" font-size="13.5" font-weight="700" font-family="' + FONT_UI + '">وضوء بيقين ✓</text>' +
-          '<text x="188" y="264" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="' + FONT_UI + '">لا نجاسة هنا</text>' +
-          pill(440, 326, "لا يتيمم: بل يتوضأ من كل واحد منهما", "var(--surface)", C_ROYAL, C_ROYAL, 11.2, 30);
+        /* م١٢: حبل غسيل منحوت بثياب عربية كبيرة قابلة للتغيير */
+        const prayersWord = prayers === 2 ? "صلاتان" : prayers + " صلوات";
+        bannerText = "المذهب: صلاة بعدد النجس + ١  (" + impureG + " + 1 = " + prayersWord + ")";
+        bannerColor = "var(--amber)";
+        const gap = totalG >= 6 ? 6 : totalG === 5 ? 10 : 18;
+        const sc = totalG >= 6 ? 0.80 : totalG === 5 ? 0.90 : totalG === 4 ? 1.02 : totalG === 3 ? 1.15 : 1.25;
+        const stepW = Math.round(112 * sc) + gap;
+        const rowW = (totalG - 1) * stepW;
+        const startX = Math.round(320 - rowW / 2);
+        let thobesSvg = "";
+        for (let i = 0; i < totalG; i++) {
+          const cx = startX + i * stepW;
+          const req = i < prayers;
+          const fc = req ? "var(--ok-bg, var(--surface))" : "var(--surface)";
+          const scC = req ? "var(--teal)" : "var(--ink-soft)";
+          thobesSvg += drawThobe(cx, 126, sc, fc, scC, String(i + 1), req ? "صلِّ فيه ✓" : "غير لازم", false);
+        }
+        sceneSvg =
+          '<text x="320" y="96" text-anchor="middle" fill="var(--ink)" font-size="16.5" font-weight="700" font-family="' + FONT_UI + '">الصلوات المطلوبة: ' + impureG + " (نجس) + ١ = " + prayersWord + '</text>' +
+          '<line x1="36" y1="122" x2="604" y2="122" stroke="var(--amber)" stroke-width="3.2" stroke-dasharray="10 6"/>' +
+          '<circle cx="36" cy="122" r="6" fill="var(--amber)"/><circle cx="604" cy="122" r="6" fill="var(--amber)"/>' +
+          thobesSvg;
       }
 
       const svg =
-        '<svg class="sv-svg" viewBox="0 0 880 374" preserveAspectRatio="xMidYMid meet" role="img" aria-label="محرك الشك والاشتباه وحاسبة الثياب">' +
-        "<defs>" +
-        '<linearGradient id="' + p + 'top" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--teal)"/><stop offset="100%" stop-color="' + C_ROYAL + '"/></linearGradient>' +
-        "</defs>" +
-        archGrid(880, 374, 40, "محرك الشك والاشتباه وحاسبة الثياب (المسائل ٨–١٢)") +
-        topRail +
-        stageSvg +
-        "</svg>";
+        '<svg class="sv-svg" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(m.title) + '">' +
+        archGrid(640, 440, 40, m.title) +
+        sceneSvg +
+        /* شريط الخلاصة العريض السفلي */
+        '<rect x="24" y="382" width="592" height="40" rx="20" fill="var(--surface-2)" stroke="' + bannerColor + '" stroke-width="2"/>' +
+        '<text x="320" y="408" text-anchor="middle" fill="' + bannerColor + '" font-size="14.5" font-weight="700" font-family="' + FONT_UI + '">' + esc(bannerText) + '</text>' +
+        '</svg>';
 
       const tabBtns = modeKeys.map(function (mk) {
         return '<button type="button" class="sv-btn ' + (mk === mode ? "active" : "") + '" data-dg-tab="' + mk + '">' + esc(MODES[mk].tab) + "</button>";
       }).join("");
 
+      const toolbarHtml = embedded
+        ? ""
+        : '<div class="sv-toolbar"><span class="sv-lbl">مسائل الشك والاشتباه:</span><div class="sv-group">' + tabBtns + "</div></div>";
+
       const calcControls = mode === "m12"
         ? '<div class="sv-slider-row">' +
-          '<span class="sv-lbl">إجمالي الثياب (2–6):</span>' +
+          '<span class="sv-lbl">إجمالي الثياب:</span>' +
           '<input class="sv-slider" type="range" min="2" max="6" value="' + totalG + '" data-dg-tot aria-label="إجمالي الثياب"/>' +
           '<span class="sv-num">' + totalG + "</span>" +
-          '<span class="sv-lbl" style="margin-inline-start:12px">النجسة (1–' + Math.max(1, totalG - 1) + '):</span>' +
+          '<span class="sv-lbl" style="margin-inline-start:10px">النجسة:</span>' +
           '<input class="sv-slider" type="range" min="1" max="' + Math.max(1, totalG - 1) + '" value="' + impureG + '" data-dg-imp aria-label="عدد الثياب النجسة"/>' +
           '<span class="sv-num">' + impureG + "</span>" +
           '<span class="sv-chip">الصلوات: ' + prayers + " (نجس + ١)</span>" +
@@ -1014,9 +1139,9 @@
 
       host.innerHTML =
         '<div class="sv-root"><div class="sv-shell">' +
-        '<div class="sv-toolbar"><span class="sv-lbl">مسائل الشك والاشتباه:</span><div class="sv-group">' + tabBtns + "</div></div>" +
+        toolbarHtml +
         calcControls +
-        svg +
+        '<div class="sv-stage-wrap">' + svg + "</div>" +
         '<div class="sv-readout" aria-live="polite">' +
         '<div class="sv-readout-head"><span class="sv-readout-title">' + esc(m.title) + '</span><span class="sv-chip">' + esc(m.rule) + "</span></div>" +
         '<div class="sv-readout-body">' + esc(m.body) + "</div>" +
@@ -1036,23 +1161,6 @@
       if (impEl) impEl.addEventListener("input", function () {
         impureG = Math.max(1, Math.min(Math.max(1, totalG - 1), parseInt(impEl.value, 10) || 1));
         paint();
-      });
-
-      Array.prototype.slice.call(host.querySelectorAll(".svg-hot")).forEach(function (node, idx) {
-        const k = node.getAttribute("data-dg-key");
-        node.addEventListener("click", function () { mode = k; paint(); });
-        node.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") {
-            if (e.preventDefault) e.preventDefault();
-            mode = k; paint();
-          } else if (e.key === "ArrowLeft") {
-            if (e.preventDefault) e.preventDefault();
-            mode = modeKeys[(idx + 1) % modeKeys.length]; paint();
-          } else if (e.key === "ArrowRight") {
-            if (e.preventDefault) e.preventDefault();
-            mode = modeKeys[(idx - 1 + modeKeys.length) % modeKeys.length]; paint();
-          }
-        });
       });
     }
 

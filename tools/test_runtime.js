@@ -738,6 +738,8 @@ function testStudyAndAltVersions(D) {
   msDoc.documentElement.dataset = { palette: "taibah" };
   msDoc.body.dataset.page = "presenter";
   const svCalls = [];
+  let initCalledWith = null;
+  let sessionCallback = null;
   const msCtx = vm.createContext({
     LESSON_01_DATA: D,
     document: msDoc,
@@ -746,13 +748,15 @@ function testStudyAndAltVersions(D) {
     URLSearchParams,
     qrcode: () => ({ addData() {}, make() {}, createSvgTag: () => "<svg></svg>" }),
     FiqhCore: {
-      getMode: () => "local",
+      getMode: () => "supabase",
       getState: () => ({ sessionCode: "4829", currentStation: 0, isLocked: false, revealAnswer: false, roster: [], responses: {} }),
-      onSessionState: () => {},
+      onSessionState: (cb) => { sessionCallback = cb; },
       setStation: () => {},
       toggleLock: async () => {},
       generateSessionCode: () => "4829",
-      initInstructorSession: async () => {},
+      initInstructorSession: async (code, lesson) => { initCalledWith = { code, lesson }; return { ok: true, sessionCode: code }; },
+      signInInstructor: async () => ({ ok: true }),
+      resetResponses: async () => ({ ok: true }),
       setLockAndReveal: async () => {},
       startSession: async () => {}
     },
@@ -810,6 +814,48 @@ function testStudyAndAltVersions(D) {
   assert(!qrUrlHeritage.includes("palette=taibah"), "Style B QR join URL omits palette=taibah in heritage mode");
   assert(svCalls.some((c) => c.method === "renderDoubtGarmentEngine" && c.opts && c.opts.initialMode === "m10"),
     "Style B calls renderDoubtGarmentEngine with explicit { initialMode: 'm10' }");
+
+  // 5. v16.0 assertions: Live sync boot(), real-time response update, 640x440 embedded SVGs, m9/m10 vector art, and zoom modal
+  assert(Boolean(initCalledWith && initCalledWith.code === "4829" && initCalledWith.lesson === "lesson-01"),
+    "v16.0 Style B presenter.html calls FiqhCore.initInstructorSession('4829', 'lesson-01') automatically on boot");
+  assert(msPresHtml.includes('id="authDialog"') && msPresHtml.includes('id="visualZoomDialog"') && msPresHtml.includes('id="hudLiveCount"'),
+    "v16.0 Style B presenter.html includes #authDialog, #visualZoomDialog, and #hudLiveCount");
+
+  if (typeof sessionCallback === "function") {
+    sessionCallback({
+      sessionCode: "4829",
+      currentStation: 1,
+      isLocked: false,
+      revealAnswer: false,
+      roster: [],
+      responses: {
+        "44101::warmup": { student_id: "44101", activity_id: "warmup", payload: ["rain", "sea"], is_correct: true }
+      }
+    });
+  }
+  assert(msDoc.getElementById("hudLiveCount").textContent.includes("١"),
+    "v16.0 Style B updates #hudLiveCount instantaneously when a student response arrives");
+  assert(msDoc.getElementById("msWarmRail").innerHTML.includes("١ مشارك"),
+    "v16.0 Style B updates #msWarmRail live bars instantaneously when a student response arrives");
+
+  tab10.click();
+  const m10Emb = msDoc.getElementById("msF7RailSvgHost").innerHTML;
+  assert(m10Emb.includes('viewBox="0 0 640 440"') && !m10Emb.includes('class="sv-toolbar"') && m10Emb.includes("clipPath") && m10Emb.includes('class="wave"') && m10Emb.includes("التيمم"),
+    "v16.0 m10 embedded SVG uses 640x440, omits duplicate toolbar, has clipPath wave vessels & Tayammum");
+
+  const tab9 = msDoc.querySelector('[data-f7mode="9"]');
+  tab9.click();
+  const m9Emb = msDoc.getElementById("msF7RailSvgHost").innerHTML;
+  assert(m9Emb.includes('viewBox="0 0 640 440"') && m9Emb.includes("فحص الموضع") && m9Emb.includes("ماء طهور"),
+    "v16.0 m9 embedded SVG renders sculpted garment, magnifying inspection, and purifying water stream");
+
+  const zBtn = msDoc.getElementById("msF7RailZoomBtn");
+  assert(Boolean(zBtn), "v16.0 Folio 7 renders fullscreen zoom button #msF7RailZoomBtn");
+  if (zBtn) {
+    zBtn.click();
+    assert(msDoc.getElementById("visualZoomDialog").open === true && msDoc.getElementById("visualZoomHost").innerHTML.includes("640 440"),
+      "v16.0 clicking #msF7RailZoomBtn opens #visualZoomDialog and mounts live interactive SVG");
+  }
 }
 
 checkAllScriptsSyntax();

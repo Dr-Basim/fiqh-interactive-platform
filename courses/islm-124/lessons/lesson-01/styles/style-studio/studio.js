@@ -1182,6 +1182,9 @@
         renderDynamicStages(st);
       });
       renderDynamicStages(FiqhCore.getState());
+      if (typeof FiqhCore.initInstructorSession === "function") {
+        Promise.resolve(FiqhCore.initInstructorSession(FiqhCore.getState().sessionCode || "4829", "lesson-01")).catch(() => {});
+      }
     } else {
       renderDynamicStages({ sessionCode: "4829", isLocked: false, revealAnswer: false, responses: {} });
     }
