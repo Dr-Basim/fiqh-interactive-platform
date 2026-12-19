@@ -856,6 +856,40 @@ function testStudyAndAltVersions(D) {
     assert(msDoc.getElementById("visualZoomDialog").open === true && msDoc.getElementById("visualZoomHost").innerHTML.includes("640 440"),
       "v16.0 clicking #msF7RailZoomBtn opens #visualZoomDialog and mounts live interactive SVG");
   }
+
+  // 6. v17.0 assertions: All-10-questions scrollable final review list + live all-10 dashboard + post-lock top mistakes
+  const quizBeforeHtml = msDoc.getElementById("msQuizLeaf").innerHTML;
+  const railBeforeHtml = msDoc.getElementById("msQuizRail").innerHTML;
+  const all10Present = D.quiz.every((_, idx) => quizBeforeHtml.includes(`id="msQuizQ-${idx}"`));
+  assert(all10Present, "v17.0 Folio 9 renders ALL 10 review questions together in #msQuizLeaf");
+  assert(railBeforeHtml.includes("تجاوبات القاعة الحية") && railBeforeHtml.includes("س١٠") && railBeforeHtml.includes("أتمّوا الـ١٠"),
+    "v17.0 Folio 9 left dashboard displays live counters for all 10 questions before lock");
+
+  if (typeof sessionCallback === "function") {
+    const q1 = D.quiz[0], q2 = D.quiz[1];
+    const wrong1 = (q1.a + 1) % q1.o.length;
+    const wrong2 = (q2.a + 1) % q2.o.length;
+    sessionCallback({
+      sessionCode: "4829",
+      currentStation: 9,
+      isLocked: true,
+      revealAnswer: true,
+      roster: [],
+      responses: {
+        [`s1::${q1.id}`]: { student_id: "s1", activity_id: q1.id, payload: wrong1, is_correct: false },
+        [`s2::${q1.id}`]: { student_id: "s2", activity_id: q1.id, payload: wrong1, is_correct: false },
+        [`s3::${q1.id}`]: { student_id: "s3", activity_id: q1.id, payload: q1.a, is_correct: true },
+        [`s1::${q2.id}`]: { student_id: "s1", activity_id: q2.id, payload: wrong2, is_correct: false },
+        [`s2::${q2.id}`]: { student_id: "s2", activity_id: q2.id, payload: q2.a, is_correct: true }
+      }
+    });
+  }
+  const railAfterHtml = msDoc.getElementById("msQuizRail").innerHTML;
+  const leafAfterHtml = msDoc.getElementById("msQuizLeaf").innerHTML;
+  assert(railAfterHtml.includes("متوسط الصواب") && railAfterHtml.includes("صح ١") && railAfterHtml.includes("خطأ ٢") && railAfterHtml.includes("أكثر الأخطاء شيوعاً للمراجعة"),
+    "v17.0 Folio 9 switches on lock to per-question right/wrong accuracy & ranked Top Mistakes analysis");
+  assert(leafAfterHtml.includes("is-correct") && leafAfterHtml.includes("التعليل:") && railAfterHtml.includes("أكثر اختيار خاطئ"),
+    "v17.0 Folio 9 shows correct options, justifications, and most-picked wrong option after lock");
 }
 
 checkAllScriptsSyntax();

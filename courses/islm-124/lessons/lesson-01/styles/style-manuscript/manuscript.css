@@ -972,6 +972,7 @@ html:active-view-transition-type(backward)::view-transition-new(root) {
 }
 
 .live-bar-fill.ok { background: var(--emerald); }
+.live-bar-fill.warn { background: var(--copper); }
 .live-bar-fill.bad { background: var(--burgundy); }
 
 .ms-radar {
@@ -1407,21 +1408,277 @@ body[data-page="presenter"] {
   color: var(--ink);
 }
 
+/* Quiz All-10-Questions Scrollable Review List & Live Dashboard (v17.0) */
+.ms-quiz-jump-bar {
+  position: sticky;
+  top: -0.85rem;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  padding: 0.45rem 0 0.5rem;
+  margin-bottom: 0.55rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.ms-quiz-jump-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-inline-end: 0.2rem;
+}
+
+.ms-quiz-pill small {
+  font-weight: 500;
+  opacity: 0.86;
+}
+
+.ms-quiz-pill.has-votes {
+  background: var(--copper-bg);
+  border-color: var(--copper);
+  color: var(--copper-strong);
+}
+
+.ms-quiz-pill.ok {
+  background: var(--ok-bg);
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+
+.ms-quiz-pill.warn {
+  background: var(--copper-bg);
+  border-color: var(--copper);
+  color: var(--copper-strong);
+}
+
+.ms-quiz-pill.bad {
+  background: var(--bad-bg);
+  border-color: var(--burgundy);
+  color: var(--burgundy);
+}
+
+.ms-quiz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ms-quiz-card {
+  padding: 0.55rem 0.65rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  scroll-margin-top: 3.6rem;
+  transition: background 240ms ease, border-color 240ms ease;
+}
+
+.ms-quiz-card.is-flash {
+  background: var(--copper-bg);
+  border-color: var(--copper);
+}
+
+.ms-quiz-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.28rem;
+  flex-wrap: wrap;
+}
+
+.ms-quiz-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ms-quiz-card-num {
+  font-family: var(--f-matn);
+  font-size: 0.98rem;
+  color: var(--emerald);
+}
+
+.ms-stamp.is-warn {
+  color: var(--burgundy);
+  border-color: color-mix(in oklab, var(--burgundy) 45%, transparent);
+  background: var(--bad-bg);
+}
+
+.ms-quiz-q-list {
+  font-family: var(--f-matn);
+  font-size: 1.06rem;
+  font-weight: 700;
+  line-height: 1.48;
+  color: var(--ink);
+  margin-bottom: 0.42rem;
+}
+
+.ms-quiz-opts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.28rem;
+}
+
+@media (max-width: 720px) {
+  .ms-quiz-opts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .ms-quiz-opt {
-  padding: 0.55rem 0.75rem;
-  border-top: 1px solid var(--line-subtle);
-  border-bottom: 1px solid var(--line-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.36rem 0.55rem;
+  border: 1px solid var(--line-subtle);
   border-inline-start: 3px solid transparent;
-  margin-bottom: 0.32rem;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink);
   background: var(--surface-2);
 }
 
 .ms-quiz-opt.is-correct {
   background: var(--ok-bg);
+  border-color: color-mix(in oklab, var(--emerald) 35%, transparent);
   border-inline-start-color: var(--emerald);
   color: var(--emerald);
+  font-weight: 700;
+}
+
+.ms-quiz-opt.is-top-wrong {
+  background: var(--bad-bg);
+  border-color: color-mix(in oklab, var(--burgundy) 30%, transparent);
+  border-inline-start-color: var(--burgundy);
+  color: var(--burgundy);
+}
+
+.ms-quiz-opt-cnt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0.88;
+}
+
+.ms-quiz-just {
+  margin-top: 0.42rem;
+  margin-bottom: 0;
+  padding: 0.34rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+.ms-quiz-dash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.26rem;
+  margin-bottom: 0.55rem;
+}
+
+.ms-quiz-dash-row {
+  display: block;
+  width: 100%;
+  text-align: start;
+  padding: 0.28rem 0.42rem;
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+
+.ms-quiz-dash-row:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+.ms-quiz-dash-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+
+.ms-quiz-dash-title strong {
+  color: var(--emerald);
+  margin-inline-end: 0.22rem;
+}
+
+.ms-quiz-dash-stat {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ms-quiz-dash-ans {
+  margin-top: 0.14rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--emerald);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-mistakes-box {
+  margin-top: 0.5rem;
+  padding: 0.48rem 0.6rem;
+  border-inline-start: 3px solid var(--burgundy);
+  border-top: 1px solid color-mix(in oklab, var(--burgundy) 32%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--burgundy) 32%, transparent);
+  background: var(--bad-bg);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.ms-mistakes-box.neutral {
+  border-inline-start-color: var(--copper);
+  border-top-color: var(--line);
+  border-bottom-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink-soft);
+}
+
+.ms-mistakes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin-top: 0.28rem;
+}
+
+.ms-mistake-row {
+  display: block;
+  width: 100%;
+  text-align: start;
+  padding: 0.3rem 0.45rem;
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--burgundy) 28%, transparent);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+}
+
+.ms-mistake-row:hover {
+  border-color: var(--burgundy);
+}
+
+.ms-mistake-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  color: var(--burgundy);
+}
+
+.ms-mistake-opt {
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  margin-top: 0.1rem;
 }
 
 /* Spotlight Reading Focus Mode */

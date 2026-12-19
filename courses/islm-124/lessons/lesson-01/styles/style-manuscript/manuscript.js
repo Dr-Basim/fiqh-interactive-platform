@@ -646,62 +646,146 @@
         renderLiveCasesPanel("msF7Rail", DATA.doubtCases, st, "تصويت حالات الاشتباه");
       }
 
-      // Folio 8: Final Quiz + Misconception Radar + Honor Roll
+      // Folio 8: Final Review Quiz — ALL 10 questions together on right + live all-10 dashboard & top mistakes on left
       const quizLeaf = document.getElementById("msQuizLeaf");
       const quizRail = document.getElementById("msQuizRail");
       if (quizLeaf && quizRail) {
-        const q = DATA.quiz[activeQuizIdx];
-        const qResp = allResp.filter((r) => r.activity_id === q.id);
-        const total = Math.max(1, qResp.length);
-        const right = qResp.filter((r) => r.payload === q.a).length;
-        const pct = qResp.length ? Math.round((right / total) * 100) : 0;
-        const honors = typeof BlackboardBridge !== "undefined" ? BlackboardBridge.getHonorRoll(st, DATA.quiz.length) : [];
+        const prevLeafScroll = quizLeaf.scrollTop || 0;
+        const prevRailScrollEl = quizRail.querySelector ? quizRail.querySelector(".rail-scroll") : null;
+        const prevRailScroll = prevRailScrollEl ? (prevRailScrollEl.scrollTop || 0) : 0;
 
-        let qTopWrong = null;
-        q.o.forEach((opt, oi) => {
-          if (oi === q.a) return;
-          const cnt = qResp.filter((r) => r.payload === oi).length;
-          if (cnt > 0 && (!qTopWrong || cnt > qTopWrong.count)) {
-            qTopWrong = { count: cnt, pct: Math.round((cnt / total) * 100), label: opt };
-          }
+        const honors = typeof BlackboardBridge !== "undefined" ? BlackboardBridge.getHonorRoll(st, DATA.quiz.length) : [];
+        const quizIds = new Set(DATA.quiz.map((q) => q.id));
+        const quizRespAll = allResp.filter((r) => quizIds.has(r.activity_id));
+        const studentCounts = {};
+        quizRespAll.forEach((r) => {
+          studentCounts[r.student_id] = (studentCounts[r.student_id] || 0) + 1;
         });
+        const participants = Object.keys(studentCounts).length;
+        const finishedAll = Object.values(studentCounts).filter((c) => c >= DATA.quiz.length).length;
+
+        let overallRight = 0;
+        const qStats = DATA.quiz.map((q, idx) => {
+          const qResp = quizRespAll.filter((r) => r.activity_id === q.id);
+          const count = qResp.length;
+          const right = qResp.filter((r) => r.payload === q.a).length;
+          const wrong = count - right;
+          overallRight += right;
+          const pct = count ? Math.round((right / count) * 100) : 0;
+          const wrongPct = count ? 100 - pct : 0;
+          const optCounts = q.o.map((opt, oi) => qResp.filter((r) => r.payload === oi).length);
+          let topWrongOpt = null;
+          q.o.forEach((opt, oi) => {
+            if (oi === q.a) return;
+            const c = optCounts[oi];
+            if (c > 0 && (!topWrongOpt || c > topWrongOpt.count)) {
+              topWrongOpt = { idx: oi, count: c, label: opt };
+            }
+          });
+          const tone = pct >= 70 ? "ok" : pct >= 40 ? "warn" : "bad";
+          return { q, idx, count, right, wrong, pct, wrongPct, optCounts, topWrongOpt, tone };
+        });
+
+        const overallPct = quizRespAll.length ? Math.round((overallRight / quizRespAll.length) * 100) : 0;
+        const topMistakes = qStats
+          .filter((s) => s.wrong > 0)
+          .sort((a, b) => (b.wrong - a.wrong) || (a.pct - b.pct))
+          .slice(0, 3);
+
+        const shortStem = (txt, max = 42) => {
+          const t = String(txt || "").trim();
+          return t.length > max ? `${t.slice(0, max - 1)}…` : t;
+        };
 
         quizLeaf.innerHTML = `
-          <div class="ms-quiz-nav">
-            ${DATA.quiz.map((qq, idx) => `<button type="button" class="ms-quiz-pill ${idx === activeQuizIdx ? "active" : ""}" data-qidx="${idx}">س${toAr(idx + 1)}</button>`).join("")}
+          <div class="ms-quiz-jump-bar" role="navigation" aria-label="انتقال سريع بين الأسئلة العشرة">
+            <span class="ms-quiz-jump-lbl">الأسئلة (${toAr(DATA.quiz.length)}):</span>
+            ${qStats.map((s) => {
+              const cls = showAns ? (s.count ? s.tone : "") : (s.count > 0 ? "has-votes" : "");
+              return `<button type="button" class="ms-quiz-pill ${cls}" data-qjump="${s.idx}">س${toAr(s.idx + 1)}${s.count ? ` <small>(${showAns ? `${toAr(s.pct)}٪` : toAr(s.count)})</small>` : ""}</button>`;
+            }).join("")}
           </div>
-          <div class="ms-stamp" style="margin-bottom:0.4rem">السؤال ${toAr(activeQuizIdx + 1)} من ${toAr(DATA.quiz.length)} · ناتج: ${esc(q.lo)}</div>
-          <div class="ms-quiz-q">${esc(q.q)}</div>
-          ${q.o.map((opt, oi) => `
-            <div class="ms-quiz-opt ${showAns && oi === q.a ? "is-correct" : ""}">
-              ${toAr(oi + 1)}) ${esc(opt)} ${showAns && oi === q.a ? "✓" : ""}
-            </div>`).join("")}
-          ${showAns ? `<div class="gloss-example" style="margin-top:0.65rem"><strong>التعليل:</strong> ${esc(q.f)}</div>` : ""}`;
-
-        quizLeaf.querySelectorAll("[data-qidx]").forEach((b) => {
-          b.addEventListener("click", () => {
-            activeQuizIdx = Number(b.dataset.qidx);
-            renderLiveDynamicPanels(typeof FiqhCore !== "undefined" ? FiqhCore.getState() : st);
-          });
-        });
+          <div class="ms-quiz-list">
+            ${qStats.map((s) => `
+              <article class="ms-quiz-card" id="msQuizQ-${s.idx}">
+                <div class="ms-quiz-card-head">
+                  <div class="ms-quiz-card-meta">
+                    <strong class="ms-quiz-card-num">س${toAr(s.idx + 1)}</strong>
+                    <span class="ms-stamp">${esc(s.q.lo)}</span>
+                  </div>
+                  <span class="ms-stamp tabular ${showAns && s.count ? (s.tone === "ok" ? "live" : "is-warn") : ""}">
+                    ${showAns
+                      ? (s.count ? `صح ${toAr(s.right)} (${toAr(s.pct)}٪) · خطأ ${toAr(s.wrong)}` : "لا توجد إجابات")
+                      : `${toAr(s.count)} إجابة`}
+                  </span>
+                </div>
+                <div class="ms-quiz-q-list">${esc(s.q.q)}</div>
+                <div class="ms-quiz-opts-grid">
+                  ${s.q.o.map((opt, oi) => {
+                    const isAns = showAns && oi === s.q.a;
+                    const oc = s.optCounts[oi];
+                    const isTopBad = showAns && oi !== s.q.a && s.topWrongOpt && s.topWrongOpt.idx === oi;
+                    return `
+                      <div class="ms-quiz-opt ${isAns ? "is-correct" : (isTopBad ? "is-top-wrong" : "")}">
+                        <span>${toAr(oi + 1)}) ${esc(opt)}${isAns ? " ✓" : ""}</span>
+                        ${showAns && s.count > 0 ? `<span class="ms-quiz-opt-cnt tabular">(${toAr(oc)})</span>` : ""}
+                      </div>`;
+                  }).join("")}
+                </div>
+                ${showAns ? `<div class="gloss-example ms-quiz-just"><strong>التعليل:</strong> ${esc(s.q.f)}</div>` : ""}
+              </article>`).join("")}
+          </div>`;
 
         quizRail.innerHTML = `
           <div class="marginalia-head">
-            <strong>إحصاء السؤال ولوحة المتميزين</strong>
-            <span class="ms-stamp tabular">${toAr(qResp.length)} إجابة</span>
+            <strong>تجاوبات القاعة الحية (${toAr(DATA.quiz.length)} أسئلة)</strong>
+            <span class="ms-stamp tabular">${toAr(participants)} مشارك</span>
           </div>
           <div class="rail-scroll">
-            ${showAns ? `<div class="rw-summary"><span class="rw-chip ok">صواب: ${toAr(pct)}٪</span><span class="rw-chip bad">خطأ: ${toAr(100 - pct)}٪</span></div>` : ""}
-            ${q.o.map((opt, oi) => {
-              const cnt = qResp.filter((r) => r.payload === oi).length;
-              const opct = qResp.length ? Math.round((cnt / total) * 100) : 0;
-              return `
-                <div class="live-bar-row">
-                  <div class="live-bar-lbl"><span>خيار ${toAr(oi + 1)}</span><span>${toAr(opct)}٪ (${toAr(cnt)})</span></div>
-                  <div class="live-bar-track"><div class="live-bar-fill ${showAns ? (oi === q.a ? "ok" : (cnt > 0 ? "bad" : "")) : ""}" style="width:${opct}%"></div></div>
-                </div>`;
-            }).join("")}
-            ${renderRadarBox("الخيار الخاطئ الأكثر جذباً", showAns, qTopWrong, "راجِع التعليل الفقهي قبل السؤال التالي")}
+            <div class="rw-summary">
+              ${showAns
+                ? `<span class="rw-chip ok">متوسط الصواب: ${toAr(overallPct)}٪</span><span class="rw-chip ok">أتمّوا ١٠/١٠: ${toAr(honors.length)}</span><span class="rw-chip">المشاركون: ${toAr(participants)}</span>`
+                : `<span class="rw-chip">المشاركون: ${toAr(participants)}</span><span class="rw-chip">أتمّوا الـ١٠: ${toAr(finishedAll)}</span><span class="rw-chip">الإجابات: ${toAr(quizRespAll.length)}</span>`}
+            </div>
+            <div class="ms-quiz-dash-list">
+              ${qStats.map((s) => {
+                const barW = showAns
+                  ? (s.count ? s.pct : 0)
+                  : (participants ? Math.min(100, Math.round((s.count / participants) * 100)) : 0);
+                const fillCls = showAns ? (s.count ? s.tone : "") : "";
+                return `
+                  <button type="button" class="ms-quiz-dash-row" data-qjump="${s.idx}">
+                    <div class="live-bar-lbl">
+                      <span class="ms-quiz-dash-title"><strong>س${toAr(s.idx + 1)}</strong> ${esc(shortStem(s.q.q, 32))}</span>
+                      <span class="ms-quiz-dash-stat">${showAns
+                        ? (s.count ? `صح ${toAr(s.right)} (${toAr(s.pct)}٪) · خطأ ${toAr(s.wrong)}` : "٠ إجابة")
+                        : `${toAr(s.count)} إجابة`}</span>
+                    </div>
+                    <div class="live-bar-track"><div class="live-bar-fill ${fillCls}" style="width:${barW}%"></div></div>
+                    ${showAns ? `<div class="ms-quiz-dash-ans">✓ ${esc(s.q.o[s.q.a])}</div>` : ""}
+                  </button>`;
+              }).join("")}
+            </div>
+            <div class="ms-mistakes-box ${!showAns || !topMistakes.length ? "neutral" : ""}">
+              <div class="ms-radar-title">
+                <span>أكثر الأخطاء شيوعاً للمراجعة</span>
+                <span>${showAns ? (topMistakes.length ? `أعلى ${toAr(topMistakes.length)}` : "٠ أخطاء") : "مخفي حتى القفل"}</span>
+              </div>
+              ${!showAns
+                ? `<div>يُفعَّل التحليل تلقائياً عند قفل الإجابات وكشف الصواب لترتيب أكثر الأسئلة التي أخطأ فيها الطلاب.</div>`
+                : (!topMistakes.length
+                  ? `<div>لا توجد إجابات خاطئة مرصودة حتى الآن. أحسنتم!</div>`
+                  : `<div class="ms-mistakes-list">
+                      ${topMistakes.map((m, mi) => `
+                        <button type="button" class="ms-mistake-row" data-qjump="${m.idx}">
+                          <div class="ms-mistake-head">
+                            <strong>${toAr(mi + 1)}. س${toAr(m.idx + 1)}: ${esc(shortStem(m.q.q, 38))}</strong>
+                            <span class="tabular">خطأ ${toAr(m.wrong)} (${toAr(m.wrongPct)}٪)</span>
+                          </div>
+                          ${m.topWrongOpt ? `<div class="ms-mistake-opt">أكثر اختيار خاطئ: «${esc(m.topWrongOpt.label)}» (${toAr(m.topWrongOpt.count)})</div>` : ""}
+                        </button>`).join("")}
+                    </div>`)}
+            </div>
             <div class="ms-honor-box">
               <strong style="font-size:0.82rem;color:var(--emerald)">لوحة المتميزين (١٠٠٪ في التقويم الختامي)</strong>
               <div class="ms-honor-list">
@@ -711,6 +795,32 @@
               </div>
             </div>
           </div>`;
+
+        const bindJump = (scope) => {
+          if (!scope || !scope.querySelectorAll) return;
+          scope.querySelectorAll("[data-qjump]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const target = document.getElementById(`msQuizQ-${btn.dataset.qjump}`);
+              if (target) {
+                if (typeof target.scrollIntoView === "function") {
+                  target.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+                if (target.classList) {
+                  target.classList.add("is-flash");
+                  clearTimeout(target._flashT);
+                  target._flashT = setTimeout(() => target.classList.remove("is-flash"), 1400);
+                }
+              }
+            });
+          });
+        };
+        bindJump(quizLeaf);
+        bindJump(quizRail);
+
+        // Preserve instructor scroll position across live updates
+        quizLeaf.scrollTop = prevLeafScroll;
+        const nextRailScrollEl = quizRail.querySelector ? quizRail.querySelector(".rail-scroll") : null;
+        if (nextRailScrollEl) nextRailScrollEl.scrollTop = prevRailScroll;
       }
     }
 
@@ -1266,16 +1376,21 @@
           </div>`).join("");
       } else {
         const qRight = DATA.quiz.filter((q) => quizDraft[q.id] === q.a).length;
+        const qWrong = DATA.quiz.length - qRight;
+        const qPct = Math.round((qRight / Math.max(1, DATA.quiz.length)) * 100);
         html += reveal
-          ? `<div class="ms-panel"><div class="rw-summary"><span class="rw-chip ok">درجتك: ${toAr(qRight)} / ${toAr(DATA.quiz.length)}</span></div>${qRight === DATA.quiz.length ? `<div style="font-weight:700;color:var(--emerald);font-size:0.88rem">متميز! تم تسجيلك في لوحة المتميزين (١٠٠٪).</div>` : ""}</div>`
+          ? `<div class="ms-panel"><div class="rw-summary"><span class="rw-chip ok">صحيح: ${toAr(qRight)} / ${toAr(DATA.quiz.length)} (${toAr(qPct)}٪)</span><span class="rw-chip bad">خطأ: ${toAr(qWrong)}</span></div>${qRight === DATA.quiz.length ? `<div style="font-weight:700;color:var(--emerald);font-size:0.88rem">متميز! تم تسجيلك في لوحة المتميزين (١٠٠٪).</div>` : ""}</div>`
           : "";
         html += DATA.quiz.map((q, qi) => `
           <div class="ms-panel">
             <div style="font-size:0.72rem;color:var(--copper-strong);font-weight:700;margin-bottom:0.2rem">ناتج: ${esc(q.lo)}</div>
             <h2>س${toAr(qi + 1)}: ${esc(q.q)}</h2>
             ${q.o.map((opt, oi) => {
-              const cls = reveal ? (oi === q.a ? "ok" : (quizDraft[q.id] === oi ? "bad" : "")) : (quizDraft[q.id] === oi ? "sel" : "");
-              return `<button type="button" class="ms-opt final-opt ${cls}" data-qid="${esc(q.id)}" data-oi="${oi}" ${locked ? "disabled" : ""}>${esc(opt)}</button>`;
+              const isPicked = quizDraft[q.id] === oi;
+              const isCorrect = oi === q.a;
+              const cls = reveal ? (isCorrect ? "ok" : (isPicked ? "bad" : "")) : (isPicked ? "sel" : "");
+              const mark = reveal ? (isCorrect ? " ✓" : (isPicked ? " ✗" : "")) : "";
+              return `<button type="button" class="ms-opt final-opt ${cls}" data-qid="${esc(q.id)}" data-oi="${oi}" ${locked ? "disabled" : ""}>${esc(opt)}${mark}</button>`;
             }).join("")}
             ${reveal ? `<div class="gloss-example" style="margin-top:0.55rem"><strong>التعليل:</strong> ${esc(q.f)}</div>` : ""}
           </div>`).join("");
