@@ -1,0 +1,2466 @@
+/* ==========================================================================
+   Style B — المخطوط التحقيقي المعاصر (Archival Hairline Editorial Manuscript)
+   Anti-Card Architectural Layout: Parchment / Obsidian + Copper Hairlines
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Archival Paper & Ink Tokens (light-dark()) */
+  --bg: light-dark(#F7F2E7, #141210);
+  --bg-tone: light-dark(#EFE8D8, #1A1612);
+  --surface: light-dark(#FFFCF5, #1D1915);
+  --surface-2: light-dark(#F3ECE0, #25201B);
+
+  --ink: light-dark(#1E1913, #EFE8DC);
+  --ink-soft: light-dark(#564B3E, #B5A998);
+  --ink-muted: light-dark(#766959, #8C7F6E);
+
+  /* Scholarly Pigments */
+  --emerald: light-dark(#0E6245, #4ADE80);
+  --emerald-ink: light-dark(#FFFFFF, #0D1B14);
+  --burgundy: light-dark(#8A2C2C, #F87171);
+  --burgundy-ink: light-dark(#FFFFFF, #220E0E);
+  --copper: light-dark(#9A651D, #D9A86C);
+  --copper-strong: light-dark(#7B4E12, #E6BE8A);
+
+  /* Fine Hairline Rules */
+  --line: light-dark(rgba(154, 101, 29, 0.28), rgba(217, 168, 108, 0.24));
+  --line-strong: light-dark(rgba(154, 101, 29, 0.56), rgba(217, 168, 108, 0.46));
+  --line-subtle: light-dark(rgba(30, 25, 19, 0.11), rgba(239, 232, 220, 0.11));
+
+  /* StudioVisuals CSS Variable Aliases (Heritage Manuscript default) */
+  --teal: var(--emerald);
+  --royal: var(--copper-strong);
+  --amber: var(--copper);
+  --bad-ink: var(--burgundy);
+  --ok-ink: var(--emerald);
+
+  /* Tinted Washes via color-mix(in oklab, ...) */
+  --ok-bg: color-mix(in oklab, var(--emerald) 10%, var(--surface));
+  --bad-bg: color-mix(in oklab, var(--burgundy) 10%, var(--surface));
+  --copper-bg: color-mix(in oklab, var(--copper) 10%, var(--surface));
+  --focus-ring: color-mix(in oklab, var(--emerald) 65%, transparent);
+
+  /* Typography */
+  --f-matn: "Amiri", "Traditional Arabic", Georgia, serif;
+  --f-ui: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+
+  /* Radii — restrained architectural edges */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 6px;
+
+  /* Dimensions */
+  --topbar-h: 46px;
+  --footer-h: 36px;
+
+  /* Safe transitions */
+  --t-fast: 150ms ease;
+  --t-mid: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-ui);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--f-matn);
+  font-weight: 700;
+  text-wrap: balance;
+  letter-spacing: 0;
+  line-height: 1.28;
+  margin: 0;
+}
+
+p {
+  text-wrap: pretty;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+[data-note]:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Directional View Transitions
+   ========================================================================== */
+@keyframes ms-fade-slide-in-fwd {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes ms-fade-slide-out-fwd {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(18px); }
+}
+@keyframes ms-fade-slide-in-bwd {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes ms-fade-slide-out-bwd {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-18px); }
+}
+
+::view-transition-old(root) { animation-duration: 180ms; }
+::view-transition-new(root) { animation-duration: 220ms; }
+
+html:active-view-transition-type(forward)::view-transition-old(root) {
+  animation-name: ms-fade-slide-out-fwd;
+}
+html:active-view-transition-type(forward)::view-transition-new(root) {
+  animation-name: ms-fade-slide-in-fwd;
+}
+html:active-view-transition-type(backward)::view-transition-old(root) {
+  animation-name: ms-fade-slide-out-bwd;
+}
+html:active-view-transition-type(backward)::view-transition-new(root) {
+  animation-name: ms-fade-slide-in-bwd;
+}
+
+/* ==========================================================================
+   Animated SVG Keyframes & Interactive Visual Hooks
+   ========================================================================== */
+@keyframes wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-80px); }
+}
+
+@keyframes fall {
+  0% { transform: translateY(-6px); opacity: 0; }
+  20% { opacity: 0.95; }
+  85% { opacity: 0.95; }
+  100% { transform: translateY(20px); opacity: 0; }
+}
+
+@keyframes flowdash {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -32; }
+}
+
+.wave {
+  animation: wave 4.2s linear infinite;
+  will-change: transform;
+}
+
+.rain {
+  animation: fall 1.9s ease-in infinite;
+  will-change: transform, opacity;
+}
+
+.flow {
+  stroke-dasharray: 8 8;
+  animation: flowdash 1.3s linear infinite;
+}
+
+.svg-hot {
+  cursor: pointer;
+  transition: opacity var(--t-fast), filter var(--t-fast);
+}
+.svg-hot:hover,
+.svg-hot:focus-visible {
+  opacity: 0.88;
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--copper) 45%, transparent));
+}
+
+/* Container frame for ManuscriptVisuals SVGs (hairline architectural plate) */
+.ms-figure-plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-height: 0;
+  padding: 0.65rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+}
+
+.ms-figure-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.ms-figure-num {
+  font-family: var(--f-matn);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--copper-strong);
+  white-space: nowrap;
+}
+
+.ms-figure-host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.ms-figure-host svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ==========================================================================
+   Slim Single-Row Architectural Topbar (<= 48px)
+   ========================================================================== */
+.ms-topbar {
+  height: var(--topbar-h);
+  min-height: var(--topbar-h);
+  padding: 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+  position: relative;
+  z-index: 40;
+}
+
+.ms-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.ms-brand img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ms-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.ms-brand-title {
+  font-family: var(--f-matn);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-brand-sub {
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-toolbar,
+.ms-nav-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+/* Crisp Hairline Buttons (zero shadows, zero thick colored top borders) */
+.ms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 30px;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.ms-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+.ms-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ms-btn.emerald {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: var(--emerald-ink);
+}
+.ms-btn.emerald:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--emerald) 88%, #000);
+  border-color: color-mix(in oklab, var(--emerald) 88%, #000);
+}
+
+.ms-btn.burgundy {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--burgundy-ink);
+}
+.ms-btn.burgundy:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--burgundy) 88%, #000);
+  border-color: color-mix(in oklab, var(--burgundy) 88%, #000);
+}
+
+.ms-btn.copper {
+  color: var(--copper-strong);
+  border-color: var(--line-strong);
+  background: var(--copper-bg);
+}
+.ms-btn.copper:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--copper) 18%, var(--surface));
+}
+
+.ms-btn.is-active {
+  background: var(--copper-bg);
+  border-color: var(--copper);
+  color: var(--copper-strong);
+}
+
+.ms-btn-icon {
+  min-width: 30px;
+  padding: 0.22rem 0.42rem;
+}
+
+/* Archival Metadata Tag (flat inline hairline stamp, not a bubbly pill) */
+.ms-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.14rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+.ms-stamp.live {
+  color: var(--emerald);
+  border-color: color-mix(in oklab, var(--emerald) 45%, transparent);
+}
+
+.ms-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  display: inline-block;
+}
+
+/* ==========================================================================
+   Popover TOC with Anchor Positioning (@supports position-area: block-end)
+   ========================================================================== */
+#btnTocTrigger {
+  anchor-name: --folio-toc-anchor;
+}
+
+.ms-popover {
+  margin: 0;
+  padding: 0.55rem;
+  width: min(21rem, 92vw);
+  max-height: 75vh;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  box-shadow: 0 12px 30px rgba(18, 14, 10, 0.16);
+  inset: auto;
+  top: calc(var(--topbar-h) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@supports (position-area: block-end) {
+  .ms-popover {
+    position-anchor: --folio-toc-anchor;
+    position-area: block-end;
+    position-try-fallbacks: flip-block, flip-inline;
+    top: auto;
+    left: auto;
+    transform: none;
+    margin-top: 6px;
+  }
+}
+
+.ms-popover-head {
+  font-family: var(--f-matn);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--copper-strong);
+  padding: 0.2rem 0.4rem 0.45rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ms-popover-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ms-popover-item {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: right;
+  padding: 0.45rem 0.55rem;
+  font-size: 0.8rem;
+  background: transparent;
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+
+.ms-popover-item:hover {
+  background: var(--surface-2);
+}
+
+.ms-popover-item.active {
+  background: var(--copper-bg);
+  border-inline-start-color: var(--copper);
+  color: var(--copper-strong);
+  font-weight: 700;
+}
+
+.ms-popover-num {
+  font-family: var(--f-matn);
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+/* ==========================================================================
+   Dialog (#broadcastDialog ONLY — QR & Room Settings)
+   ========================================================================== */
+.ms-dialog {
+  width: min(26rem, 94vw);
+  padding: 1.2rem 1.3rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  box-shadow: 0 20px 48px rgba(16, 12, 8, 0.28);
+}
+
+.ms-dialog::backdrop {
+  background: rgba(16, 12, 8, 0.52);
+  backdrop-filter: blur(2px);
+}
+
+.ms-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ms-dialog-head h2 {
+  font-size: 1.22rem;
+  color: var(--emerald);
+}
+
+.ms-qr-frame {
+  display: inline-block;
+  padding: 0.75rem;
+  background: #FFFFFF;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+}
+
+.ms-qr-code-num {
+  font-family: var(--f-ui);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--emerald);
+}
+
+.ms-qr-url {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  word-break: break-all;
+  margin: 0.4rem 0 0.9rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line-subtle);
+}
+
+/* ==========================================================================
+   Toast
+   ========================================================================== */
+.toast {
+  position: fixed;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  padding: 0.45rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--emerald-ink);
+  background: var(--emerald);
+  border: 1px solid color-mix(in oklab, var(--emerald) 70%, #000);
+  border-radius: var(--r-xs);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 90;
+  transition: opacity var(--t-fast), transform var(--t-fast);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   Accordion (::details-content modern smooth transition)
+   ========================================================================== */
+.ms-acc {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-top: 0.65rem;
+}
+
+.ms-acc summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.52rem 0.25rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--copper-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ms-acc summary::-webkit-details-marker {
+  display: none;
+}
+
+.ms-acc summary::after {
+  content: "+";
+  font-family: var(--f-ui);
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--copper);
+  transition: transform var(--t-fast);
+}
+
+.ms-acc[open] summary::after {
+  content: "−";
+}
+
+@supports selector(::details-content) {
+  .ms-acc::details-content {
+    opacity: 0;
+    block-size: 0;
+    overflow: hidden;
+    transition: opacity 200ms ease, block-size 220ms ease, content-visibility 220ms allow-discrete;
+  }
+  .ms-acc[open]::details-content {
+    opacity: 1;
+    block-size: auto;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    :root { interpolate-size: allow-keywords; }
+  }
+}
+
+.ms-acc-body {
+  padding: 0.35rem 0.25rem 0.7rem;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+
+/* ==========================================================================
+   Matn, Verbatim Sharh, Lenses & Structured Gloss Notes
+   ========================================================================== */
+.ms-matn {
+  padding: 0.65rem 0.85rem;
+  border-inline-start: 2px solid var(--burgundy);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  margin-bottom: 0.6rem;
+}
+
+.ms-matn-tag {
+  display: block;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--copper-strong);
+  margin-bottom: 0.25rem;
+  letter-spacing: 0.01em;
+}
+
+.ms-matn-text {
+  font-family: var(--f-matn);
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.ms-sharh {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ms-sharh-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.ms-lens-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.ms-lens-btn {
+  padding: 0.16rem 0.45rem;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+
+.ms-lens-btn:hover {
+  color: var(--ink);
+}
+
+.ms-lens-btn.active {
+  color: var(--emerald);
+  border-bottom-color: var(--emerald);
+}
+
+.ms-sharh-body {
+  font-family: var(--f-matn);
+  font-size: 1.16rem;
+  line-height: 1.92;
+  color: var(--ink);
+}
+
+.ms-sharh-body p + p {
+  margin-top: 0.55rem;
+}
+
+.seg-matn {
+  font-weight: 700;
+  color: var(--burgundy);
+}
+
+.seg-quran {
+  color: var(--emerald);
+  font-weight: 700;
+}
+
+.seg-hadith {
+  color: var(--copper-strong);
+  font-weight: 700;
+}
+
+.seg-takhrij {
+  font-family: var(--f-ui);
+  font-size: 0.74em;
+  color: var(--ink-muted);
+}
+
+.seg-key {
+  font-weight: 700;
+  background: color-mix(in oklab, var(--copper) 10%, transparent);
+  padding: 0 0.15em;
+}
+
+.has-note {
+  text-decoration: underline dotted var(--copper);
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.5px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+
+.has-note:hover {
+  background: var(--copper-bg);
+}
+
+.has-note.active-note {
+  background: color-mix(in oklab, var(--copper) 22%, var(--surface));
+  text-decoration-style: solid;
+  text-decoration-color: var(--emerald);
+}
+
+/* Analytical Lens Filters */
+.ms-sharh[data-lens="dalil"] .ms-sharh-body {
+  color: color-mix(in oklab, var(--ink) 38%, transparent);
+}
+.ms-sharh[data-lens="dalil"] .seg-quran,
+.ms-sharh[data-lens="dalil"] .seg-hadith,
+.ms-sharh[data-lens="dalil"] .seg-takhrij {
+  color: var(--emerald);
+  background: var(--ok-bg);
+  padding: 0 0.14em;
+}
+
+.ms-sharh[data-lens="usul"] .ms-sharh-body {
+  color: color-mix(in oklab, var(--ink) 38%, transparent);
+}
+.ms-sharh[data-lens="usul"] .seg-key,
+.ms-sharh[data-lens="usul"] .seg-matn {
+  color: var(--ink);
+  background: var(--copper-bg);
+  padding: 0 0.14em;
+}
+
+.ms-sharh[data-lens="plain"] .seg-matn,
+.ms-sharh[data-lens="plain"] .seg-quran,
+.ms-sharh[data-lens="plain"] .seg-hadith,
+.ms-sharh[data-lens="plain"] .seg-key {
+  color: var(--ink);
+  background: transparent;
+  font-weight: 400;
+}
+
+/* Hairline Ledger Summary (Anti-Card: vertical rules, not boxy cards!) */
+.ms-ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-top: 0.65rem;
+}
+
+.ms-ledger-col {
+  padding: 0.5rem 0.65rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.ms-ledger-col + .ms-ledger-col {
+  border-inline-start: 1px solid var(--line-subtle);
+}
+
+.ms-ledger-lbl {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--copper-strong);
+  margin-bottom: 0.18rem;
+}
+
+/* Rich Gloss Rendering */
+.gloss-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.gloss-head strong {
+  font-family: var(--f-matn);
+  font-size: 1.12rem;
+  color: var(--emerald);
+}
+
+.gloss-lead {
+  font-family: var(--f-matn);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--ink);
+  margin-bottom: 0.55rem;
+}
+
+.gloss-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+}
+
+.gloss-item {
+  padding: 0.38rem 0.6rem;
+  border-inline-start: 2px solid var(--copper);
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.gloss-item.tone-teal { border-inline-start-color: var(--emerald); }
+.gloss-item.tone-royal { border-inline-start-color: var(--copper-strong); }
+.gloss-item.tone-amber { border-inline-start-color: var(--copper); }
+.gloss-item.tone-navy { border-inline-start-color: var(--burgundy); }
+
+.gloss-item-lbl {
+  display: block;
+  font-weight: 700;
+  font-size: 0.74rem;
+  color: var(--ink);
+  margin-bottom: 0.1rem;
+}
+
+.gloss-example {
+  padding: 0.45rem 0.65rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--ok-bg);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+
+.gloss-src {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-style: normal;
+}
+
+/* ==========================================================================
+   Live Results, Bars, Summary Strip & Misconception Radar
+   ========================================================================== */
+.rw-summary {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+
+.rw-chip {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-chip.ok {
+  color: var(--emerald);
+  border-color: color-mix(in oklab, var(--emerald) 45%, transparent);
+  background: var(--ok-bg);
+}
+
+.rw-chip.bad {
+  color: var(--burgundy);
+  border-color: color-mix(in oklab, var(--burgundy) 45%, transparent);
+  background: var(--bad-bg);
+}
+
+.live-bar-row {
+  margin-bottom: 0.42rem;
+}
+
+.live-bar-lbl {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.16rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-bar-track {
+  height: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-subtle);
+  overflow: hidden;
+}
+
+.live-bar-fill {
+  height: 100%;
+  background: var(--copper);
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.live-bar-fill.ok { background: var(--emerald); }
+.live-bar-fill.bad { background: var(--burgundy); }
+
+.ms-radar {
+  margin-top: 0.55rem;
+  padding: 0.5rem 0.65rem;
+  border-inline-start: 3px solid var(--burgundy);
+  border-top: 1px solid color-mix(in oklab, var(--burgundy) 32%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--burgundy) 32%, transparent);
+  background: var(--bad-bg);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.ms-radar.neutral {
+  border-inline-start-color: var(--copper);
+  border-top-color: var(--line);
+  border-bottom-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink-soft);
+}
+
+.ms-radar-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--burgundy);
+  margin-bottom: 0.18rem;
+  font-size: 0.76rem;
+}
+
+.ms-radar.neutral .ms-radar-title {
+  color: var(--copper-strong);
+}
+
+/* Honor Roll */
+.ms-honor-box {
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+}
+
+.ms-honor-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+/* ==========================================================================
+   PRESENTER PAGE — Strict 100vh Zero-Scroll Stage
+   ========================================================================== */
+body[data-page="presenter"] {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ms-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.folio.slide {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0.55rem 0.95rem 0.5rem;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.folio.slide.slide-active {
+  display: flex;
+}
+
+.folio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.38rem;
+  border-bottom: 1px solid var(--line-strong);
+  flex-shrink: 0;
+}
+
+.folio-head-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.folio-kicker {
+  font-family: var(--f-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--copper-strong);
+  white-space: nowrap;
+}
+
+.folio-head h1,
+.folio-head h2 {
+  font-size: 1.24rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Underline Editorial Tabs */
+.folio-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.folio-tab {
+  padding: 0.24rem 0.62rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+}
+
+.folio-tab:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.folio-tab[aria-selected="true"] {
+  color: var(--emerald);
+  border-bottom-color: var(--emerald);
+  font-weight: 700;
+}
+
+/* Dual Side-by-Side Book Spread */
+.book-spread {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.book-spread.spread-cover {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+}
+
+.book-spread.spread-wide-left {
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+}
+
+.book-leaf {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.85rem 1.1rem;
+  background: var(--surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.marginalia-rail {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.7rem 0.95rem;
+  background: var(--bg-tone);
+  border-inline-start: 1px solid var(--line-strong);
+  overflow: hidden;
+}
+
+.rail-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* Clean Left-Rail Instant Toggle: [هامش التحقيق والحاشية] | [اللوحة البصرية المتحركة] */
+.rail-switch {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line-strong);
+  margin-bottom: 0.6rem;
+  flex-shrink: 0;
+  gap: 0.2rem;
+}
+
+.rail-switch-btn {
+  flex: 1;
+  padding: 0.34rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+}
+
+.rail-switch-btn:hover {
+  color: var(--ink);
+}
+
+.rail-switch-btn[aria-selected="true"] {
+  color: var(--copper-strong);
+  border-bottom-color: var(--copper);
+  background: var(--copper-bg);
+}
+
+.rail-panel {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.rail-panel.is-active {
+  display: flex;
+}
+
+.marginalia-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.marginalia-head strong {
+  font-family: var(--f-matn);
+  font-size: 1.02rem;
+  color: var(--emerald);
+}
+
+/* Cover Folio Monograph Styling */
+.cover-leaf {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  position: relative;
+  padding: 1.25rem 1.5rem;
+  background:
+    linear-gradient(var(--line), var(--line)) top right / 24px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) top right / 1px 24px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom left / 24px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom left / 1px 24px no-repeat,
+    var(--surface);
+}
+
+.cover-title {
+  font-family: var(--f-matn);
+  font-size: clamp(1.45rem, 2.2vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--emerald);
+}
+
+.cover-subtitle {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.cover-clo-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  margin-top: 0.25rem;
+}
+
+.cover-clo-row {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  gap: 0.55rem;
+  padding: 0.34rem 0;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  align-items: baseline;
+}
+
+.cover-clo-code {
+  font-weight: 700;
+  color: var(--copper-strong);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.cover-rule-note {
+  padding: 0.45rem 0.75rem;
+  border-inline-start: 2px solid var(--copper);
+  background: var(--copper-bg);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+/* Hairline Grid for Activity Items (Warmup / Lab) */
+.ms-hairline-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
+}
+
+.ms-hairline-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ms-hairline-cell {
+  padding: 0.6rem 0.72rem;
+  border-inline-end: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.8rem;
+  line-height: 1.48;
+  transition: background var(--t-fast);
+}
+
+.ms-hairline-cell strong {
+  display: block;
+  font-family: var(--f-matn);
+  font-size: 1rem;
+  color: var(--ink);
+  margin-bottom: 0.16rem;
+}
+
+.ms-hairline-cell.is-ok {
+  background: var(--ok-bg);
+  box-shadow: inset -2px 0 0 var(--emerald);
+}
+
+.ms-hairline-cell.is-bad {
+  background: var(--bad-bg);
+  box-shadow: inset -2px 0 0 var(--burgundy);
+}
+
+/* Hairline Case List */
+.ms-case-item {
+  padding: 0.55rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ms-case-item:last-child {
+  border-bottom: 0;
+}
+
+.ms-case-title {
+  font-family: var(--f-matn);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.3rem;
+}
+
+.ms-case-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  font-size: 0.79rem;
+  color: var(--ink-soft);
+}
+
+.ms-case-opts .is-correct {
+  color: var(--emerald);
+  font-weight: 700;
+}
+
+/* Quiz Question Hairline Options */
+.ms-quiz-nav {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.ms-quiz-pill {
+  min-width: 2rem;
+  padding: 0.18rem 0.42rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-quiz-pill.active {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: var(--emerald-ink);
+}
+
+.ms-quiz-q {
+  font-family: var(--f-matn);
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0.45rem 0 0.75rem;
+  color: var(--ink);
+}
+
+.ms-quiz-opt {
+  padding: 0.55rem 0.75rem;
+  border-top: 1px solid var(--line-subtle);
+  border-bottom: 1px solid var(--line-subtle);
+  border-inline-start: 3px solid transparent;
+  margin-bottom: 0.32rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--surface-2);
+}
+
+.ms-quiz-opt.is-correct {
+  background: var(--ok-bg);
+  border-inline-start-color: var(--emerald);
+  color: var(--emerald);
+}
+
+/* Spotlight Reading Focus Mode */
+body.is-spotlight .ms-stage .folio.slide.slide-active .book-spread {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
+}
+body.is-spotlight .ms-sharh-body {
+  font-size: 1.34rem;
+  line-height: 2.02;
+}
+body.is-spotlight .ms-matn-text {
+  font-size: 1.42rem;
+}
+body.is-spotlight .folio-footer {
+  opacity: 0.55;
+}
+body.is-spotlight .folio-footer:hover {
+  opacity: 1;
+}
+
+/* Slim Bottom Folio Footer */
+.folio-footer {
+  height: var(--footer-h);
+  min-height: var(--footer-h);
+  padding: 0 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  font-size: 0.72rem;
+  transition: opacity var(--t-fast);
+  flex-shrink: 0;
+}
+
+.folio-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.folio-dot {
+  padding: 0.18rem 0.48rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+
+.folio-dot:hover {
+  color: var(--ink);
+}
+
+.folio-dot.active {
+  color: var(--emerald);
+  border-bottom-color: var(--emerald);
+  font-weight: 700;
+}
+
+.ms-kbd-hint {
+  color: var(--ink-muted);
+  white-space: nowrap;
+  font-size: 0.69rem;
+}
+
+/* ==========================================================================
+   STUDENT PAGE — Distraction-Free Pure Interactions
+   ========================================================================== */
+body[data-page="student"] {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.ms-student-wrap {
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1rem 0.9rem 5.5rem;
+  flex: 1;
+}
+
+.ms-student-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.7rem;
+  margin-bottom: 0.9rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.ms-panel {
+  padding: 1.15rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  margin-bottom: 0.9rem;
+}
+
+.ms-panel h2 {
+  font-size: 1.28rem;
+  color: var(--emerald);
+  margin-bottom: 0.4rem;
+}
+
+.ms-focus-box {
+  text-align: center;
+  padding: 2.3rem 1.4rem;
+  border-top: 2px solid var(--copper);
+  border-bottom: 2px solid var(--copper);
+  border-inline-start: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.ms-seal {
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 0.95rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  color: var(--copper-strong);
+  border: 1px solid var(--line-strong);
+  transform: rotate(45deg);
+}
+
+.ms-seal span {
+  transform: rotate(-45deg);
+  display: block;
+}
+
+.ms-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.85rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  font-size: 0.95rem;
+}
+
+.ms-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0.8rem 0;
+}
+
+.ms-pick-btn {
+  min-height: 46px;
+  padding: 0.48rem 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.ms-pick-btn.sel {
+  background: var(--copper-bg);
+  border-color: var(--copper);
+  color: var(--copper-strong);
+}
+
+.ms-pick-btn.ok {
+  background: var(--ok-bg);
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+
+.ms-pick-btn.bad {
+  background: var(--bad-bg);
+  border-color: var(--burgundy);
+  color: var(--burgundy);
+}
+
+.ms-opt {
+  width: 100%;
+  min-height: 44px;
+  display: block;
+  text-align: right;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.42rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid transparent;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+
+.ms-opt.sel {
+  background: var(--copper-bg);
+  border-color: var(--copper);
+  border-inline-start-color: var(--copper);
+}
+
+.ms-opt.ok {
+  background: var(--ok-bg);
+  border-color: var(--emerald);
+  border-inline-start-color: var(--emerald);
+  color: var(--emerald);
+}
+
+.ms-opt.bad {
+  background: var(--bad-bg);
+  border-color: var(--burgundy);
+  border-inline-start-color: var(--burgundy);
+  color: var(--burgundy);
+}
+
+.ms-lab-row {
+  padding: 0.7rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.ms-lab-row:last-of-type {
+  border-bottom: 0;
+}
+
+.ms-lab-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.42rem;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+/* Map <meta name="color-scheme"> back to CSS color-scheme so #btnTheme overrides OS preference */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+/* ==========================================================================
+   Hybrid Palette Variant: Taibah University Official Colors on Manuscript Layout
+   Activated via ?palette=taibah or #btnPalette toggle
+   ========================================================================== */
+:root[data-palette="taibah"] {
+  --bg: light-dark(#F7F9FC, #0B0E24);
+  --bg-tone: light-dark(#EEF2F8, #111530);
+  --surface: light-dark(#FFFFFF, #151936);
+  --surface-2: light-dark(#F1F4FA, #1C2144);
+
+  --ink: light-dark(#111144, #EDF1FA);
+  --ink-soft: light-dark(#434B6E, #B4BED6);
+  --ink-muted: light-dark(#646D8F, #8A95B5);
+
+  /* Official Taibah Accents */
+  --emerald: light-dark(#0A8E6E, #34D399);
+  --emerald-ink: light-dark(#FFFFFF, #06211B);
+  --burgundy: light-dark(#B91C1C, #F87171);
+  --burgundy-ink: light-dark(#FFFFFF, #220E0E);
+  --copper: light-dark(#4056E3, #7D92FF);
+  --copper-strong: light-dark(#111144, #A6B6FF);
+
+  /* Crisp Institutional Hairlines */
+  --line: light-dark(rgba(17, 17, 68, 0.16), rgba(125, 146, 255, 0.24));
+  --line-strong: light-dark(rgba(17, 17, 68, 0.34), rgba(125, 146, 255, 0.44));
+  --line-subtle: light-dark(rgba(17, 17, 68, 0.09), rgba(237, 241, 250, 0.1));
+
+  /* StudioVisuals CSS Variable Aliases (Taibah palette) */
+  --teal: light-dark(#0A8E6E, #34D399);
+  --royal: light-dark(#4056E3, #7D92FF);
+  --cyan: light-dark(#00AEDA, #38BDF8);
+  --amber: light-dark(#0077A3, #38BDF8);
+  --bad-ink: light-dark(#B91C1C, #F87171);
+  --ok-ink: light-dark(#0A8E6E, #34D399);
+
+  /* Tinted Washes */
+  --ok-bg: color-mix(in oklab, var(--emerald) 10%, var(--surface));
+  --bad-bg: color-mix(in oklab, var(--burgundy) 9%, var(--surface));
+  --copper-bg: color-mix(in oklab, var(--copper) 10%, var(--surface));
+  --focus-ring: color-mix(in oklab, var(--royal) 65%, transparent);
+}
+
+/* Demo Bar */
+.demo-bar {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  padding: 0.45rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border-top: 1px solid var(--line-strong);
+  z-index: 60;
+}
+
+.demo-pill {
+  padding: 0.3rem 0.62rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.demo-pill.active {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: var(--emerald-ink);
+}
+
+.demo-lock-btn {
+  padding: 0.3rem 0.68rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--burgundy-ink);
+  background: var(--burgundy);
+  border: 1px solid var(--burgundy);
+  border-radius: var(--r-xs);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   STUDY PAGE — Open-Book Sticky Marginalia Desktop Layout
+   ========================================================================== */
+body[data-page="study"] {
+  background: var(--bg);
+}
+
+.ms-progress {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--emerald);
+  transform-origin: right center;
+  transform: scaleX(0);
+  z-index: 80;
+}
+
+@supports (animation-timeline: scroll()) {
+  @keyframes ms-scroll-prog {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  .ms-progress {
+    animation: ms-scroll-prog linear;
+    animation-timeline: scroll(root block);
+  }
+}
+
+.ms-study-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  transition: transform 220ms ease;
+}
+
+.ms-study-header.is-hidden {
+  transform: translateY(-100%);
+}
+
+@supports (container-type: scroll-state) {
+  .ms-study-header-wrap {
+    container-type: scroll-state;
+  }
+}
+
+.ms-study-shell {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 1.4rem 1.25rem 4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22.5rem;
+  gap: 2.2rem;
+  align-items: start;
+}
+
+.ms-study-shell > main {
+  min-width: 0;
+}
+
+/* Sticky Marginalia Rail on Left (end in RTL) */
+.ms-sticky-marginalia {
+  position: sticky;
+  top: 3.75rem;
+  max-height: calc(100vh - 4.75rem);
+  overflow-y: auto;
+  padding: 0.9rem 1.05rem;
+  background: var(--bg-tone);
+  border-top: 2px solid var(--copper);
+  border-bottom: 1px solid var(--line-strong);
+  border-inline-start: 1px solid var(--line);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.ms-sticky-index {
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ms-sticky-index-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--f-matn);
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--emerald);
+  margin-bottom: 0.45rem;
+}
+
+.ms-index-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.ms-index-links a {
+  padding: 0.24rem 0.4rem;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  border-inline-start: 2px solid transparent;
+  transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+}
+
+.ms-index-links a:hover {
+  color: var(--emerald);
+  border-inline-start-color: var(--emerald);
+  background: var(--surface);
+}
+
+.ms-masail-jump {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.22rem;
+  margin-top: 0.5rem;
+}
+
+.ms-masail-jump a {
+  text-align: center;
+  padding: 0.18rem 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+
+.ms-masail-jump a:hover {
+  border-color: var(--copper);
+  color: var(--copper-strong);
+}
+
+.ms-sticky-gloss {
+  min-height: 8rem;
+}
+
+.ms-sticky-gloss-empty {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+  padding: 0.4rem 0;
+}
+
+.ms-sticky-close-mobile {
+  display: none;
+}
+
+/* Study Sections (Anti-Card Hairline Flow) */
+.ms-folio-section {
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.ms-folio-section:first-child {
+  padding-top: 0.25rem;
+}
+
+.ms-folio-section h1 {
+  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  color: var(--emerald);
+  margin: 0.4rem 0 0.5rem;
+}
+
+.ms-folio-section > h2 {
+  font-size: 1.48rem;
+  color: var(--ink);
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ms-masalah-block {
+  padding: 1.35rem 0;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.ms-masalah-block:first-of-type {
+  border-top: 0;
+  padding-top: 0.4rem;
+}
+
+.ms-masalah-plate-slot {
+  margin-top: 0.9rem;
+}
+
+.ms-study-lead {
+  font-size: 0.94rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+  margin-bottom: 0.9rem;
+}
+
+.ms-clo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
+}
+
+.ms-clo-item {
+  padding: 0.65rem 0.75rem;
+  border-inline-end: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.ms-clo-item strong {
+  display: block;
+  color: var(--copper-strong);
+  font-size: 0.75rem;
+  margin-bottom: 0.16rem;
+}
+
+.ms-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.9rem;
+  font-size: 0.84rem;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.ms-report-table th,
+.ms-report-table td {
+  padding: 0.5rem 0.65rem;
+  text-align: right;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.ms-report-table th {
+  font-weight: 700;
+  color: var(--copper-strong);
+  background: var(--bg-tone);
+}
+
+.ms-report-table tr.is-total td {
+  background: var(--ok-bg);
+  color: var(--emerald);
+  font-weight: 700;
+  border-top: 1px solid var(--emerald);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .ms-brand-sub {
+    display: none;
+  }
+  .ms-kbd-hint {
+    display: none;
+  }
+  .ms-btn {
+    padding: 0.22rem 0.45rem;
+    font-size: 0.73rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* Study Page: stack reading column cleanly + slide-up marginalia shelf when note clicked */
+  .ms-study-shell {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1rem 0.9rem 4rem;
+  }
+
+  .ms-sticky-marginalia {
+    position: static;
+    max-height: none;
+    order: -1;
+  }
+
+  .ms-sticky-gloss.is-mobile-open {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    max-height: 55dvh;
+    overflow-y: auto;
+    padding: 0.95rem 1.1rem 1.2rem;
+    background: var(--surface);
+    border-top: 2px solid var(--copper);
+    box-shadow: 0 -10px 28px rgba(18, 14, 10, 0.2);
+    z-index: 70;
+  }
+
+  .ms-sticky-gloss.is-mobile-open .ms-sticky-close-mobile {
+    display: inline-flex;
+  }
+
+  .ms-clo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  body[data-page="presenter"] {
+    height: auto;
+    max-height: none;
+    overflow-y: auto;
+  }
+  .ms-stage,
+  .folio.slide {
+    overflow: visible;
+  }
+  .book-spread,
+  .book-spread.spread-cover,
+  .book-spread.spread-wide-left {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  .marginalia-rail {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .ms-ledger {
+    grid-template-columns: 1fr;
+  }
+  .ms-ledger-col + .ms-ledger-col {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line-subtle);
+  }
+  .ms-hairline-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ms-topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 0.45rem 0.65rem;
+  }
+}
+
+@media (max-width: 520px) {
+  /* Mobile 390px Student Header: crisp, zero crowding */
+  body[data-page="student"] .ms-topbar {
+    flex-wrap: nowrap;
+    height: 48px;
+    padding: 0 0.6rem;
+    gap: 0.4rem;
+  }
+  body[data-page="student"] .ms-brand-title {
+    font-size: 0.88rem;
+  }
+  body[data-page="student"] .ms-brand-sub {
+    display: block;
+    font-size: 0.65rem;
+  }
+  body[data-page="student"] .ms-toolbar {
+    gap: 0.25rem;
+  }
+  body[data-page="student"] .ms-btn {
+    padding: 0.22rem 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  .ms-picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ms-hairline-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Preference
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .wave, .rain, .flow {
+    animation: none !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   v15.0: Manuscript-Styled StudioVisuals Integration + 100% Zoom Fit
+   Zero redundant double frames, zero drop shadows, zero top/bottom clipping
+   on both 1440×900 and 1280×720 at 100% browser zoom.
+   ========================================================================== */
+.ms-root-sv-reset,
+.ms-figure-host .sv-root {
+  width: 100%;
+  font-family: var(--f-ui);
+  color: var(--ink);
+}
+
+.ms-figure-host .sv-shell {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.ms-figure-host .sv-toolbar,
+.ms-figure-host .sv-slider-row {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  padding: 0.3rem 0.5rem;
+  margin-bottom: 0.35rem;
+  gap: 0.35rem;
+}
+
+.ms-figure-host .sv-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.ms-figure-host .sv-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r-xs);
+  padding: 0.16rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ms-figure-host .sv-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.ms-figure-host .sv-btn.active {
+  background: var(--copper);
+  border-color: var(--copper);
+  color: light-dark(#FFFFFF, #141210);
+}
+:root[data-palette="taibah"] .ms-figure-host .sv-btn.active {
+  background: var(--royal);
+  border-color: var(--royal);
+  color: light-dark(#FFFFFF, #0B0E24);
+}
+
+.ms-figure-host .sv-btn.teal.active {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: var(--emerald-ink);
+}
+
+.ms-figure-host .sv-btn.amber.active {
+  background: var(--copper);
+  border-color: var(--copper);
+  color: light-dark(#FFFFFF, #141210);
+}
+:root[data-palette="taibah"] .ms-figure-host .sv-btn.amber.active {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #06212B;
+}
+
+.ms-figure-host .sv-btn.bad.active {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--burgundy-ink);
+}
+
+.ms-figure-host .sv-readout {
+  margin-top: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: 2px solid var(--emerald);
+  border-inline-end: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  padding: 0.42rem 0.65rem;
+  gap: 0.16rem;
+}
+
+.ms-figure-host .sv-readout-title {
+  font-family: var(--f-matn);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+.ms-figure-host .sv-chip {
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--copper-strong);
+}
+
+.ms-figure-host .sv-readout-body {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.ms-figure-host .sv-readout-meta {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.ms-figure-host .sv-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.ms-figure-host .sv-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  padding: 0.35rem 0.5rem;
+  font-size: 0.71rem;
+  line-height: 1.4;
+}
+
+.ms-figure-host .sv-card.ok {
+  border-top: 2px solid var(--emerald);
+  background: var(--ok-bg);
+}
+
+.ms-figure-host .sv-card.warn {
+  border-top: 2px solid var(--copper);
+  background: var(--copper-bg);
+}
+
+.ms-figure-host .sv-card.bad {
+  border-top: 2px solid var(--burgundy);
+  background: var(--bad-bg);
+}
+
+.ms-figure-host .sv-card strong {
+  font-size: 0.71rem;
+  margin-bottom: 0.1rem;
+  color: var(--ink);
+}
+
+.ms-figure-host .sv-num {
+  font-size: 0.85rem;
+  color: var(--emerald);
+}
+
+.ms-figure-host .sv-subnum {
+  font-size: 0.7rem;
+}
+
+.ms-figure-host .sv-slider {
+  flex: 1 1 90px;
+  min-width: 72px;
+  accent-color: var(--emerald);
+  height: 16px;
+}
+
+/* Presenter 100vh: remove redundant double framing & compact vertical budget for 100% zoom */
+body[data-page="presenter"] .marginalia-rail {
+  padding: 0.45rem 0.65rem;
+  justify-content: flex-start;
+  align-content: start;
+}
+
+body[data-page="presenter"] .rail-switch {
+  margin-bottom: 0.38rem;
+}
+
+body[data-page="presenter"] .rail-panel .ms-figure-plate {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: 0.25rem;
+}
+
+body[data-page="presenter"] .rail-panel .ms-figure-meta {
+  display: none;
+}
+
+body[data-page="presenter"] .ms-figure-plate {
+  padding: 0.45rem 0.55rem;
+  gap: 0.3rem;
+}
+
+body[data-page="presenter"] .sv-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+body[data-page="presenter"] .sv-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+}
+
+body[data-page="presenter"] .sv-svg {
+  max-height: clamp(210px, 43vh, 335px);
+  width: 100%;
+  height: auto;
+  flex-shrink: 1;
+}
+
+body[data-page="presenter"] .sv-shell:has(.sv-matrix) .sv-svg {
+  max-height: clamp(175px, 34vh, 265px);
+}
+
+body[data-page="presenter"] .sv-toolbar {
+  padding: 0.24rem 0.42rem;
+  margin-bottom: 0.28rem;
+}
+
+body[data-page="presenter"] .sv-slider-row {
+  padding: 0.24rem 0.42rem;
+  margin-bottom: 0.28rem;
+}
+
+body[data-page="presenter"] .sv-readout {
+  margin-top: 0.28rem;
+  padding: 0.36rem 0.55rem;
+}
+
+body[data-page="presenter"] .sv-readout-title {
+  font-size: 0.88rem;
+}
+
+body[data-page="presenter"] .sv-readout-body {
+  font-size: 0.74rem;
+  line-height: 1.44;
+}
+
+body[data-page="presenter"] .sv-readout-meta {
+  font-size: 0.67rem;
+}
+
+body[data-page="presenter"] .sv-matrix {
+  margin-top: 0.28rem;
+  gap: 0.28rem;
+}
+
+body[data-page="presenter"] .sv-card {
+  padding: 0.28rem 0.42rem;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+@media (max-height: 780px) {
+  body[data-page="presenter"] .sv-svg {
+    max-height: clamp(150px, 28vh, 235px);
+  }
+  body[data-page="presenter"] .sv-readout-meta {
+    display: none;
+  }
+}
+
+@media (max-width: 1320px) {
+  body[data-page="presenter"] .ms-brand-sub {
+    display: none;
+  }
+  body[data-page="presenter"] .ms-btn {
+    padding: 0.2rem 0.46rem;
+    font-size: 0.73rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .ms-figure-host .sv-matrix {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Study page: slightly more generous SVG height */
+body[data-page="study"] .ms-figure-plate {
+  padding: 0.65rem 0.75rem;
+}
+body[data-page="study"] .ms-figure-host .sv-svg {
+  max-height: 410px;
+}
+
+/* Palette button subtle indicator */
+#btnPalette {
+  color: var(--copper-strong);
+  border-color: var(--line-strong);
+}
+:root[data-palette="taibah"] #btnPalette {
+  color: var(--royal);
+  border-color: color-mix(in oklab, var(--royal) 48%, transparent);
+  background: var(--copper-bg);
+}

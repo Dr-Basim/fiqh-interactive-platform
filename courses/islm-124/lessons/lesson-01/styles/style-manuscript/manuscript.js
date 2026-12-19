@@ -1,0 +1,1556 @@
+/* ==========================================================================
+   Style B Engine: المخطوط التحقيقي المعاصر (Archival Hairline Editorial)
+   يشغّل صفحات:
+     - presenter.html (٩ أوراق ١٠٠vh بلا تمرير، تبادل فوري بين اللوحة والهامش، رادار الفهم المغلوط)
+     - student.html   (تفاعلات فقط بلا أي تشتيت، يدعم ?code=XXXX و ?demo=1)
+     - study.html     (الكتاب المفتوح بهامش تحقيق لاصق على اليسار + اللوحات الست + تقرير CLOs)
+   يقرأ النصوص الحرفية حصراً من window.LESSON_01_DATA
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  const DATA = window.LESSON_01_DATA;
+  const pageType = (document.body && document.body.dataset && document.body.dataset.page) || "";
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;"
+  }[c]));
+
+  const AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  const toAr = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
+
+  function withDirTransition(dir, fn) {
+    if (typeof document.startViewTransition === "function") {
+      try {
+        document.startViewTransition({ update: fn, types: [dir || "forward"] });
+        return;
+      } catch {
+        try {
+          document.startViewTransition(fn);
+          return;
+        } catch {}
+      }
+    }
+    fn();
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("msToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  // Theme switcher (light-dark())
+  const themeBtn = document.getElementById("btnTheme");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      const next = meta && meta.content === "dark" ? "light" : "dark";
+      if (meta) meta.content = next;
+      try { localStorage.setItem("fiqh01:ms-color-scheme", next); } catch {}
+    });
+  }
+
+  // Hybrid Palette Switcher (heritage <-> taibah)
+  function getCurrentPalette() {
+    const attr = document.documentElement && document.documentElement.dataset && document.documentElement.dataset.palette;
+    return attr === "taibah" ? "taibah" : "heritage";
+  }
+
+  function syncPaletteLinks(pal) {
+    const palBtn = document.getElementById("btnPalette");
+    if (palBtn) {
+      palBtn.textContent = pal === "taibah" ? "تراثي" : "ألوان طيبة";
+      palBtn.setAttribute("aria-pressed", String(pal === "taibah"));
+    }
+    const prevStudent = document.getElementById("btnPreviewStudent");
+    if (prevStudent) prevStudent.setAttribute("href", pal === "taibah" ? "./student.html?demo=1&palette=taibah" : "./student.html?demo=1");
+    const navPresenter = document.getElementById("btnNavPresenter");
+    if (navPresenter) navPresenter.setAttribute("href", pal === "taibah" ? "./presenter.html?palette=taibah" : "./presenter.html");
+    const navStudent = document.getElementById("btnNavStudent");
+    if (navStudent) navStudent.setAttribute("href", pal === "taibah" ? "./student.html?demo=1&palette=taibah" : "./student.html?demo=1");
+  }
+
+  function applyPalette(pal, persist = true) {
+    const next = pal === "taibah" ? "taibah" : "heritage";
+    if (document.documentElement && document.documentElement.dataset) {
+      document.documentElement.dataset.palette = next;
+    }
+    if (persist) {
+      try { localStorage.setItem("fiqh01:ms-palette", next); } catch {}
+    }
+    syncPaletteLinks(next);
+  }
+
+  let onPaletteChange = null;
+  const paletteBtn = document.getElementById("btnPalette");
+  syncPaletteLinks(getCurrentPalette());
+  if (paletteBtn) {
+    paletteBtn.addEventListener("click", () => {
+      const next = getCurrentPalette() === "taibah" ? "heritage" : "taibah";
+      applyPalette(next, true);
+      toast(next === "taibah" ? "تم التبديل إلى ألوان جامعة طيبة" : "تم التبديل إلى الألوان التراثية");
+      if (typeof onPaletteChange === "function") onPaletteChange(next);
+    });
+  }
+
+  // Safe FiqhCore compatibility helpers (works with real fiqh-core.js and test mocks)
+  async function toggleSessionLock() {
+    if (typeof FiqhCore === "undefined") return false;
+    if (typeof FiqhCore.toggleLock === "function") {
+      await FiqhCore.toggleLock();
+      return Boolean(FiqhCore.getState().isLocked);
+    }
+    const nextLock = !FiqhCore.getState().isLocked;
+    if (typeof FiqhCore.setLockAndReveal === "function") {
+      await FiqhCore.setLockAndReveal(nextLock, nextLock);
+    }
+    return nextLock;
+  }
+
+  async function startNewRoom(code) {
+    if (typeof FiqhCore === "undefined") return;
+    if (typeof FiqhCore.initInstructorSession === "function") {
+      await FiqhCore.initInstructorSession(code, "lesson-01");
+    } else if (typeof FiqhCore.startSession === "function") {
+      await FiqhCore.startSession(code, "lesson-01", []);
+    }
+  }
+
+  // Safe StudioVisuals mount helper (live parameterized SVGs styled with Manuscript palette)
+  function mountVisual(host, methodName, captionFallback, visualOpts) {
+    if (!host) return false;
+    const sv = window.StudioVisuals;
+    if (sv && typeof sv[methodName] === "function") {
+      host.innerHTML = "";
+      if (visualOpts !== undefined) {
+        sv[methodName](host, visualOpts);
+      } else {
+        sv[methodName](host);
+      }
+      host.scrollTop = 0;
+      return true;
+    }
+    host.innerHTML = `<div style="padding:1.25rem;text-align:center;font-size:0.8rem;color:var(--ink-muted)">${esc(captionFallback || "اللوحة البصرية قيد التحميل...")}</div>`;
+    return false;
+  }
+
+  function buildPlateMarkup(plateNum, title, hostId) {
+    return `
+      <figure class="ms-figure-plate" style="margin:0;height:100%">
+        <figcaption class="ms-figure-meta">
+          <span class="ms-figure-num">${esc(plateNum)}</span>
+          <span>${esc(title)}</span>
+        </figcaption>
+        <div class="ms-figure-host" id="${esc(hostId)}"></div>
+      </figure>`;
+  }
+
+  // Structured Rich Gloss rendering
+  function renderRichGlossBody(n) {
+    if (!n) return "";
+    if (!n.lead && !Array.isArray(n.points)) {
+      return `<div class="gloss-lead">${esc(n.body || "")}</div>`;
+    }
+    const lead = n.lead ? `<div class="gloss-lead">${esc(n.lead)}</div>` : "";
+    const pts = Array.isArray(n.points) && n.points.length
+      ? `<div class="gloss-list">${n.points.map((pt) =>
+          `<div class="gloss-item tone-${esc(pt.tone || "royal")}"><span class="gloss-item-lbl">${esc(pt.label)}</span><div>${esc(pt.text)}</div></div>`
+        ).join("")}</div>`
+      : "";
+    const ex = n.example ? `<div class="gloss-example"><strong>مثال وتطبيق:</strong> ${esc(n.example)}</div>` : "";
+    const src = n.source ? `<div class="gloss-src">المصدر المعتمد: ${esc(n.source)}</div>` : "";
+    return `${lead}${pts}${ex}${src}`;
+  }
+
+  // Verbatim Matn + Sharh with Analytical Lens & Dotted Gloss Triggers
+  function renderSharhMarkup(mid, lens = "all") {
+    const m = DATA.text.masail[mid];
+    if (!m) return "";
+    const sharhHtml = (m.sharh || []).map((par) => {
+      if (!Array.isArray(par)) return `<p>${esc(par)}</p>`;
+      return `<p>` + par.map(([type, text, noteId]) => {
+        const mapped = type === "usul" ? "key" : type;
+        const cls = [mapped !== "txt" ? `seg-${mapped}` : "", noteId ? "has-note" : ""].filter(Boolean).join(" ");
+        const attrs = noteId
+          ? ` tabindex="0" role="button" data-mid="${esc(mid)}" data-note="${esc(noteId)}" aria-label="عرض حاشية التحقيق"`
+          : "";
+        return cls ? `<span class="${cls}"${attrs}>${esc(text)}</span>` : esc(text);
+      }).join("") + `</p>`;
+    }).join("");
+
+    return `
+      <div class="ms-matn">
+        <span class="ms-matn-tag">متن العمدة · مسألة ${esc(m.num)} — ${esc(m.title)}</span>
+        <div class="ms-matn-text">(${esc(m.num)}) ${esc(m.matn)}</div>
+      </div>
+      <div class="ms-sharh" data-lens="${esc(lens)}">
+        <div class="ms-sharh-tools">
+          <strong>شرح العدة (ص${esc(m.page || "—")}) — نص حرفي ١٠٠٪</strong>
+          <div class="ms-lens-group" role="group" aria-label="عدسة التحليل">
+            ${[["all", "كل الدلالات"], ["dalil", "الأدلة"], ["usul", "الضوابط"], ["plain", "مجرد"]].map(([id, lbl]) =>
+              `<button type="button" class="ms-lens-btn ${lens === id ? "active" : ""}" data-lens="${id}">${lbl}</button>`
+            ).join("")}
+          </div>
+        </div>
+        <div class="ms-sharh-body">${sharhHtml}</div>
+      </div>`;
+  }
+
+  function renderLedgerSummary(mid) {
+    const sum = DATA.masalaSummaries[mid];
+    if (!sum) return "";
+    return `
+      <div class="ms-ledger">
+        <div class="ms-ledger-col"><span class="ms-ledger-lbl">الحكم الفقهي</span>${esc(sum.hukm)}</div>
+        <div class="ms-ledger-col"><span class="ms-ledger-lbl">الدليل</span>${esc(sum.dalil)}</div>
+        <div class="ms-ledger-col"><span class="ms-ledger-lbl">الضابط</span>${esc(sum.dabit)}</div>
+      </div>`;
+  }
+
+  // Misconception Radar helper
+  function renderRadarBox(titleText, showAns, topWrong, hintText) {
+    if (!showAns) {
+      return `
+        <div class="ms-radar neutral">
+          <div class="ms-radar-title"><span>رادار الفهم المغلوط</span><span>مخفي حتى الكشف</span></div>
+          <div>يُفعَّل تلقائياً عند قفل الإجابات وكشف الصواب لرصد أكثر الأخطاء شيوعاً في القاعة.</div>
+        </div>`;
+    }
+    if (!topWrong || topWrong.count === 0) {
+      return `
+        <div class="ms-radar neutral">
+          <div class="ms-radar-title"><span>رادار الفهم المغلوط</span><span>٠ أخطاء</span></div>
+          <div>لا توجد إجابات خاطئة مرصودة في هذه الجولة حتى الآن.</div>
+        </div>`;
+    }
+    return `
+      <div class="ms-radar">
+        <div class="ms-radar-title">
+          <span>رادار الفهم المغلوط</span>
+          <span class="tabular">${toAr(topWrong.pct)}٪ (${toAr(topWrong.count)} مشاركة)</span>
+        </div>
+        <div><strong>${esc(titleText || "الأكثر شيوعاً من الخطأ")}:</strong> «${esc(topWrong.label)}»${hintText ? ` — ${esc(hintText)}` : ""}</div>
+      </div>`;
+  }
+
+  function bindGlossAndLens(container, onNoteSelect, onLensChange) {
+    if (!container) return;
+    container.querySelectorAll("[data-note]").forEach((sp) => {
+      const open = () => {
+        const mid = sp.dataset.mid;
+        const nid = sp.dataset.note;
+        const n = DATA.text.masail[mid] && DATA.text.masail[mid].notes && DATA.text.masail[mid].notes[nid];
+        if (!n) return;
+        document.querySelectorAll("[data-note].active-note").forEach((x) => x.classList.remove("active-note"));
+        sp.classList.add("active-note");
+        if (onNoteSelect) onNoteSelect(n, mid, nid);
+      };
+      sp.addEventListener("click", open);
+      sp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+
+    container.querySelectorAll(".ms-lens-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        const nextLens = b.dataset.lens;
+        const sh = container.querySelector(".ms-sharh");
+        if (sh) sh.dataset.lens = nextLens;
+        container.querySelectorAll(".ms-lens-btn").forEach((x) => x.classList.toggle("active", x === b));
+        if (onLensChange) onLensChange(nextLens);
+      });
+    });
+  }
+
+  /* ========================================================================
+     ١. وضع البروجكتر (Strict 100vh Zero-Scroll Stage — ٩ أوراق)
+     ======================================================================== */
+  if (pageType === "presenter") {
+    const FOLIOS = [
+      { id: "folio-0", station: 0 }, // الغلاف + نواتج التعلم + renderPurityTree
+      { id: "folio-1", station: 1 }, // التهيئة القبلية
+      { id: "folio-2", station: 2 }, // م١ + renderSourcesAndWater
+      { id: "folio-3", station: 2 }, // م٢ + renderAsmaQiyas
+      { id: "folio-4", station: 3 }, // مختبر السوائل بمحورين
+      { id: "folio-5", station: 4 }, // م٣–م٧ (4 لم٣–م٦، 6 لم٧) + renderQullatayn/renderSalb
+      { id: "folio-6", station: 5 }, // تطبيقات القلتين (٤ حالات)
+      { id: "folio-7", station: 7 }, // م٨–م١٢ + تطبيق حي (8) + renderDoubtMatrix
+      { id: "folio-8", station: 9 }  // التقويم الختامي + المتميزون
+    ];
+
+    let activeFolio = 0;
+    let activeLens = "all";
+    let f5Mid = "3";
+    let f7Mode = "8"; // "8","9","10","11","12","cases"
+    let activeQuizIdx = 0;
+    let spotlightOn = false;
+
+    // Remember left-rail active tab per folio ("visual" | "gloss")
+    const railTabState = { f2: "visual", f3: "visual", f5: "visual", f7: "visual" };
+
+    function getJoinUrl(code) {
+      const base = new URL("./student.html", window.location.href);
+      base.searchParams.set("code", code);
+      if (getCurrentPalette() === "taibah") {
+        base.searchParams.set("palette", "taibah");
+      }
+      return base.toString();
+    }
+
+    function renderQR(code) {
+      const codeEl = document.getElementById("qrCodeText");
+      const urlEl = document.getElementById("qrUrlText");
+      const box = document.getElementById("qrBox");
+      const url = getJoinUrl(code);
+      if (codeEl) codeEl.textContent = code;
+      if (urlEl) urlEl.textContent = url;
+      if (box && typeof window.qrcode === "function") {
+        const qr = window.qrcode(0, "M");
+        qr.addData(url);
+        qr.make();
+        box.innerHTML = qr.createSvgTag(5, 2);
+      }
+    }
+
+    onPaletteChange = () => {
+      if (typeof FiqhCore !== "undefined") {
+        try { renderQR(FiqhCore.getState().sessionCode); } catch {}
+      }
+    };
+
+    // Build dual-tab left rail: [اللوحة البصرية المتحركة] | [هامش التحقيق والحاشية]
+    function renderToggleableRail(railKey, railId, opts) {
+      const rail = document.getElementById(railId);
+      if (!rail) return;
+      const mode = railTabState[railKey] || "visual";
+      const sum = DATA.masalaSummaries[opts.mid];
+      const hostId = `${railId}SvgHost`;
+
+      rail.innerHTML = `
+        <div class="rail-switch" role="tablist" aria-label="تبديل اللوحة والهامش">
+          <button type="button" class="rail-switch-btn" role="tab" data-rail-tab="gloss" aria-selected="${mode === "gloss"}">هامش التحقيق والحاشية</button>
+          <button type="button" class="rail-switch-btn" role="tab" data-rail-tab="visual" aria-selected="${mode === "visual"}">${esc(opts.visualTabLabel)}</button>
+        </div>
+        <div class="rail-panel ${mode === "gloss" ? "is-active" : ""}" data-rail-panel="gloss">
+          <div id="${railId}GlossBody">
+            <div class="marginalia-head">
+              <strong>هامش التحقيق (م${esc(DATA.text.masail[opts.mid].num)})</strong>
+              <span class="ms-stamp">اضغط عبارة منقّطة</span>
+            </div>
+            <p style="font-size:0.84rem;color:var(--ink-soft);line-height:1.65;margin-bottom:0.65rem">اختر أي لفظ منقّط في شرح العدة بالعمود الأيمن ليتحوّل هذا العمود تلقائياً إلى تحقيقه اللغوي والأصولي ومثاله المعاصر.</p>
+            ${sum && sum.enrich ? `
+              <details class="ms-acc" open>
+                <summary>إثراء مقارن: ${esc(sum.enrichTitle || "فائدة")}</summary>
+                <div class="ms-acc-body">${esc(sum.enrich)}</div>
+              </details>` : ""}
+          </div>
+        </div>
+        <div class="rail-panel ${mode === "visual" ? "is-active" : ""}" data-rail-panel="visual">
+          ${buildPlateMarkup(opts.plateNum, opts.plateTitle, hostId)}
+        </div>`;
+
+      mountVisual(document.getElementById(hostId), opts.visualMethod, opts.plateTitle, opts.visualOpts);
+      rail.scrollTop = 0;
+      rail.querySelectorAll(".rail-panel").forEach((p) => { p.scrollTop = 0; });
+
+      rail.querySelectorAll("[data-rail-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setRailTab(railKey, railId, btn.dataset.railTab);
+        });
+      });
+    }
+
+    function setRailTab(railKey, railId, tab) {
+      railTabState[railKey] = tab;
+      const rail = document.getElementById(railId);
+      if (!rail) return;
+      rail.querySelectorAll("[data-rail-tab]").forEach((btn) => {
+        btn.setAttribute("aria-selected", String(btn.dataset.railTab === tab));
+      });
+      rail.querySelectorAll("[data-rail-panel]").forEach((panel) => {
+        const active = panel.dataset.railPanel === tab;
+        panel.classList.toggle("is-active", active);
+        if (active) panel.scrollTop = 0;
+      });
+    }
+
+    function showNoteInRail(railKey, railId, note) {
+      setRailTab(railKey, railId, "gloss");
+      const glossBody = document.getElementById(`${railId}GlossBody`);
+      if (glossBody) {
+        glossBody.innerHTML = `
+          <div class="gloss-head">
+            <strong>${esc(note.title)}</strong>
+            <span class="ms-stamp">${esc(note.kind || "حاشية")}</span>
+          </div>
+          ${renderRichGlossBody(note)}`;
+      }
+    }
+
+    function renderMasalaSpread(railKey, leafId, railId, mid, plateOpts) {
+      const leaf = document.getElementById(leafId);
+      if (!leaf) return;
+      leaf.innerHTML = `${renderSharhMarkup(mid, activeLens)}${renderLedgerSummary(mid)}`;
+      renderToggleableRail(railKey, railId, {
+        mid,
+        visualTabLabel: plateOpts.tabLabel,
+        plateNum: plateOpts.plateNum,
+        plateTitle: plateOpts.plateTitle,
+        visualMethod: plateOpts.method,
+        visualOpts: plateOpts.opts
+      });
+      bindGlossAndLens(
+        leaf,
+        (note) => showNoteInRail(railKey, railId, note),
+        (l) => { activeLens = l; }
+      );
+    }
+
+    // Live Cases Panel (used in Folio 6 & Folio 7 cases mode)
+    function renderLiveCasesPanel(railId, cases, st, titleHeading) {
+      const rail = document.getElementById(railId);
+      if (!rail) return;
+      const showAns = Boolean(st.isLocked || st.revealAnswer);
+      const allResp = Object.values(st.responses || {});
+      const ids = cases.map((c) => c.id);
+      const relevant = allResp.filter((r) => ids.includes(r.activity_id));
+      const participants = new Set(relevant.map((r) => r.student_id)).size;
+
+      // Misconception radar across all 4 cases
+      let topWrong = null;
+      cases.forEach((c, ci) => {
+        const resp = relevant.filter((r) => r.activity_id === c.id);
+        c.o.forEach((opt, oi) => {
+          if (oi === c.a) return;
+          const cnt = resp.filter((r) => r.payload === oi).length;
+          if (cnt > 0 && (!topWrong || cnt > topWrong.count)) {
+            topWrong = {
+              count: cnt,
+              pct: Math.round((cnt / Math.max(1, resp.length)) * 100),
+              label: `ح${toAr(ci + 1)}: ${opt}`
+            };
+          }
+        });
+      });
+
+      rail.innerHTML = `
+        <div class="marginalia-head">
+          <strong>${esc(titleHeading || "نتائج التصويت الحي")}</strong>
+          <span class="ms-stamp tabular">${toAr(participants)} مشارك</span>
+        </div>
+        <div class="rail-scroll">
+          ${cases.map((c, ci) => {
+            const resp = relevant.filter((r) => r.activity_id === c.id);
+            const total = Math.max(1, resp.length);
+            const right = resp.filter((r) => r.payload === c.a).length;
+            const pct = resp.length ? Math.round((right / total) * 100) : 0;
+            return `
+              <div class="ms-case-item">
+                <div style="font-size:0.78rem;font-weight:700;margin-bottom:0.28rem">${toAr(ci + 1)}) ${esc(c.title)}</div>
+                <div class="live-bar-lbl">
+                  <span>المجيبون: ${toAr(resp.length)}</span>
+                  <span>${showAns ? `الصواب: ${toAr(pct)}٪` : "بانتظار الكشف"}</span>
+                </div>
+                <div class="live-bar-track">
+                  <div class="live-bar-fill ${showAns ? "ok" : ""}" style="width:${showAns ? pct : Math.min(100, resp.length * 14)}%"></div>
+                </div>
+                ${showAns ? `<div style="font-size:0.75rem;color:var(--emerald);font-weight:700;margin-top:0.22rem">✓ ${esc(c.o[c.a])}</div>` : ""}
+              </div>`;
+          }).join("")}
+          ${renderRadarBox("أبرز اختيار خاطئ", showAns, topWrong, "ناقش الضابط مع الطلاب قبل الانتقال")}
+        </div>`;
+    }
+
+    function renderLiveCasesLeaf(leafId, cases, heading, st) {
+      const leaf = document.getElementById(leafId);
+      if (!leaf) return;
+      const showAns = Boolean(st.isLocked || st.revealAnswer);
+      leaf.innerHTML = `
+        <div style="font-size:0.8rem;color:var(--copper-strong);font-weight:700;margin-bottom:0.45rem">${esc(heading)}</div>
+        ${cases.map((c, i) => `
+          <div class="ms-case-item">
+            <div class="ms-case-title">حالة ${toAr(i + 1)}: ${esc(c.title)}</div>
+            <div class="ms-case-opts">
+              ${c.o.map((o, oi) => `<div class="${showAns && oi === c.a ? "is-correct" : ""}">${toAr(oi + 1)}) ${esc(o)}${showAns && oi === c.a ? " ✓" : ""}</div>`).join("")}
+            </div>
+            ${showAns && c.f ? `<div style="margin-top:0.24rem;font-size:0.76rem;color:var(--emerald)"><strong>التعليل:</strong> ${esc(c.f)}</div>` : ""}
+          </div>`).join("")}`;
+    }
+
+    // Dynamic live-sync panels (Warmup, Lab, Qullatayn cases, Doubt cases, Quiz)
+    function renderLiveDynamicPanels(st) {
+      const showAns = Boolean(st.isLocked || st.revealAnswer);
+      const allResp = Object.values(st.responses || {});
+
+      // Folio 1: Warmup
+      const warmLeaf = document.getElementById("msWarmLeaf");
+      const warmRail = document.getElementById("msWarmRail");
+      if (warmLeaf && warmRail) {
+        warmLeaf.innerHTML = `
+          <p style="margin:0 0 0.65rem;font-size:0.86rem;color:var(--ink-soft)">أيّ هذه السوائل يصحّ به الوضوء أو إزالة النجاسة؟ (نشاط تمهيدي قبل الشرح)</p>
+          <div class="ms-hairline-grid">
+            ${DATA.warmup.map((w) => `
+              <div class="ms-hairline-cell ${showAns ? (w.ok ? "is-ok" : "is-bad") : ""}">
+                <strong>${esc(w.lbl)} ${showAns ? (w.ok ? "✓" : "✗") : ""}</strong>
+                <div style="font-size:0.74rem;color:var(--ink-soft)">${showAns ? esc(w.why) : "بانتظار إجابات الطلاب…"}</div>
+              </div>`).join("")}
+          </div>`;
+
+        const wResp = allResp.filter((r) => r.activity_id === "warmup");
+        const wTotal = Math.max(1, wResp.length);
+        const exactOk = wResp.filter((r) => r.is_correct).length;
+        const okPct = wResp.length ? Math.round((exactOk / wTotal) * 100) : 0;
+
+        let wTopWrong = null;
+        DATA.warmup.forEach((w) => {
+          if (w.ok) return;
+          const cnt = wResp.filter((r) => Array.isArray(r.payload) && r.payload.includes(w.id)).length;
+          if (cnt > 0 && (!wTopWrong || cnt > wTopWrong.count)) {
+            wTopWrong = { count: cnt, pct: Math.round((cnt / wTotal) * 100), label: w.lbl };
+          }
+        });
+
+        warmRail.innerHTML = `
+          <div class="marginalia-head">
+            <strong>نتائج القاعة الحية</strong>
+            <span class="ms-stamp tabular">${toAr(wResp.length)} مشارك</span>
+          </div>
+          <div class="rail-scroll">
+            ${showAns ? `<div class="rw-summary"><span class="rw-chip ok">صواب تام: ${toAr(okPct)}٪</span><span class="rw-chip bad">أخطاء جزئية: ${toAr(100 - okPct)}٪</span></div>` : ""}
+            ${DATA.warmup.map((w) => {
+              const cnt = wResp.filter((r) => Array.isArray(r.payload) && r.payload.includes(w.id)).length;
+              const pct = wResp.length ? Math.round((cnt / wTotal) * 100) : 0;
+              return `
+                <div class="live-bar-row">
+                  <div class="live-bar-lbl"><span>${esc(w.lbl)}</span><span>${toAr(pct)}٪ (${toAr(cnt)})</span></div>
+                  <div class="live-bar-track"><div class="live-bar-fill ${showAns ? (w.ok ? "ok" : "bad") : ""}" style="width:${pct}%"></div></div>
+                </div>`;
+            }).join("")}
+            ${renderRadarBox("سائل ظنّه الطلاب طهوراً خطأً", showAns, wTopWrong, "نبّه إلى الفرق بين الطهارة الحسية والطهورية الشرعية")}
+          </div>`;
+      }
+
+      // Folio 4: Contemporary Liquids Lab
+      const labLeaf = document.getElementById("msLabLeaf");
+      const labRail = document.getElementById("msLabRail");
+      if (labLeaf && labRail) {
+        labLeaf.innerHTML = `
+          <p style="margin:0 0 0.65rem;font-size:0.86rem;color:var(--ink-soft)">التحقق الفقهي في محورين مستقلين: <strong>رفع الحدث</strong> و<strong>إزالة النجس</strong>.</p>
+          <div class="ms-hairline-grid cols-2">
+            ${DATA.labLiquids.map((l) => `
+              <div class="ms-hairline-cell ${showAns ? (l.water ? "is-ok" : "is-bad") : ""}">
+                <strong>${esc(l.lbl)}</strong>
+                <div style="font-size:0.76rem;color:var(--ink-soft)">${showAns ? (l.water ? "✓ ماء طهور (يرفع الحدث ويزيل النجس)" : "✗ مائع غير الماء (لا يرفع ولا يزيل)") : "بانتظار تصويت المحورين…"}</div>
+              </div>`).join("")}
+          </div>`;
+
+        const lResp = allResp.filter((r) => r.activity_id === "lab");
+        const lTotal = Math.max(1, lResp.length);
+
+        let lTopWrong = null;
+        DATA.labLiquids.forEach((l) => {
+          const wrongVal = l.water ? "no" : "yes";
+          const wrongCnt = lResp.filter((r) => r.payload && r.payload[l.id] && (r.payload[l.id].hadath === wrongVal || r.payload[l.id].khabath === wrongVal)).length;
+          if (wrongCnt > 0 && (!lTopWrong || wrongCnt > lTopWrong.count)) {
+            lTopWrong = { count: wrongCnt, pct: Math.round((wrongCnt / lTotal) * 100), label: l.lbl };
+          }
+        });
+
+        labRail.innerHTML = `
+          <div class="marginalia-head">
+            <strong>نسب المحورين في المختبر</strong>
+            <span class="ms-stamp tabular">${toAr(lResp.length)} مشارك</span>
+          </div>
+          <div class="rail-scroll">
+            ${DATA.labLiquids.map((l) => {
+              const hYes = lResp.filter((r) => r.payload && r.payload[l.id] && r.payload[l.id].hadath === "yes").length;
+              const kYes = lResp.filter((r) => r.payload && r.payload[l.id] && r.payload[l.id].khabath === "yes").length;
+              const hPct = lResp.length ? Math.round((hYes / lTotal) * 100) : 0;
+              const kPct = lResp.length ? Math.round((kYes / lTotal) * 100) : 0;
+              return `
+                <div class="live-bar-row">
+                  <div class="live-bar-lbl"><span>${esc(l.lbl)}</span><span>حدث ${toAr(hPct)}٪ · نجس ${toAr(kPct)}٪</span></div>
+                  <div class="live-bar-track"><div class="live-bar-fill ${showAns ? (l.water ? "ok" : "bad") : ""}" style="width:${Math.round((hPct + kPct) / 2)}%"></div></div>
+                </div>`;
+            }).join("")}
+            ${renderRadarBox("أكثر مائع التبس حكمه", showAns, lTopWrong, "اربط الجواب بآية التيمم وحديث أسماء")}
+          </div>`;
+      }
+
+      // Folio 6: Qullatayn Cases (always live)
+      renderLiveCasesLeaf("msQCasesLeaf", DATA.qullataynCases, "تطبيق تفاعلي حي على جوالات الطلاب (المحطة ٥)", st);
+      renderLiveCasesPanel("msQCasesRail", DATA.qullataynCases, st, "تصويت حالات القلتين");
+
+      // Folio 7: Doubt Cases if in "cases" tab
+      if (f7Mode === "cases") {
+        renderLiveCasesLeaf("msF7Leaf", DATA.doubtCases, "تطبيق تفاعلي حي على جوالات الطلاب (المحطة ٨)", st);
+        renderLiveCasesPanel("msF7Rail", DATA.doubtCases, st, "تصويت حالات الاشتباه");
+      }
+
+      // Folio 8: Final Quiz + Misconception Radar + Honor Roll
+      const quizLeaf = document.getElementById("msQuizLeaf");
+      const quizRail = document.getElementById("msQuizRail");
+      if (quizLeaf && quizRail) {
+        const q = DATA.quiz[activeQuizIdx];
+        const qResp = allResp.filter((r) => r.activity_id === q.id);
+        const total = Math.max(1, qResp.length);
+        const right = qResp.filter((r) => r.payload === q.a).length;
+        const pct = qResp.length ? Math.round((right / total) * 100) : 0;
+        const honors = typeof BlackboardBridge !== "undefined" ? BlackboardBridge.getHonorRoll(st, DATA.quiz.length) : [];
+
+        let qTopWrong = null;
+        q.o.forEach((opt, oi) => {
+          if (oi === q.a) return;
+          const cnt = qResp.filter((r) => r.payload === oi).length;
+          if (cnt > 0 && (!qTopWrong || cnt > qTopWrong.count)) {
+            qTopWrong = { count: cnt, pct: Math.round((cnt / total) * 100), label: opt };
+          }
+        });
+
+        quizLeaf.innerHTML = `
+          <div class="ms-quiz-nav">
+            ${DATA.quiz.map((qq, idx) => `<button type="button" class="ms-quiz-pill ${idx === activeQuizIdx ? "active" : ""}" data-qidx="${idx}">س${toAr(idx + 1)}</button>`).join("")}
+          </div>
+          <div class="ms-stamp" style="margin-bottom:0.4rem">السؤال ${toAr(activeQuizIdx + 1)} من ${toAr(DATA.quiz.length)} · ناتج: ${esc(q.lo)}</div>
+          <div class="ms-quiz-q">${esc(q.q)}</div>
+          ${q.o.map((opt, oi) => `
+            <div class="ms-quiz-opt ${showAns && oi === q.a ? "is-correct" : ""}">
+              ${toAr(oi + 1)}) ${esc(opt)} ${showAns && oi === q.a ? "✓" : ""}
+            </div>`).join("")}
+          ${showAns ? `<div class="gloss-example" style="margin-top:0.65rem"><strong>التعليل:</strong> ${esc(q.f)}</div>` : ""}`;
+
+        quizLeaf.querySelectorAll("[data-qidx]").forEach((b) => {
+          b.addEventListener("click", () => {
+            activeQuizIdx = Number(b.dataset.qidx);
+            renderLiveDynamicPanels(typeof FiqhCore !== "undefined" ? FiqhCore.getState() : st);
+          });
+        });
+
+        quizRail.innerHTML = `
+          <div class="marginalia-head">
+            <strong>إحصاء السؤال ولوحة المتميزين</strong>
+            <span class="ms-stamp tabular">${toAr(qResp.length)} إجابة</span>
+          </div>
+          <div class="rail-scroll">
+            ${showAns ? `<div class="rw-summary"><span class="rw-chip ok">صواب: ${toAr(pct)}٪</span><span class="rw-chip bad">خطأ: ${toAr(100 - pct)}٪</span></div>` : ""}
+            ${q.o.map((opt, oi) => {
+              const cnt = qResp.filter((r) => r.payload === oi).length;
+              const opct = qResp.length ? Math.round((cnt / total) * 100) : 0;
+              return `
+                <div class="live-bar-row">
+                  <div class="live-bar-lbl"><span>خيار ${toAr(oi + 1)}</span><span>${toAr(opct)}٪ (${toAr(cnt)})</span></div>
+                  <div class="live-bar-track"><div class="live-bar-fill ${showAns ? (oi === q.a ? "ok" : (cnt > 0 ? "bad" : "")) : ""}" style="width:${opct}%"></div></div>
+                </div>`;
+            }).join("")}
+            ${renderRadarBox("الخيار الخاطئ الأكثر جذباً", showAns, qTopWrong, "راجِع التعليل الفقهي قبل السؤال التالي")}
+            <div class="ms-honor-box">
+              <strong style="font-size:0.82rem;color:var(--emerald)">لوحة المتميزين (١٠٠٪ في التقويم الختامي)</strong>
+              <div class="ms-honor-list">
+                ${honors.length
+                  ? honors.map((h) => `<span class="ms-stamp live">${esc(h.name)}</span>`).join("")
+                  : `<span style="font-size:0.76rem;color:var(--ink-soft)">تُحدَّث تلقائياً بعد إتمام الأسئلة العشرة وكشف الصواب.</span>`}
+              </div>
+            </div>
+          </div>`;
+      }
+    }
+
+    function showFolio(idx, sync = true) {
+      const prev = activeFolio;
+      activeFolio = Math.max(0, Math.min(FOLIOS.length - 1, idx));
+      const dir = activeFolio >= prev ? "forward" : "backward";
+
+      const updateDOM = () => {
+        document.querySelectorAll("#main > section.folio").forEach((s, i) => {
+          s.classList.toggle("slide-active", i === activeFolio);
+        });
+        document.querySelectorAll(".folio-dot[data-folio]").forEach((d) => {
+          d.classList.toggle("active", Number(d.dataset.folio) === activeFolio);
+        });
+        document.querySelectorAll(".ms-popover-item[data-folio]").forEach((d) => {
+          d.classList.toggle("active", Number(d.dataset.folio) === activeFolio);
+        });
+        const label = document.getElementById("folioCounter");
+        if (label) label.textContent = `${toAr(activeFolio + 1)} / ${toAr(FOLIOS.length)}`;
+      };
+
+      withDirTransition(dir, updateDOM);
+
+      if (sync && typeof FiqhCore !== "undefined") {
+        let stNum = FOLIOS[activeFolio].station;
+        if (activeFolio === 5) stNum = f5Mid === "7" ? 6 : 4;
+        if (activeFolio === 7) stNum = f7Mode === "cases" ? 8 : 7;
+        if (Number(FiqhCore.getState().currentStation) !== stNum) {
+          FiqhCore.setStation(stNum);
+        }
+      }
+    }
+
+    // Folio 0: Heritage Cover + CLOs + Plate 1 (renderPurityTree)
+    const f0 = document.getElementById("msFolio0Body");
+    if (f0) {
+      f0.innerHTML = `
+        <div class="book-leaf cover-leaf">
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+            <span class="ms-stamp"><bdi dir="ltr">ISLM 124</bdi></span>
+            <span class="ms-stamp">${esc(DATA.syllabus.hours)}</span>
+          </div>
+          <h3 class="cover-title">${esc(DATA.title)}</h3>
+          <p class="cover-subtitle">${esc(DATA.text.source)}</p>
+          <div class="cover-clo-list">
+            ${DATA.syllabus.clos.map((c) => `
+              <div class="cover-clo-row">
+                <span class="cover-clo-code">${esc(c.code)}</span>
+                <span>${esc(c.text)}</span>
+              </div>`).join("")}
+          </div>
+          <div class="cover-rule-note"><strong>قواعد الباب:</strong> الأصل في العبادات التوقيف، والنية شرط لرفع الحدث لا لإزالة النجاسة، واليقين لا يزول بالشك.</div>
+        </div>
+        <aside class="marginalia-rail" style="padding:0.55rem">
+          ${buildPlateMarkup("لوحة ١", "الدائرة المنطقية للطهارة والحدث والنية", "msF0SvgHost")}
+        </aside>`;
+      mountVisual(document.getElementById("msF0SvgHost"), "renderPuritySimulator", "الدائرة المنطقية للطهارة والحدث والنية");
+    }
+
+    // Folio 2: م١ + renderHydroCycle
+    renderMasalaSpread("f2", "msF2Leaf", "msF2Rail", "1", {
+      tabLabel: "دورة المياه السبعة",
+      plateNum: "لوحة ٢",
+      plateTitle: "دورة المياه الهيدرولوجية والمصادر السبعة",
+      method: "renderHydroCycle"
+    });
+
+    // Folio 3: م٢ + renderProofCircuit
+    renderMasalaSpread("f3", "msF3Leaf", "msF3Rail", "2", {
+      tabLabel: "دائرة الاستدلال والقياس",
+      plateNum: "لوحة ٣",
+      plateTitle: "حديث أسماء وأركان القياس على التراب",
+      method: "renderProofCircuit"
+    });
+
+    // Folio 5: م٣–م٧ + renderLiveQullataynTank / renderLiveVesselLab with dynamic opts
+    const F5_VISUAL_OPTS = {
+      "3": { tabLabel: "محاكي خزان القلتين", plateNum: "لوحة ٤", plateTitle: "محاكي القلتين والماء الجاري (م٣)", method: "renderLiveQullataynTank", opts: { liters: 220, flow: "still", impurity: "none" } },
+      "4": { tabLabel: "محاكي خزان القلتين", plateNum: "لوحة ٤", plateTitle: "التغيّر بالنجاسة إجماعاً (م٤)", method: "renderLiveQullataynTank", opts: { liters: 220, flow: "still", impurity: "changed" } },
+      "5": { tabLabel: "محاكي خزان القلتين", plateNum: "لوحة ٤", plateTitle: "الماء القليل عند الملاقاة (م٥)", method: "renderLiveQullataynTank", opts: { liters: 50, flow: "still", impurity: "unchanged" } },
+      "6": { tabLabel: "محاكي خزان القلتين", plateNum: "لوحة ٤", plateTitle: "نطاق مقدار القلتين ١٦٠–٢٧٠ لتر (م٦)", method: "renderLiveQullataynTank", opts: { liters: 200, flow: "still", impurity: "none" } },
+      "7": { tabLabel: "مختبر مزج الأواني", plateNum: "لوحة ٥", plateTitle: "مختبر سوالب الطهورية والمياه المعالجة (م٧)", method: "renderLiveVesselLab", opts: { substance: "tea" } }
+    };
+
+    function syncF5View(syncStation = true) {
+      document.querySelectorAll("[data-f5mid]").forEach((btn) => {
+        btn.setAttribute("aria-selected", String(btn.dataset.f5mid === f5Mid));
+      });
+      const isSalb = f5Mid === "7";
+      const visCfg = F5_VISUAL_OPTS[f5Mid] || F5_VISUAL_OPTS["3"];
+      renderMasalaSpread("f5", "msF5Leaf", "msF5Rail", f5Mid, visCfg);
+      if (syncStation && typeof FiqhCore !== "undefined") {
+        FiqhCore.setStation(isSalb ? 6 : 4);
+      }
+    }
+    syncF5View(false);
+    document.querySelectorAll("[data-f5mid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        f5Mid = btn.dataset.f5mid;
+        syncF5View(true);
+      });
+    });
+
+    // Folio 7: م٨–م١٢ + تطبيق حي (٤ حالات) + renderDoubtGarmentEngine synced dynamically
+    function syncF7View(syncStation = true) {
+      document.querySelectorAll("[data-f7mode]").forEach((btn) => {
+        btn.setAttribute("aria-selected", String(btn.dataset.f7mode === f7Mode));
+      });
+      if (f7Mode === "cases") {
+        const curSt = typeof FiqhCore !== "undefined" ? FiqhCore.getState() : { responses: {} };
+        renderLiveCasesLeaf("msF7Leaf", DATA.doubtCases, "تطبيق تفاعلي حي على جوالات الطلاب (المحطة ٨)", curSt);
+        renderLiveCasesPanel("msF7Rail", DATA.doubtCases, curSt, "تصويت حالات الاشتباه");
+        if (syncStation && typeof FiqhCore !== "undefined") FiqhCore.setStation(8);
+      } else {
+        const initialMode = "m" + f7Mode;
+        renderMasalaSpread("f7", "msF7Leaf", "msF7Rail", f7Mode, {
+          tabLabel: "محرك الشك والاشتباه",
+          plateNum: "لوحة ٦",
+          plateTitle: "محرك الشك والاشتباه وحاسبة الثياب",
+          method: "renderDoubtGarmentEngine",
+          opts: { initialMode }
+        });
+        if (syncStation && typeof FiqhCore !== "undefined") FiqhCore.setStation(7);
+      }
+    }
+    syncF7View(false);
+    document.querySelectorAll("[data-f7mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        f7Mode = btn.dataset.f7mode;
+        syncF7View(true);
+      });
+    });
+
+    // Folio Navigation
+    document.querySelectorAll("[data-folio]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showFolio(Number(btn.dataset.folio), true);
+        const pop = document.getElementById("folioToc");
+        if (pop && typeof pop.hidePopover === "function") {
+          try { pop.hidePopover(); } catch {}
+        }
+      });
+    });
+
+    const btnPrev = document.getElementById("btnPrevFolio");
+    const btnNext = document.getElementById("btnNextFolio");
+    if (btnPrev) btnPrev.addEventListener("click", () => showFolio(activeFolio - 1, true));
+    if (btnNext) btnNext.addEventListener("click", () => showFolio(activeFolio + 1, true));
+
+    // Spotlight Reading Focus toggle
+    const btnSpot = document.getElementById("btnSpotlight");
+    if (btnSpot) {
+      btnSpot.addEventListener("click", () => {
+        spotlightOn = !spotlightOn;
+        document.body.classList.toggle("is-spotlight", spotlightOn);
+        btnSpot.classList.toggle("is-active", spotlightOn);
+        btnSpot.setAttribute("aria-pressed", String(spotlightOn));
+      });
+    }
+
+    // Unified Lock & Reveal
+    const btnLock = document.getElementById("btnLockToggle");
+    if (btnLock) {
+      btnLock.addEventListener("click", async () => {
+        const nextLock = await toggleSessionLock();
+        toast(nextLock ? "تم قفل الإجابات وكشف الصواب ✓" : "تم فتح الإجابات لجولة جديدة");
+      });
+    }
+
+    // Keyboard shortcuts (ArrowRight = prev, ArrowLeft = next in RTL, L = lock/reveal)
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("keydown", (e) => {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        const dlgOpen = document.getElementById("broadcastDialog");
+        if (dlgOpen && dlgOpen.open) return;
+
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          showFolio(activeFolio + 1, true);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          showFolio(activeFolio - 1, true);
+        } else if (e.key === "l" || e.key === "L" || e.key === "م") {
+          e.preventDefault();
+          if (btnLock) btnLock.click();
+        }
+      });
+    }
+
+    // Broadcast QR Dialog
+    const btnBroadcast = document.getElementById("btnOpenBroadcast");
+    const dlg = document.getElementById("broadcastDialog");
+    if (btnBroadcast && dlg) {
+      btnBroadcast.addEventListener("click", () => {
+        renderQR(typeof FiqhCore !== "undefined" ? FiqhCore.getState().sessionCode : "4829");
+        if (typeof dlg.showModal === "function") dlg.showModal();
+      });
+    }
+    const btnNewCode = document.getElementById("btnNewRoomCode");
+    if (btnNewCode) {
+      btnNewCode.addEventListener("click", async () => {
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        await startNewRoom(code);
+        renderQR(code);
+        toast(`تم إنشاء قاعة جديدة: ${code}`);
+      });
+    }
+
+    if (typeof FiqhCore !== "undefined") {
+      FiqhCore.onSessionState((st) => {
+        const badge = document.getElementById("hudRoomCode");
+        if (badge) badge.textContent = st.sessionCode;
+        if (btnLock) {
+          btnLock.textContent = st.isLocked ? "فتح الإجابات" : "قفل الإجابات وكشف الصواب";
+          btnLock.classList.toggle("burgundy", !st.isLocked);
+          btnLock.classList.toggle("emerald", Boolean(st.isLocked));
+        }
+        renderLiveDynamicPanels(st);
+      });
+      renderQR(FiqhCore.getState().sessionCode);
+      renderLiveDynamicPanels(FiqhCore.getState());
+    }
+    showFolio(0, false);
+  }
+
+  /* ========================================================================
+     ٢. وضع الطالب (تفاعلات فقط بلا أي تشتيت — Style B)
+     ======================================================================== */
+  if (pageType === "student") {
+    const SAVED_KEY = "fiqh_student_saved_v7";
+    const STATIONS = [
+      "٠. مدخل العبادات والطهارة والحدث",
+      "١. التهيئة القبلية (٩ سوائل)",
+      "٢. المسألتان ١–٢: أصل الطهورية واختصاص الماء",
+      "٣. مختبر السوائل (رفع الحدث وإزالة النجس)",
+      "٤. المسائل ٣–٦: القلتان والماء الجاري والتغيّر",
+      "٥. تطبيق حي: حالات القلتين والماء الجاري (٤ حالات)",
+      "٦. المسألة ٧: سوالب الطهورية والمياه المعالجة",
+      "٧. المسائل ٨–١٢: الشك وخفاء النجاسة والاشتباه",
+      "٨. تطبيق حي: حالات الشك والاشتباه (٤ حالات)",
+      "٩. التقويم الختامي المؤصّل (١٠ أسئلة)"
+    ];
+    const EXERCISE_STATIONS = new Set([1, 3, 5, 8, 9]);
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrCodeFromUrl = (urlParams.get("code") || "").trim();
+    const isDemoMode = urlParams.get("demo") === "1";
+
+    let currentStudent = null;
+    let warmDraft = new Set();
+    let labDraft = {};
+    let caseDraft = {};
+    let quizDraft = {};
+    let sentFlags = {};
+    let showManualCode = !qrCodeFromUrl;
+    let demoState = { sessionCode: "DEMO", currentStation: 0, isLocked: false, revealAnswer: false, responses: {} };
+
+    function completedCount() {
+      let c = 0;
+      if (sentFlags.warmup || warmDraft.size > 0) c++;
+      if (sentFlags.lab || Object.keys(labDraft).length > 0) c++;
+      if (DATA.qullataynCases.some((x) => caseDraft[x.id] !== undefined)) c++;
+      if (DATA.doubtCases.some((x) => caseDraft[x.id] !== undefined)) c++;
+      if (DATA.quiz.some((x) => quizDraft[x.id] !== undefined)) c++;
+      return c;
+    }
+
+    function loadSaved(code) {
+      try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "{}")[code] || null; } catch { return null; }
+    }
+    function saveId(code, st) {
+      try {
+        const m = JSON.parse(localStorage.getItem(SAVED_KEY) || "{}");
+        m[code] = { student_id: st.student_id, name: st.name };
+        localStorage.setItem(SAVED_KEY, JSON.stringify(m));
+      } catch {}
+    }
+
+    function renderJoin(prefill, err = "") {
+      const activeCode = (prefill || qrCodeFromUrl || (typeof FiqhCore !== "undefined" ? FiqhCore.getState().sessionCode : "4829") || "4829").trim();
+      const saved = loadSaved(activeCode);
+      const wrap = document.getElementById("appWrap");
+      if (!wrap) return;
+      wrap.innerHTML = `
+        <div class="ms-panel">
+          <h2>الدخول إلى شاشة التفاعلات</h2>
+          <p style="font-size:0.86rem;color:var(--ink-soft);margin-bottom:0.85rem">أدخل رقمك الجامعي فقط؛ تبقى الشاشة صافية للتركيز على العرض العام حتى يفعّل الأستاذ التمرين.</p>
+          ${!showManualCode ? `<div class="ms-stamp" style="margin-bottom:0.75rem">القاعة: ${esc(activeCode)} <button type="button" id="btnToggleCode" style="border:0;background:none;color:var(--emerald);font-weight:700;cursor:pointer;padding:0 0.25rem">(تغيير)</button></div>` : ""}
+          ${saved && !err ? `<button type="button" class="ms-btn emerald" id="btnQuick" style="width:100%;min-height:42px;margin-bottom:0.85rem">متابعة باسم: ${esc(saved.name)} (${esc(saved.student_id)})</button>` : ""}
+          <form id="joinForm">
+            ${showManualCode ? `<label for="inCode" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.25rem">كود القاعة</label><input class="ms-input" id="inCode" value="${esc(activeCode)}" required inputmode="numeric">` : `<input type="hidden" id="inCode" value="${esc(activeCode)}">`}
+            <label for="inSid" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.25rem">الرقم الجامعي</label>
+            <input class="ms-input" id="inSid" required inputmode="numeric" placeholder="أدخل رقمك الجامعي">
+            ${err ? `<div style="color:var(--burgundy);font-size:0.82rem;font-weight:700;margin-bottom:0.65rem">${esc(err)}</div>` : ""}
+            <button type="submit" class="ms-btn emerald" style="width:100%;min-height:44px;font-size:0.92rem">دخول للتفاعلات</button>
+          </form>
+        </div>`;
+
+      const bt = document.getElementById("btnToggleCode");
+      if (bt) bt.addEventListener("click", () => { showManualCode = true; renderJoin(activeCode); });
+      const bq = document.getElementById("btnQuick");
+      if (bq && saved) bq.addEventListener("click", () => attemptJoin(activeCode, saved.student_id, saved.name));
+      const form = document.getElementById("joinForm");
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          attemptJoin(document.getElementById("inCode").value.trim(), document.getElementById("inSid").value.trim(), "");
+        });
+      }
+    }
+
+    async function attemptJoin(code, sid, name) {
+      const res = await FiqhCore.joinAsStudent(code, sid, name);
+      if (!res.ok) {
+        renderJoin(code, "تأكد من كود القاعة أو الرقم الجامعي في كشف الشعبة.");
+        return;
+      }
+      currentStudent = res.student;
+      saveId(code, currentStudent);
+      renderWorkspace(FiqhCore.getState());
+    }
+
+    async function sendResp(act, payload, ok) {
+      if (isDemoMode) return { ok: !demoState.isLocked };
+      return FiqhCore.submitResponse(currentStudent, act, payload, ok);
+    }
+
+    function renderWorkspace(st) {
+      if (!currentStudent) return;
+      const wrap = document.getElementById("appWrap");
+      if (!wrap) return;
+      const station = Number(st.currentStation || 0);
+      const locked = Boolean(st.isLocked);
+      const reveal = Boolean(st.revealAnswer || st.isLocked);
+      const activeSt = isDemoMode ? demoState : st;
+      const hdrSub = document.getElementById("hdrSub");
+      if (hdrSub) hdrSub.textContent = `${currentStudent.name} (${currentStudent.student_id})`;
+
+      let html = `<div class="ms-student-status"><span>${esc(STATIONS[station] || STATIONS[0])}</span><span>${isDemoMode ? "معاينة" : `قاعة ${esc(st.sessionCode)}`}</span></div>`;
+
+      if (!EXERCISE_STATIONS.has(station)) {
+        const done = completedCount();
+        html += `
+          <div class="ms-focus-box" id="focusBoardCard">
+            <div class="ms-seal" aria-hidden="true"><span>❖</span></div>
+            <h2 style="font-size:1.45rem;color:var(--emerald);margin-bottom:0.5rem">تركيز على اللوحة / العرض العام</h2>
+            <p style="font-size:0.88rem;color:var(--ink-soft);line-height:1.75;max-width:26rem;margin:0 auto">تابع شرح الأستاذ للمخطوط على البروجكتر؛ لا توجد نصوص تشتّت انتباهك هنا، وسيظهر التمرين التفاعلي تلقائياً فور إطلاقه.</p>
+            <div style="margin:1.3rem auto 0;max-width:20rem;padding-top:0.85rem;border-top:1px solid var(--line)">
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;color:var(--ink-soft);margin-bottom:0.35rem"><span>الأنشطة المنجزة</span><span class="tabular">${toAr(done)} من ٥</span></div>
+              <div class="live-bar-track"><div class="live-bar-fill ok" style="width:${Math.round((done / 5) * 100)}%"></div></div>
+            </div>
+          </div>`;
+      } else if (station === 1) {
+        const okCnt = DATA.warmup.filter((w) => warmDraft.has(w.id) === w.ok).length;
+        html += `
+          <div class="ms-panel">
+            <h2>التهيئة القبلية (٩ سوائل)</h2>
+            <p style="font-size:0.84rem;color:var(--ink-soft)">اختر السوائل التي تصلح للوضوء أو إزالة النجاسة:</p>
+            <div class="ms-picks">
+              ${DATA.warmup.map((w) => {
+                const sel = warmDraft.has(w.id);
+                const cls = reveal ? (w.ok ? "ok" : (sel ? "bad" : "")) : (sel ? "sel" : "");
+                return `<button type="button" class="ms-pick-btn ${cls}" data-wid="${esc(w.id)}" ${locked ? "disabled" : ""}>${esc(w.lbl)}${reveal ? (w.ok ? " ✓" : sel ? " ✗" : "") : ""}</button>`;
+              }).join("")}
+            </div>
+            <button type="button" class="ms-btn emerald" id="btnSendWarm" style="width:100%;min-height:44px" ${locked ? "disabled" : ""}>إرسال اختياري للأستاذ</button>
+            ${reveal ? `<div class="rw-summary" style="margin-top:0.7rem"><span class="rw-chip ok">صحيح: ${toAr(okCnt)} / ${toAr(DATA.warmup.length)}</span></div>` : ""}
+          </div>`;
+      } else if (station === 3) {
+        html += `
+          <div class="ms-panel">
+            <h2>مختبر السوائل المعاصرة (محوران)</h2>
+            ${DATA.labLiquids.map((l) => {
+              const e = labDraft[l.id] || {};
+              const exp = l.water ? "yes" : "no";
+              return `
+                <div class="ms-lab-row">
+                  <strong style="font-family:var(--f-matn);font-size:1.05rem">${esc(l.lbl)}</strong>
+                  <div class="ms-lab-axis">
+                    <span>رفع الحدث:</span>
+                    <div style="display:flex;gap:0.3rem">
+                      <button type="button" class="ms-btn ${e.hadath === "yes" ? "emerald" : ""}" data-lid="${esc(l.id)}" data-ax="hadath" data-val="yes" ${locked ? "disabled" : ""}>يرفع</button>
+                      <button type="button" class="ms-btn ${e.hadath === "no" ? "burgundy" : ""}" data-lid="${esc(l.id)}" data-ax="hadath" data-val="no" ${locked ? "disabled" : ""}>لا يرفع</button>
+                    </div>
+                  </div>
+                  <div class="ms-lab-axis">
+                    <span>إزالة النجس:</span>
+                    <div style="display:flex;gap:0.3rem">
+                      <button type="button" class="ms-btn ${e.khabath === "yes" ? "emerald" : ""}" data-lid="${esc(l.id)}" data-ax="khabath" data-val="yes" ${locked ? "disabled" : ""}>يزيل</button>
+                      <button type="button" class="ms-btn ${e.khabath === "no" ? "burgundy" : ""}" data-lid="${esc(l.id)}" data-ax="khabath" data-val="no" ${locked ? "disabled" : ""}>لا يزيل</button>
+                    </div>
+                  </div>
+                  ${reveal ? `<div style="margin-top:0.38rem;font-size:0.78rem;font-weight:700;color:${e.hadath === exp && e.khabath === exp ? "var(--emerald)" : "var(--burgundy)"}">${l.water ? "✓ ماء طهور (يرفع الحدث ويزيل النجس)" : "✗ مائع غير الماء (لا يرفع ولا يزيل)"}</div>` : ""}
+                </div>`;
+            }).join("")}
+            <button type="button" class="ms-btn emerald" id="btnSendLab" style="width:100%;min-height:44px;margin-top:0.65rem" ${locked ? "disabled" : ""}>إرسال نتائج المختبر</button>
+          </div>`;
+      } else if (station === 5 || station === 8) {
+        const list = station === 5 ? DATA.qullataynCases : DATA.doubtCases;
+        html += list.map((c, ci) => `
+          <div class="ms-panel">
+            <h2>حالة ${toAr(ci + 1)}: ${esc(c.title)}</h2>
+            ${c.o.map((opt, oi) => {
+              const cls = reveal ? (oi === c.a ? "ok" : (caseDraft[c.id] === oi ? "bad" : "")) : (caseDraft[c.id] === oi ? "sel" : "");
+              return `<button type="button" class="ms-opt case-opt ${cls}" data-cid="${esc(c.id)}" data-oi="${oi}" data-ans="${c.a}" ${locked ? "disabled" : ""}>${esc(opt)}</button>`;
+            }).join("")}
+            ${reveal ? `<div class="gloss-example" style="margin-top:0.55rem"><strong>التعليل:</strong> ${esc(c.f)}</div>` : ""}
+          </div>`).join("");
+      } else {
+        const qRight = DATA.quiz.filter((q) => quizDraft[q.id] === q.a).length;
+        html += reveal
+          ? `<div class="ms-panel"><div class="rw-summary"><span class="rw-chip ok">درجتك: ${toAr(qRight)} / ${toAr(DATA.quiz.length)}</span></div>${qRight === DATA.quiz.length ? `<div style="font-weight:700;color:var(--emerald);font-size:0.88rem">متميز! تم تسجيلك في لوحة المتميزين (١٠٠٪).</div>` : ""}</div>`
+          : "";
+        html += DATA.quiz.map((q, qi) => `
+          <div class="ms-panel">
+            <div style="font-size:0.72rem;color:var(--copper-strong);font-weight:700;margin-bottom:0.2rem">ناتج: ${esc(q.lo)}</div>
+            <h2>س${toAr(qi + 1)}: ${esc(q.q)}</h2>
+            ${q.o.map((opt, oi) => {
+              const cls = reveal ? (oi === q.a ? "ok" : (quizDraft[q.id] === oi ? "bad" : "")) : (quizDraft[q.id] === oi ? "sel" : "");
+              return `<button type="button" class="ms-opt final-opt ${cls}" data-qid="${esc(q.id)}" data-oi="${oi}" ${locked ? "disabled" : ""}>${esc(opt)}</button>`;
+            }).join("")}
+            ${reveal ? `<div class="gloss-example" style="margin-top:0.55rem"><strong>التعليل:</strong> ${esc(q.f)}</div>` : ""}
+          </div>`).join("");
+      }
+
+      wrap.innerHTML = html;
+
+      wrap.querySelectorAll("[data-wid]").forEach((b) => {
+        b.addEventListener("click", () => {
+          if (warmDraft.has(b.dataset.wid)) warmDraft.delete(b.dataset.wid); else warmDraft.add(b.dataset.wid);
+          renderWorkspace(activeSt);
+        });
+      });
+      const bw = document.getElementById("btnSendWarm");
+      if (bw) {
+        bw.addEventListener("click", async () => {
+          const okIds = DATA.warmup.filter((w) => w.ok).map((w) => w.id);
+          const arr = [...warmDraft];
+          const res = await sendResp("warmup", arr, arr.length === okIds.length && okIds.every((i) => warmDraft.has(i)));
+          if (res.ok) { sentFlags.warmup = true; toast("تم الإرسال ✓"); renderWorkspace(activeSt); }
+        });
+      }
+
+      wrap.querySelectorAll("[data-lid]").forEach((b) => {
+        b.addEventListener("click", () => {
+          if (!labDraft[b.dataset.lid]) labDraft[b.dataset.lid] = {};
+          labDraft[b.dataset.lid][b.dataset.ax] = b.dataset.val;
+          renderWorkspace(activeSt);
+        });
+      });
+      const bl = document.getElementById("btnSendLab");
+      if (bl) {
+        bl.addEventListener("click", async () => {
+          const allOk = DATA.labLiquids.every((l) => {
+            const e = labDraft[l.id] || {};
+            const exp = l.water ? "yes" : "no";
+            return e.hadath === exp && e.khabath === exp;
+          });
+          const res = await sendResp("lab", JSON.parse(JSON.stringify(labDraft)), allOk);
+          if (res.ok) { sentFlags.lab = true; toast("تم حفظ المختبر ✓"); renderWorkspace(activeSt); }
+        });
+      }
+
+      wrap.querySelectorAll(".case-opt").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const oi = Number(b.dataset.oi);
+          caseDraft[b.dataset.cid] = oi;
+          await sendResp(b.dataset.cid, oi, oi === Number(b.dataset.ans));
+          toast("تم الحفظ ✓");
+          renderWorkspace(activeSt);
+        });
+      });
+
+      wrap.querySelectorAll(".final-opt").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const oi = Number(b.dataset.oi);
+          const qObj = DATA.quiz.find((x) => x.id === b.dataset.qid);
+          quizDraft[b.dataset.qid] = oi;
+          await sendResp(b.dataset.qid, oi, oi === qObj.a);
+          toast("تم الحفظ ✓");
+          renderWorkspace(activeSt);
+        });
+      });
+
+      const dock = document.getElementById("demoDock");
+      if (dock) {
+        if (isDemoMode) {
+          dock.innerHTML = `<div class="demo-bar" id="demoBar">${[[0, "التركيز"], [1, "التهيئة"], [3, "المختبر"], [5, "القلتين"], [8, "الاشتباه"], [9, "الختامي"]].map(([s, l]) =>
+            `<button type="button" class="demo-pill ${station === s ? "active" : ""}" data-ds="${s}">${l}</button>`
+          ).join("")}<button type="button" class="demo-lock-btn" id="btnDemoLock">${locked ? "فتح" : "قفل وكشف"}</button></div>`;
+          dock.querySelectorAll("[data-ds]").forEach((x) => x.addEventListener("click", () => {
+            demoState.currentStation = Number(x.dataset.ds);
+            demoState.isLocked = false;
+            demoState.revealAnswer = false;
+            renderWorkspace(demoState);
+          }));
+          const dLock = document.getElementById("btnDemoLock");
+          if (dLock) {
+            dLock.addEventListener("click", () => {
+              demoState.isLocked = !demoState.isLocked;
+              demoState.revealAnswer = demoState.isLocked;
+              renderWorkspace(demoState);
+            });
+          }
+        } else {
+          dock.innerHTML = "";
+        }
+      }
+    }
+
+    if (typeof FiqhCore !== "undefined") {
+      FiqhCore.onSessionState((st) => { if (!isDemoMode && currentStudent) renderWorkspace(st); });
+    }
+    if (isDemoMode) {
+      currentStudent = { student_id: "demo-01", name: "طالب معاينة" };
+      renderWorkspace(demoState);
+    } else {
+      renderJoin(qrCodeFromUrl || (typeof FiqhCore !== "undefined" ? FiqhCore.getState().sessionCode : "4829"));
+    }
+  }
+
+  /* ========================================================================
+     ٣. وضع الصفحة الشاملة (Open-Book Sticky Marginalia Desktop Layout)
+     ======================================================================== */
+  if (pageType === "study") {
+    const STORAGE_KEY = "fiqh01:study_manuscript";
+    const defProg = () => ({
+      warmup: [], warmChk: false,
+      lab: {}, labChk: false,
+      qCases: {}, qChk: false,
+      dCases: {}, dChk: false,
+      quiz: {}, quizChk: false,
+      lens: "all"
+    });
+    let st = (() => {
+      try { return Object.assign(defProg(), JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")); }
+      catch { return defProg(); }
+    })();
+    const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch {} };
+
+    // Map live StudioVisuals simulators directly beside their masail in study.html
+    const MASALAH_PLATES = {
+      "1": { num: "لوحة ٢", title: "دورة المياه الهيدرولوجية والمصادر السبعة", method: "renderHydroCycle", hostId: "msStudySvg2" },
+      "2": { num: "لوحة ٣", title: "حديث أسماء وأركان القياس على التراب", method: "renderProofCircuit", hostId: "msStudySvg3" },
+      "3": { num: "لوحة ٤", title: "محاكي خزان القلتين الحيّ (٥–٥٠٠ لتر)", method: "renderLiveQullataynTank", opts: { liters: 220, flow: "still", impurity: "none" }, hostId: "msStudySvg4" },
+      "7": { num: "لوحة ٥", title: "مختبر مزج الأواني وسوالب الطهورية", method: "renderLiveVesselLab", opts: { substance: "tea" }, hostId: "msStudySvg5" },
+      "8": { num: "لوحة ٦", title: "محرك الشك والاشتباه وحاسبة الثياب", method: "renderDoubtGarmentEngine", opts: { initialMode: "m12" }, hostId: "msStudySvg6" }
+    };
+
+    function showStickyGloss(n) {
+      const box = document.getElementById("msStickyGloss");
+      if (!box) return;
+      box.innerHTML = `
+        <div class="gloss-head">
+          <strong>${esc(n.title)}</strong>
+          <div style="display:flex;align-items:center;gap:0.35rem">
+            <span class="ms-stamp">${esc(n.kind || "حاشية")}</span>
+            <button type="button" class="ms-btn ms-sticky-close-mobile" id="btnCloseMobileGloss">إغلاق</button>
+          </div>
+        </div>
+        ${renderRichGlossBody(n)}`;
+      box.classList.add("is-mobile-open");
+      const closeBtn = document.getElementById("btnCloseMobileGloss");
+      if (closeBtn) closeBtn.addEventListener("click", () => box.classList.remove("is-mobile-open"));
+    }
+
+    const staticClose = document.getElementById("btnCloseMobileGloss");
+    if (staticClose) {
+      staticClose.addEventListener("click", () => {
+        const box = document.getElementById("msStickyGloss");
+        if (box) box.classList.remove("is-mobile-open");
+      });
+    }
+
+    function computeScores() {
+      const wSet = new Set(st.warmup);
+      const wOk = DATA.warmup.filter((w) => wSet.has(w.id) === w.ok).length;
+      let labOk = 0;
+      DATA.labLiquids.forEach((l) => {
+        const e = st.lab[l.id] || {};
+        const exp = l.water ? "yes" : "no";
+        if (e.hadath === exp) labOk++;
+        if (e.khabath === exp) labOk++;
+      });
+      const qcOk = DATA.qullataynCases.filter((c) => st.qCases[c.id] === c.a).length;
+      const dcOk = DATA.doubtCases.filter((c) => st.dCases[c.id] === c.a).length;
+      const qzOk = DATA.quiz.filter((q) => st.quiz[q.id] === q.a).length;
+      const grandOk = wOk + labOk + qcOk + dcOk + qzOk;
+      const grandTot = DATA.warmup.length + DATA.labLiquids.length * 2 + DATA.qullataynCases.length + DATA.doubtCases.length + DATA.quiz.length;
+      const grandPct = Math.round((grandOk / Math.max(1, grandTot)) * 100);
+      return { wSet, wOk, labOk, qcOk, dcOk, qzOk, grandOk, grandTot, grandPct };
+    }
+
+    function updateStudyBadge() {
+      const badge = document.getElementById("msStudyPctBadge");
+      if (badge) badge.textContent = `${toAr(computeScores().grandPct)}٪`;
+    }
+
+    function buildStudyShell() {
+      const root = document.getElementById("msStudyMain");
+      if (!root) return;
+
+      root.innerHTML = `
+        <section class="ms-folio-section" id="ms-intro">
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.4rem">
+            <span class="ms-stamp">أسلوب المخطوط التحقيقي المعاصر</span>
+            <span class="ms-stamp"><bdi dir="ltr">ISLM 124</bdi></span>
+            <span class="ms-stamp">${esc(DATA.syllabus.hours)}</span>
+          </div>
+          <h1>${esc(DATA.title)}</h1>
+          <p class="ms-study-lead">${esc(DATA.text.source)}</p>
+          ${buildPlateMarkup("لوحة ١", "الدائرة المنطقية للطهارة والحدث والنية", "msStudySvg1")}
+          <details class="ms-acc" open style="margin-top:0.9rem">
+            <summary>نواتج التعلم المستهدفة (${toAr(DATA.syllabus.clos.length)})</summary>
+            <div class="ms-acc-body">
+              <div class="ms-clo-grid">
+                ${DATA.syllabus.clos.map((c) => `
+                  <div class="ms-clo-item">
+                    <strong>${esc(c.code)} — ${esc(c.domain)}</strong>
+                    ${esc(c.text)}
+                  </div>`).join("")}
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="ms-folio-section" id="ms-warm"></section>
+
+        <section class="ms-folio-section" id="ms-masail">
+          <h2>المتن والشرح الحرفي الكامل (المسائل ١–١٢)</h2>
+          <p class="ms-study-lead">انقر على أي عبارة منقّطة ليظهر تحقيقها مباشرة في الهامش اللاصق يسار الصفحة عند مستوى عينك.</p>
+          ${Object.keys(DATA.text.masail).map((mid) => {
+            const sum = DATA.masalaSummaries[mid];
+            const notesArr = Object.values(DATA.text.masail[mid].notes || {});
+            const plate = MASALAH_PLATES[mid];
+            return `
+              <article class="ms-masalah-block" id="ms-m-${mid}">
+                ${renderSharhMarkup(mid, st.lens)}
+                ${renderLedgerSummary(mid)}
+                ${plate ? `<div class="ms-masalah-plate-slot">${buildPlateMarkup(plate.num, plate.title, plate.hostId)}</div>` : ""}
+                ${sum && sum.enrich ? `
+                  <details class="ms-acc">
+                    <summary>إثراء مقارن: ${esc(sum.enrichTitle || "فائدة")}</summary>
+                    <div class="ms-acc-body">${esc(sum.enrich)}</div>
+                  </details>` : ""}
+                ${notesArr.length ? `
+                  <details class="ms-acc">
+                    <summary>فهرس جميع حواشي المسألة (${toAr(notesArr.length)})</summary>
+                    <div class="ms-acc-body">
+                      ${notesArr.map((n) => `
+                        <div style="margin-bottom:0.65rem;padding-bottom:0.55rem;border-bottom:1px dashed var(--line)">
+                          <strong style="color:var(--emerald);font-family:var(--f-matn);font-size:1rem">${esc(n.title)}</strong>
+                          ${renderRichGlossBody(n)}
+                        </div>`).join("")}
+                    </div>
+                  </details>` : ""}
+              </article>`;
+          }).join("")}
+        </section>
+
+        <section class="ms-folio-section" id="ms-lab"></section>
+        <section class="ms-folio-section" id="ms-cases"></section>
+        <section class="ms-folio-section" id="ms-quiz"></section>`;
+
+      // Mount all 6 live StudioVisuals simulators ONCE (no jitter when answering self-tests!)
+      mountVisual(document.getElementById("msStudySvg1"), "renderPuritySimulator", "الدائرة المنطقية للطهارة والحدث والنية");
+      Object.values(MASALAH_PLATES).forEach((p) => {
+        mountVisual(document.getElementById(p.hostId), p.method, p.title, p.opts);
+      });
+
+      // Bind dotted notes to update the sticky marginalia rail at eye level
+      const masailSection = document.getElementById("ms-masail");
+      if (masailSection) {
+        bindGlossAndLens(
+          masailSection,
+          (n) => showStickyGloss(n),
+          (nextLens) => {
+            st.lens = nextLens;
+            save();
+            masailSection.querySelectorAll(".ms-sharh").forEach((sh) => { sh.dataset.lens = nextLens; });
+            masailSection.querySelectorAll(".ms-lens-btn").forEach((x) => x.classList.toggle("active", x.dataset.lens === nextLens));
+          }
+        );
+      }
+
+      renderInteractiveStudySections();
+    }
+
+    function renderInteractiveStudySections() {
+      const { wSet, wOk, labOk, qcOk, dcOk, qzOk, grandOk, grandTot, grandPct } = computeScores();
+      updateStudyBadge();
+
+      // Warmup
+      const warmEl = document.getElementById("ms-warm");
+      if (warmEl) {
+        warmEl.innerHTML = `
+          <h2>التهيئة القبلية (٩ سوائل)</h2>
+          <p class="ms-study-lead">حدّد السوائل التي يصحّ بها رفع الحدث أو إزالة النجاسة، ثم تحقّق من إجابتك:</p>
+          <div class="ms-picks">${DATA.warmup.map((w) => {
+            const sel = wSet.has(w.id);
+            const cls = st.warmChk ? (w.ok ? "ok" : (sel ? "bad" : "")) : (sel ? "sel" : "");
+            return `<button type="button" class="ms-pick-btn ${cls}" data-wid="${esc(w.id)}">${esc(w.lbl)}${st.warmChk ? (w.ok ? " ✓" : sel ? " ✗" : "") : ""}</button>`;
+          }).join("")}</div>
+          <button type="button" class="ms-btn emerald" id="btnChkWarm">${st.warmChk ? "إخفاء التحليل" : "تحقّق من التهيئة"} (${toAr(wOk)}/${toAr(DATA.warmup.length)})</button>
+          ${st.warmChk ? `<div class="ms-hairline-grid" style="margin-top:0.85rem">${DATA.warmup.map((w) => `<div class="ms-hairline-cell ${w.ok ? "is-ok" : "is-bad"}"><strong>${esc(w.lbl)}</strong><div style="font-size:0.76rem;color:var(--ink-soft)">${esc(w.why)}</div></div>`).join("")}</div>` : ""}`;
+
+        warmEl.querySelectorAll("[data-wid]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const s = new Set(st.warmup);
+            if (s.has(b.dataset.wid)) s.delete(b.dataset.wid); else s.add(b.dataset.wid);
+            st.warmup = [...s];
+            save();
+            renderInteractiveStudySections();
+          });
+        });
+        document.getElementById("btnChkWarm").addEventListener("click", () => {
+          st.warmChk = !st.warmChk;
+          save();
+          renderInteractiveStudySections();
+        });
+      }
+
+      // Lab
+      const labEl = document.getElementById("ms-lab");
+      if (labEl) {
+        labEl.innerHTML = `
+          <h2>مختبر السوائل المعاصرة (٨ سوائل × محورين)</h2>
+          <p class="ms-study-lead">اختبر كل سائل في محورين مستقلين: رفع الحدث المعنوي، وإزالة النجس الحسي.</p>
+          <div class="ms-hairline-grid cols-2">
+            ${DATA.labLiquids.map((l) => {
+              const e = st.lab[l.id] || {};
+              return `
+                <div class="ms-hairline-cell ${st.labChk ? (l.water ? "is-ok" : "is-bad") : ""}">
+                  <strong>${esc(l.lbl)}</strong>
+                  <div class="ms-lab-axis"><span>رفع الحدث:</span><span style="display:flex;gap:0.25rem">
+                    <button type="button" class="ms-btn ${e.hadath === "yes" ? "emerald" : ""}" data-lid="${esc(l.id)}" data-ax="hadath" data-val="yes">يرفع</button>
+                    <button type="button" class="ms-btn ${e.hadath === "no" ? "burgundy" : ""}" data-lid="${esc(l.id)}" data-ax="hadath" data-val="no">لا</button>
+                  </span></div>
+                  <div class="ms-lab-axis"><span>إزالة النجس:</span><span style="display:flex;gap:0.25rem">
+                    <button type="button" class="ms-btn ${e.khabath === "yes" ? "emerald" : ""}" data-lid="${esc(l.id)}" data-ax="khabath" data-val="yes">يزيل</button>
+                    <button type="button" class="ms-btn ${e.khabath === "no" ? "burgundy" : ""}" data-lid="${esc(l.id)}" data-ax="khabath" data-val="no">لا</button>
+                  </span></div>
+                  ${st.labChk ? `<div style="margin-top:0.35rem;font-weight:700;font-size:0.76rem;color:${l.water ? "var(--emerald)" : "var(--burgundy)"}">${l.water ? "✓ يرفع ويزيل" : "✗ لا يرفع ولا يزيل"}</div>` : ""}
+                </div>`;
+            }).join("")}
+          </div>
+          <button type="button" class="ms-btn emerald" id="btnChkLab" style="margin-top:0.85rem">${st.labChk ? "إخفاء التصحيح" : "تصحيح المختبر"} (${toAr(labOk)}/${toAr(DATA.labLiquids.length * 2)})</button>`;
+
+        labEl.querySelectorAll("[data-lid]").forEach((b) => {
+          b.addEventListener("click", () => {
+            if (!st.lab[b.dataset.lid]) st.lab[b.dataset.lid] = {};
+            st.lab[b.dataset.lid][b.dataset.ax] = b.dataset.val;
+            save();
+            renderInteractiveStudySections();
+          });
+        });
+        document.getElementById("btnChkLab").addEventListener("click", () => {
+          st.labChk = !st.labChk;
+          save();
+          renderInteractiveStudySections();
+        });
+      }
+
+      // Cases
+      const casesEl = document.getElementById("ms-cases");
+      if (casesEl) {
+        const combined = [
+          ...DATA.qullataynCases.map((c) => ({ c, key: "qCases", chk: st.qChk })),
+          ...DATA.doubtCases.map((c) => ({ c, key: "dCases", chk: st.dChk }))
+        ];
+        casesEl.innerHTML = `
+          <h2>تطبيقات القلتين والاشتباه (٨ حالات)</h2>
+          ${combined.map(({ c, key, chk }, idx) => `
+            <div class="ms-case-item">
+              <div class="ms-case-title">حالة ${toAr(idx + 1)}: ${esc(c.title)}</div>
+              ${c.o.map((opt, oi) => `<button type="button" class="ms-opt ${chk ? (oi === c.a ? "ok" : (st[key][c.id] === oi ? "bad" : "")) : (st[key][c.id] === oi ? "sel" : "")}" data-ck="${key}" data-cid="${esc(c.id)}" data-oi="${oi}">${esc(opt)}</button>`).join("")}
+              ${chk ? `<div class="gloss-example" style="margin-top:0.4rem"><strong>التعليل:</strong> ${esc(c.f)}</div>` : ""}
+            </div>`).join("")}
+          <button type="button" class="ms-btn emerald" id="btnChkCases" style="margin-top:0.75rem">${st.qChk && st.dChk ? "إخفاء التعليل" : "اعتماد الحالات وكشف التعليل"} (${toAr(qcOk + dcOk)}/٨)</button>`;
+
+        casesEl.querySelectorAll("[data-ck]").forEach((b) => {
+          b.addEventListener("click", () => {
+            st[b.dataset.ck][b.dataset.cid] = Number(b.dataset.oi);
+            save();
+            renderInteractiveStudySections();
+          });
+        });
+        document.getElementById("btnChkCases").addEventListener("click", () => {
+          const nxt = !(st.qChk && st.dChk);
+          st.qChk = nxt;
+          st.dChk = nxt;
+          save();
+          renderInteractiveStudySections();
+        });
+      }
+
+      // Final Quiz & CLO Breakdown Report
+      const quizEl = document.getElementById("ms-quiz");
+      if (quizEl) {
+        const cloMap = {};
+        DATA.quiz.forEach((q) => {
+          if (!cloMap[q.lo]) cloMap[q.lo] = { lo: q.lo, ok: 0, total: 0 };
+          cloMap[q.lo].total++;
+          if (st.quiz[q.id] === q.a) cloMap[q.lo].ok++;
+        });
+        const cloRows = Object.values(cloMap);
+
+        quizEl.innerHTML = `
+          <h2>التقويم الختامي وتقرير النتيجة الشامل المرتبط بنواتج التعلم</h2>
+          ${DATA.quiz.map((q, qi) => `
+            <div class="ms-case-item">
+              <div style="font-size:0.72rem;color:var(--copper-strong);font-weight:700;margin-bottom:0.2rem">س${toAr(qi + 1)} · ناتج: ${esc(q.lo)}</div>
+              <div class="ms-case-title">${esc(q.q)}</div>
+              ${q.o.map((opt, oi) => `<button type="button" class="ms-opt ${st.quizChk ? (oi === q.a ? "ok" : (st.quiz[q.id] === oi ? "bad" : "")) : (st.quiz[q.id] === oi ? "sel" : "")}" data-qid="${esc(q.id)}" data-oi="${oi}">${esc(opt)}</button>`).join("")}
+              ${st.quizChk ? `<div class="gloss-example" style="margin-top:0.4rem"><strong>التعليل:</strong> ${esc(q.f)}</div>` : ""}
+            </div>`).join("")}
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.85rem">
+            <button type="button" class="ms-btn emerald" id="btnChkQuiz">${st.quizChk ? "إخفاء النتيجة" : "اعتماد وعرض النتيجة الشاملة"} (${toAr(qzOk)}/${toAr(DATA.quiz.length)})</button>
+            <button type="button" class="ms-btn" id="btnResetMs">إعادة ضبط المحاولات</button>
+          </div>
+          <table class="ms-report-table" id="msReportBox" aria-label="تقرير الأداء الشامل">
+            <thead>
+              <tr><th>المحور / النشاط</th><th>الدرجة</th><th>النسبة</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>التهيئة القبلية (٩ سوائل)</td><td class="tabular">${toAr(wOk)} / ${toAr(DATA.warmup.length)}</td><td class="tabular">${toAr(Math.round((wOk / DATA.warmup.length) * 100))}٪</td></tr>
+              <tr><td>مختبر السوائل (محوران)</td><td class="tabular">${toAr(labOk)} / ${toAr(DATA.labLiquids.length * 2)}</td><td class="tabular">${toAr(Math.round((labOk / (DATA.labLiquids.length * 2)) * 100))}٪</td></tr>
+              <tr><td>حالات القلتين والاشتباه</td><td class="tabular">${toAr(qcOk + dcOk)} / ٨</td><td class="tabular">${toAr(Math.round(((qcOk + dcOk) / 8) * 100))}٪</td></tr>
+              <tr><td>التقويم الختامي المؤصّل</td><td class="tabular">${toAr(qzOk)} / ${toAr(DATA.quiz.length)}</td><td class="tabular">${toAr(Math.round((qzOk / DATA.quiz.length) * 100))}٪</td></tr>
+              <tr class="is-total"><td>المجموع الشامل</td><td class="tabular">${toAr(grandOk)} / ${toAr(grandTot)}</td><td class="tabular">${toAr(grandPct)}٪</td></tr>
+            </tbody>
+          </table>
+          <table class="ms-report-table" style="margin-top:0.75rem" aria-label="تقرير نواتج التعلم في التقويم الختامي">
+            <thead>
+              <tr><th>ناتج التعلم (CLO)</th><th>الإتقان في الاختبار</th><th>النسبة</th></tr>
+            </thead>
+            <tbody>
+              ${cloRows.map((r) => `<tr><td>${esc(r.lo)}</td><td class="tabular">${toAr(r.ok)} / ${toAr(r.total)}</td><td class="tabular">${toAr(Math.round((r.ok / Math.max(1, r.total)) * 100))}٪</td></tr>`).join("")}
+            </tbody>
+          </table>`;
+
+        quizEl.querySelectorAll("[data-qid]").forEach((b) => {
+          b.addEventListener("click", () => {
+            st.quiz[b.dataset.qid] = Number(b.dataset.oi);
+            save();
+            renderInteractiveStudySections();
+          });
+        });
+        document.getElementById("btnChkQuiz").addEventListener("click", () => {
+          st.quizChk = !st.quizChk;
+          save();
+          renderInteractiveStudySections();
+        });
+        document.getElementById("btnResetMs").addEventListener("click", () => {
+          st = defProg();
+          save();
+          renderInteractiveStudySections();
+        });
+      }
+    }
+
+    // Scroll progress fallback
+    if (typeof CSS !== "undefined" && CSS.supports && !CSS.supports("animation-timeline", "scroll()")) {
+      const prog = document.getElementById("msProgress");
+      if (typeof window.addEventListener === "function") {
+        window.addEventListener("scroll", () => {
+          if (!prog) return;
+          const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          prog.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / max))})`;
+        }, { passive: true });
+      }
+    }
+
+    // Auto-hiding header fallback
+    if (typeof CSS !== "undefined" && CSS.supports && !CSS.supports("container-type", "scroll-state")) {
+      const hdr = document.getElementById("msStudyHeader");
+      let lastY = window.scrollY || 0;
+      if (typeof window.addEventListener === "function") {
+        window.addEventListener("scroll", () => {
+          if (!hdr) return;
+          const y = Math.max(0, window.scrollY || 0);
+          if (y !== lastY) {
+            hdr.classList.toggle("is-hidden", y > lastY && y > (hdr.offsetHeight || 48));
+            lastY = y;
+          }
+        }, { passive: true });
+      }
+    }
+
+    buildStudyShell();
+  }
+})();

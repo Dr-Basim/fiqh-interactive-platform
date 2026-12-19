@@ -22,7 +22,15 @@ function assert(cond, msg) {
 
 // 1. Syntax-check all standalone JS files and inline <script> blocks across all HTML files
 function checkAllScriptsSyntax() {
-  const htmlFiles = ["presenter.html", "student.html", "dashboard.html", "index.html", "live-classroom-demo.html", "bb-test.html"];
+  const htmlFiles = [
+    "presenter.html", "student.html", "study.html", "dashboard.html", "index.html", "live-classroom-demo.html", "bb-test.html",
+    "courses/islm-124/lessons/lesson-01/styles/style-manuscript/presenter.html",
+    "courses/islm-124/lessons/lesson-01/styles/style-manuscript/student.html",
+    "courses/islm-124/lessons/lesson-01/styles/style-manuscript/study.html",
+    "courses/islm-124/lessons/lesson-01/styles/style-studio/presenter.html",
+    "courses/islm-124/lessons/lesson-01/styles/style-studio/student.html",
+    "courses/islm-124/lessons/lesson-01/styles/style-studio/study.html"
+  ];
   for (const hf of htmlFiles) {
     const full = path.join(REPO, hf);
     if (!fs.existsSync(full)) continue;
@@ -48,6 +56,12 @@ function checkAllScriptsSyntax() {
     "courses/islm-124/lessons/lesson-01/lesson.js",
     "courses/islm-124/lessons/lesson-01/app.js",
     "courses/islm-124/lessons/lesson-01/tracks.js",
+    "courses/islm-124/lessons/lesson-01/v1-study-visuals.js",
+    "courses/islm-124/lessons/lesson-01/study.js",
+    "courses/islm-124/lessons/lesson-01/styles/style-manuscript/manuscript-visuals.js",
+    "courses/islm-124/lessons/lesson-01/styles/style-manuscript/manuscript.js",
+    "courses/islm-124/lessons/lesson-01/styles/style-studio/studio-visuals.js",
+    "courses/islm-124/lessons/lesson-01/styles/style-studio/studio.js",
   ];
   for (const jf of jsFiles) {
     const full = path.join(REPO, jf);
@@ -427,9 +441,10 @@ function testPresenterRuntime() {
   assert(btnTheme && (btnTheme.listeners.click || []).length > 0, "#btnTheme has click listener bound");
   assert(btnFont && (typeof btnFont.onclick === "function" || (btnFont.listeners.click || []).length > 0), "#btnFont has click handler bound");
 
-  // Verify Student stations 0..9 rendering compatibility & live case bars
+  // Verify Student stations 0..9 rendering compatibility (distraction-free interactions only)
   const studentHtml = fs.readFileSync(path.join(REPO, "student.html"), "utf8");
-  const studentScriptMatch = studentHtml.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/i);
+  const studentScriptMatches = [...studentHtml.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+  const studentScriptMatch = studentScriptMatches[studentScriptMatches.length - 1];
   assert(Boolean(studentScriptMatch), "student.html inline script located");
 
   // Simulate student workspace across all 10 stations (0..9)
@@ -437,13 +452,15 @@ function testPresenterRuntime() {
     appWrap: new MiniElement("main", { id: "appWrap" }),
     hdrSub: new MiniElement("small", { id: "hdrSub" }),
     hdrChip: new MiniElement("span", { id: "hdrChip" }),
-    toast: new MiniElement("div", { id: "toast" })
+    toast: new MiniElement("div", { id: "toast" }),
+    demoDock: new MiniElement("div", { id: "demoDock" })
   };
   const stDoc = {
     getElementById(id) {
       if (!stIds[id]) stIds[id] = new MiniElement("div", { id });
       return stIds[id];
-    }
+    },
+    querySelector() { return null; }
   };
   let stationListener = null;
   const mockFiqhCore = {
@@ -474,26 +491,16 @@ function testPresenterRuntime() {
       stationListener({ sessionCode: "4829", currentStation: s, isLocked: s === 1 || s === 9, revealAnswer: s === 1 || s === 9, responses: {} });
       const out = appWrap.innerHTML || "";
       assert(out.length > 150 && !out.includes("undefined"), `student.html station ${s} renders cleanly without undefined`);
-      if ([2, 4, 6, 7].includes(s)) {
-        assert(out.includes("matn-box") && out.includes("sharh-card") && out.includes("lens-btn") && out.includes("studentGlossBox"),
-          `student.html station ${s} renders rich Matn + Sharh + Lens + Gloss box`);
+      if ([0, 2, 4, 6, 7].includes(s)) {
+        assert(out.includes("focusBoardCard") && !out.includes("matn-box") && !out.includes("sharh-card"),
+          `student.html station ${s} renders distraction-free Focus screen ONLY (no matn/sharh)`);
       }
-      if (s === 4) {
-        const noteBtn = appWrap.querySelector('[data-note="m3_matn"]');
-        assert(Boolean(noteBtn), "student.html station 4 renders clickable m3_matn gloss span");
-        if (noteBtn) {
-          noteBtn.onclick();
-          const gbox = stIds.studentGlossBox;
-          assert(gbox && gbox.innerHTML.includes("منطوق المسألة الثالثة") && gbox.innerHTML.includes("gloss-list"), "student.html station 4 clicking m3_matn renders rich structured #studentGlossBox");
-        }
-        const mantuqBtn = appWrap.querySelector('[data-note="m3_mantuq"]');
-        if (mantuqBtn) {
-          mantuqBtn.onclick();
-          const gbox = stIds.studentGlossBox;
-          assert(gbox && gbox.innerHTML.includes("مفهوم الموافقة") && gbox.innerHTML.includes("مفهوم المخالفة"), "student.html m3_mantuq explains مفهوم الموافقة and مفهوم المخالفة");
-        }
+      if ([1, 3, 5, 8, 9].includes(s)) {
+        assert(!out.includes("focusBoardCard") && (out.includes("pick-btn") || out.includes("lab-row") || out.includes("quiz-opt")),
+          `student.html station ${s} renders active interactive exercise`);
       }
     }
+    testStudyAndAltVersions(D);
     if (failures > 0) {
       console.error(`\nRUNTIME VERIFICATION FAILED: ${failures} failure(s)`);
       process.exit(1);
@@ -565,6 +572,244 @@ function testBlackboardBridge() {
   const part = rows.find((r) => r.student_id === "4410002");
   assert(honor && honor.isHonorRoll === true && honor.quizCorrect === 10, "BlackboardBridge awards Honor Roll on 10/10 quiz");
   assert(part && part.isHonorRoll === false && part.partScore === 100 && part.total === 100, "BlackboardBridge awards full participation credit (100) without penalizing warmup errors");
+}
+
+function buildDocFromHTML(html) {
+  const root = new MiniElement("document");
+  parseHTMLFragment(html, root);
+  return {
+    documentElement: root.querySelector("html") || root,
+    body: root.querySelector("body") || root,
+    querySelector: (s) => root.querySelector(s),
+    querySelectorAll: (s) => root.querySelectorAll(s),
+    getElementById: (id) => root.querySelector("#" + id),
+    createElement: (tag) => new MiniElement(tag),
+    addEventListener: () => {}
+  };
+}
+
+function testStudyAndAltVersions(D) {
+  // 1. Version 1 study.html + study.js
+  const studyDoc = buildDocFromHTML(fs.readFileSync(path.join(REPO, "study.html"), "utf8"));
+  const studyCtx = vm.createContext({
+    LESSON_01_DATA: D,
+    document: studyDoc,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    CSS: { supports: () => true },
+    addEventListener: () => {},
+    setTimeout,
+    clearTimeout,
+    console
+  });
+  studyCtx.window = studyCtx;
+  vm.runInContext(fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/study.js"), "utf8"), studyCtx, { filename: "study.js" });
+  const studyOut = studyDoc.getElementById("studyRoot").innerHTML;
+  assert(studyOut.includes("masala-12") && studyOut.includes("sec-report") && !studyOut.includes("undefined"),
+    "Version 1 study.html renders all 12 masail + self-tests + CLO report cleanly");
+
+  // 2. Style B (Manuscript) & Style C (Studio): presenter, student (?demo=1), and study
+  for (const [label, dir, jsFile, studyRootId] of [
+    ["Style B (Manuscript)", "courses/islm-124/lessons/lesson-01/styles/style-manuscript", "manuscript.js", "msStudyMain"],
+    ["Style C (Studio)", "courses/islm-124/lessons/lesson-01/styles/style-studio", "studio.js", "stStudyMain"]
+  ]) {
+    const jsCode = fs.readFileSync(path.join(REPO, dir, jsFile), "utf8");
+
+    // 2a. Study page
+    const sDoc = buildDocFromHTML(fs.readFileSync(path.join(REPO, dir, "study.html"), "utf8"));
+    sDoc.body.dataset.page = "study";
+    const sCtx = vm.createContext({
+      LESSON_01_DATA: D,
+      document: sDoc,
+      localStorage: { getItem: () => null, setItem: () => {} },
+      CSS: { supports: () => true },
+      addEventListener: () => {},
+      setTimeout,
+      console
+    });
+    sCtx.window = sCtx;
+    vm.runInContext(jsCode, sCtx, { filename: `${label}#study` });
+    const sOut = sDoc.getElementById(studyRootId).innerHTML;
+    assert(sOut.length > 1000 && !sOut.includes("undefined"), `${label} study.html renders full lesson cleanly`);
+
+    // 2b. Student page (?demo=1)
+    const stDoc = buildDocFromHTML(fs.readFileSync(path.join(REPO, dir, "student.html"), "utf8"));
+    stDoc.body.dataset.page = "student";
+    const stCtx = vm.createContext({
+      LESSON_01_DATA: D,
+      document: stDoc,
+      location: { search: "?demo=1", href: "http://localhost/student.html?demo=1" },
+      URLSearchParams,
+      URL,
+      FiqhCore: {
+        getMode: () => "local",
+        getState: () => ({ sessionCode: "DEMO", currentStation: 0, isLocked: false, revealAnswer: false, responses: {} }),
+        onSessionState: () => {},
+        joinAsStudent: async () => ({ ok: true, student: { student_id: "demo", name: "معاينة" } }),
+        submitResponse: async () => ({ ok: true })
+      },
+      localStorage: { getItem: () => null, setItem: () => {} },
+      addEventListener: () => {},
+      setTimeout,
+      console
+    });
+    stCtx.window = stCtx;
+    vm.runInContext(jsCode, stCtx, { filename: `${label}#student` });
+    const stOut0 = stDoc.getElementById("appWrap").innerHTML;
+    assert(stOut0.includes("focusBoardCard") && !stOut0.includes("ms-sharh") && !stOut0.includes("st-sharh"),
+      `${label} student.html renders distraction-free focus screen on station 0`);
+    const pill3 = stDoc.querySelector('[data-ds="3"]');
+    if (pill3) {
+      pill3.click();
+      const stOut3 = stDoc.getElementById("appWrap").innerHTML;
+      assert(!stOut3.includes("focusBoardCard") && !stOut3.includes("undefined"),
+        `${label} student.html switches to interactive lab exercise on station 3`);
+    }
+
+    // 2c. Presenter page
+    const pHtmlRaw = fs.readFileSync(path.join(REPO, dir, "presenter.html"), "utf8");
+    assert(!pHtmlRaw.includes("textDeepDiveDialog"), `${label} presenter.html does NOT hide text inside a popup dialog`);
+    const pDoc = buildDocFromHTML(pHtmlRaw);
+    pDoc.body.dataset.page = "presenter";
+    assert(pDoc.querySelectorAll("#main section").length === 9, `${label} presenter.html has 9 direct dual-stage slides`);
+    const pCtx = vm.createContext({
+      LESSON_01_DATA: D,
+      document: pDoc,
+      location: { href: "http://localhost/presenter.html" },
+      URL,
+      qrcode: () => ({ addData() {}, make() {}, createSvgTag: () => "<svg></svg>" }),
+      FiqhCore: {
+        getMode: () => "local",
+        getState: () => ({ sessionCode: "4829", currentStation: 0, isLocked: false, revealAnswer: false, roster: [], responses: {} }),
+        onSessionState: () => {},
+        setStation: () => {},
+        toggleLock: async () => {},
+        generateSessionCode: () => "4829",
+        initInstructorSession: async () => {},
+        setLockAndReveal: async () => {},
+        startSession: async () => {}
+      },
+      BlackboardBridge: { getHonorRoll: () => [] },
+      localStorage: { getItem: () => null, setItem: () => {} },
+      addEventListener: () => {},
+      setTimeout,
+      console
+    });
+    pCtx.window = pCtx;
+    vm.runInContext(jsCode, pCtx, { filename: `${label}#presenter` });
+    assert(!pDoc.getElementById("main").innerHTML.includes("undefined"), `${label} presenter.html initializes cleanly`);
+  }
+
+  // 3. Verify all 3 SVG & Simulator visual modules load cleanly and expose all 6 methods each
+  for (const [label, relPath, globalName, methods] of [
+    ["V1 Study Visuals", "courses/islm-124/lessons/lesson-01/v1-study-visuals.js", "V1StudyVisuals",
+      ["renderPurityScene", "renderSourcesScene", "renderAsmaQiyasScene", "renderQullataynScene", "renderSalbScene", "renderDoubtScene"]],
+    ["Style B Manuscript Visuals", "courses/islm-124/lessons/lesson-01/styles/style-manuscript/manuscript-visuals.js", "ManuscriptVisuals",
+      ["renderPurityTree", "renderSourcesAndWater", "renderAsmaQiyas", "renderQullatayn", "renderSalb", "renderDoubtMatrix"]],
+    ["Style C Studio Visuals", "courses/islm-124/lessons/lesson-01/styles/style-studio/studio-visuals.js", "StudioVisuals",
+      ["renderPuritySimulator", "renderHydroCycle", "renderProofCircuit", "renderLiveQullataynTank", "renderLiveVesselLab", "renderDoubtGarmentEngine"]]
+  ]) {
+    const vDoc = buildDocFromHTML("<!doctype html><html><head></head><body><div id='h'></div></body></html>");
+    const vCtx = vm.createContext({ document: vDoc, setTimeout, console });
+    vCtx.window = vCtx;
+    vCtx.document.head = vDoc.querySelector("head");
+    vm.runInContext(fs.readFileSync(path.join(REPO, relPath), "utf8"), vCtx, { filename: label });
+    const api = vCtx[globalName];
+    assert(Boolean(api), `${label} exposes window.${globalName}`);
+    const available = api ? Object.keys(api) : [];
+    assert(available.length >= 6, `${label} exports at least 6 visual methods (got ${available.length}: ${available.join(", ")})`);
+  }
+
+  // 4. v15.0: Verify Style B integrates StudioVisuals with dynamic opts (م١٠, م١٢) + Taibah hybrid palette
+  const msPresHtml = fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/styles/style-manuscript/presenter.html"), "utf8");
+  const msStudyHtml = fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/styles/style-manuscript/study.html"), "utf8");
+  assert(msPresHtml.includes("../style-studio/studio-visuals.js") && !msPresHtml.includes("./manuscript-visuals.js"),
+    "Style B presenter.html loads ../style-studio/studio-visuals.js");
+  assert(msStudyHtml.includes("../style-studio/studio-visuals.js") && !msStudyHtml.includes("./manuscript-visuals.js"),
+    "Style B study.html loads ../style-studio/studio-visuals.js");
+  assert(msPresHtml.includes('id="btnPalette"') && msPresHtml.includes("fiqh01:ms-palette"),
+    "Style B presenter.html includes Taibah hybrid palette toggle & FOUC script");
+
+  const msCss = fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/styles/style-manuscript/manuscript.css"), "utf8");
+  assert(msCss.includes(':root[data-palette="taibah"]') && msCss.includes("#0A8E6E") && msCss.includes("#4056E3"),
+    "manuscript.css defines :root[data-palette=\"taibah\"] with official Taibah colors");
+
+  // Dynamically invoke Style B presenter with real StudioVisuals and test م١٠, م١٢, م٧, م٥, and palette=taibah
+  const msDoc = buildDocFromHTML(msPresHtml);
+  msDoc.documentElement.dataset = { palette: "taibah" };
+  msDoc.body.dataset.page = "presenter";
+  const svCalls = [];
+  const msCtx = vm.createContext({
+    LESSON_01_DATA: D,
+    document: msDoc,
+    location: { href: "http://localhost/presenter.html?palette=taibah", search: "?palette=taibah" },
+    URL,
+    URLSearchParams,
+    qrcode: () => ({ addData() {}, make() {}, createSvgTag: () => "<svg></svg>" }),
+    FiqhCore: {
+      getMode: () => "local",
+      getState: () => ({ sessionCode: "4829", currentStation: 0, isLocked: false, revealAnswer: false, roster: [], responses: {} }),
+      onSessionState: () => {},
+      setStation: () => {},
+      toggleLock: async () => {},
+      generateSessionCode: () => "4829",
+      initInstructorSession: async () => {},
+      setLockAndReveal: async () => {},
+      startSession: async () => {}
+    },
+    BlackboardBridge: { getHonorRoll: () => [] },
+    localStorage: { getItem: () => null, setItem: () => {} },
+    addEventListener: () => {},
+    setTimeout,
+    clearTimeout,
+    console
+  });
+  msCtx.window = msCtx;
+  msDoc.head = msDoc.querySelector("head") || new MiniElement("head");
+  vm.runInContext(fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/styles/style-studio/studio-visuals.js"), "utf8"), msCtx, { filename: "studio-visuals.js#ms" });
+  const realSV = msCtx.StudioVisuals;
+  msCtx.StudioVisuals = Object.fromEntries(Object.entries(realSV).map(([k, fn]) => [k, (host, opts) => {
+    svCalls.push({ method: k, opts });
+    return fn(host, opts);
+  }]));
+  vm.runInContext(fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/styles/style-manuscript/manuscript.js"), "utf8"), msCtx, { filename: "manuscript.js#v15" });
+
+  // Switch Folio 7 to م١٠ (water mixing) and verify SVG updates to إناء أ / التيمم
+  const tab10 = msDoc.querySelector('[data-f7mode="10"]');
+  tab10.click();
+  const rail7m10 = msDoc.getElementById("msF7RailSvgHost").innerHTML;
+  assert(rail7m10.includes("إناء أ") && rail7m10.includes("التيمم"),
+    "Style B Folio 7 switching to م١٠ dynamically renders water-mixing vessels SVG (not stuck on م٨)");
+
+  // Switch Folio 7 to م١٢ (garment doubt) and verify garment calculator renders
+  const tab12 = msDoc.querySelector('[data-f7mode="12"]');
+  tab12.click();
+  const rail7m12 = msDoc.getElementById("msF7RailSvgHost").innerHTML;
+  assert(rail7m12.includes("الصلوات المطلوبة") && rail7m12.includes("data-dg-tot"),
+    "Style B Folio 7 switching to م١٢ dynamically renders garment-doubt calculator SVG");
+
+  // Switch Folio 5 to م٥ (little still water) and م٧ (vessel lab)
+  const tab5 = msDoc.querySelector('[data-f5mid="5"]');
+  tab5.click();
+  const rail5m5 = msDoc.getElementById("msF5RailSvgHost").innerHTML;
+  assert(rail5m5.includes("50L") && rail5m5.includes("قليل راكد"),
+    "Style B Folio 5 switching to م٥ dynamically configures Qullatayn tank to 50L still water");
+
+  const tab7 = msDoc.querySelector('[data-f5mid="7"]');
+  tab7.click();
+  const rail5m7 = msDoc.getElementById("msF5RailSvgHost").innerHTML;
+  assert(rail5m7.includes("شاي مطبوخ") && rail5m7.includes("مؤشر بقاء الاسم المطلق"),
+    "Style B Folio 5 switching to م٧ dynamically renders live vessel mixing lab");
+
+  // Verify palette toggle button propagates palette=taibah into QR url and toggles back to heritage
+  const qrUrlTaibah = msDoc.getElementById("qrUrlText").textContent;
+  assert(qrUrlTaibah.includes("palette=taibah"), "Style B QR join URL propagates palette=taibah when Taibah palette is active");
+  const palBtn = msDoc.getElementById("btnPalette");
+  palBtn.click();
+  assert(msDoc.documentElement.dataset.palette === "heritage", "Style B #btnPalette toggles cleanly from taibah back to heritage");
+  const qrUrlHeritage = msDoc.getElementById("qrUrlText").textContent;
+  assert(!qrUrlHeritage.includes("palette=taibah"), "Style B QR join URL omits palette=taibah in heritage mode");
+  assert(svCalls.some((c) => c.method === "renderDoubtGarmentEngine" && c.opts && c.opts.initialMode === "m10"),
+    "Style B calls renderDoubtGarmentEngine with explicit { initialMode: 'm10' }");
 }
 
 checkAllScriptsSyntax();

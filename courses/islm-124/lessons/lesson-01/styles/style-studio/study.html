@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const s = localStorage.getItem("fiqh01:st-color-scheme");
+  document.querySelector('meta[name="color-scheme"]').content = (s === "light" || s === "dark") ? s : "light";
+} catch {}
+</script>
+<title>مساحة المراجعة والإتقان — المختبر المعماري (Style C) | جامعة طيبة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./studio.css">
+</head>
+<body data-page="study">
+
+<header class="study-header" id="stStudyHeader">
+  <div class="study-brand">
+    <img src="../../../../../../core/assets/taibah-emblem.svg" alt="شعار جامعة طيبة">
+    <div style="min-width:0">
+      <div class="study-brand-title">باب أحكام المياه — مساحة الإتقان والمراجعة</div>
+      <div class="study-brand-sub"><bdi dir="ltr">ISLM 124</bdi> · المختبر المعماري (Style C) · المسائل ١–١٢ + المحاكيات الستة + الاختبار الذاتي</div>
+    </div>
+  </div>
+  <nav class="study-nav-actions" aria-label="أدوات الدراسة">
+    <button type="button" class="arch-btn" id="btnTheme">المظهر</button>
+    <a class="arch-btn" href="./presenter.html">البروجكتر</a>
+    <a class="arch-btn" href="./student.html?demo=1">الطالب</a>
+    <a class="arch-btn primary" href="../../../../../../index.html">بوابة النسخ</a>
+  </nav>
+</header>
+
+<main id="stStudyMain"></main>
+<div class="toast" id="stToast" role="status" aria-live="polite"></div>
+
+<script src="../../lesson.js"></script>
+<script src="./studio-visuals.js"></script>
+<script src="./studio.js"></script>
+</body>
+</html>

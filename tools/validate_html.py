@@ -89,13 +89,17 @@ def validate_file(path: pathlib.Path) -> list[str]:
 
 def main():
     repo_root = pathlib.Path(__file__).resolve().parent.parent
-    targets = [pathlib.Path(a) for a in sys.argv[1:]] if len(sys.argv) > 1 else sorted(repo_root.glob("*.html"))
+    if len(sys.argv) > 1:
+        targets = [pathlib.Path(a) for a in sys.argv[1:]]
+    else:
+        targets = sorted(repo_root.glob("*.html")) + sorted(repo_root.glob("courses/**/styles/*/*.html"))
     failed = False
     for path in targets:
+        rel = path.resolve().relative_to(repo_root) if path.resolve().is_relative_to(repo_root) else path.name
         issues = validate_file(path)
         if issues:
             failed = True
-            print(f"FAIL: {path.name} ({len(issues)} issue(s))")
+            print(f"FAIL: {rel} ({len(issues)} issue(s))")
             for msg in issues:
                 print(f"  - {msg}")
         else:
@@ -104,7 +108,7 @@ def main():
                 soup = BeautifulSoup(path.read_text(encoding="utf-8"), "lxml")
                 cnt = len(soup.find("main", id="main").find_all("section", recursive=False))
                 extra = f" — all {cnt} <section> direct children of <main id='main'>"
-            print(f"PASS: {path.name} (0 tag errors{extra})")
+            print(f"PASS: {rel} (0 tag errors{extra})")
     sys.exit(1 if failed else 0)
 
 

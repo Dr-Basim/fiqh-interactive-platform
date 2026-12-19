@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const s = localStorage.getItem("fiqh01:ms-color-scheme");
+  document.querySelector('meta[name="color-scheme"]').content = (s === "light" || s === "dark") ? s : "light";
+  const qp = new URLSearchParams(location.search).get("palette");
+  const sp = localStorage.getItem("fiqh01:ms-palette");
+  const pal = (qp === "taibah" || qp === "heritage") ? qp : ((sp === "taibah" || sp === "heritage") ? sp : "heritage");
+  document.documentElement.dataset.palette = pal;
+} catch {}
+</script>
+<title>القارئ التحقيقي الشامل — المخطوط التحقيقي | جامعة طيبة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./manuscript.css?v=15.0">
+</head>
+<body data-page="study">
+<div class="ms-progress" id="msProgress" aria-hidden="true"></div>
+
+<div class="ms-study-header-wrap">
+  <header class="ms-topbar ms-study-header" id="msStudyHeader">
+    <div class="ms-brand">
+      <img src="../../../../../../core/assets/taibah-emblem.svg" alt="شعار جامعة طيبة">
+      <div class="ms-brand-text">
+        <div class="ms-brand-title">القارئ التحقيقي الشامل — باب أحكام المياه</div>
+        <div class="ms-brand-sub">المخطوط التحقيقي · <bdi dir="ltr">ISLM 124</bdi> · مراجعة واختبار ذاتي</div>
+      </div>
+    </div>
+    <nav class="ms-toolbar" aria-label="أدوات القارئ">
+      <button type="button" class="ms-btn" id="btnPalette" title="تبديل الألوان بين التراثي وألوان جامعة طيبة">ألوان طيبة</button>
+      <button type="button" class="ms-btn" id="btnTheme">المظهر</button>
+      <a class="ms-btn" id="btnNavPresenter" href="./presenter.html">البروجكتر</a>
+      <a class="ms-btn" id="btnNavStudent" href="./student.html?demo=1">شاشة الطالب</a>
+      <a class="ms-btn emerald" href="../../../../../../index.html">بوابة النسخ</a>
+    </nav>
+  </header>
+</div>
+
+<div class="ms-study-shell">
+  <main id="msStudyMain"></main>
+
+  <aside class="ms-sticky-marginalia" aria-label="هامش التحقيق وفهرس الكتاب المفتوح">
+    <div class="ms-sticky-index">
+      <div class="ms-sticky-index-title">
+        <span>فهرس المخطوط</span>
+        <span class="ms-stamp tabular" id="msStudyPctBadge">٠٪</span>
+      </div>
+      <nav class="ms-index-links" aria-label="أقسام المراجعة">
+        <a href="#ms-intro">١. المدخل ونواتج التعلم ومشجّر الطهارة</a>
+        <a href="#ms-warm">٢. التهيئة القبلية (٩ سوائل)</a>
+        <a href="#ms-masail">٣. المتن والشرح الحرفي (م١–م١٢)</a>
+        <a href="#ms-lab">٤. مختبر السوائل المعاصرة</a>
+        <a href="#ms-cases">٥. تطبيقات القلتين والاشتباه</a>
+        <a href="#ms-quiz">٦. التقويم الختامي وتقرير النواتج</a>
+      </nav>
+      <div class="ms-masail-jump" aria-label="انتقال سريع للمسائل">
+        <a href="#ms-m-1">م١</a><a href="#ms-m-2">م٢</a><a href="#ms-m-3">م٣</a>
+        <a href="#ms-m-4">م٤</a><a href="#ms-m-5">م٥</a><a href="#ms-m-6">م٦</a>
+        <a href="#ms-m-7">م٧</a><a href="#ms-m-8">م٨</a><a href="#ms-m-9">م٩</a>
+        <a href="#ms-m-10">م١٠</a><a href="#ms-m-11">م١١</a><a href="#ms-m-12">م١٢</a>
+      </div>
+    </div>
+
+    <div class="ms-sticky-gloss" id="msStickyGloss" aria-live="polite">
+      <div class="gloss-head">
+        <strong>هامش التحقيق والحاشية</strong>
+        <button type="button" class="ms-btn ms-sticky-close-mobile" id="btnCloseMobileGloss">إغلاق</button>
+      </div>
+      <div class="ms-sticky-gloss-empty">
+        انقر على أي عبارة منقّطة داخل شرح العدة (في أي مسألة من م١ إلى م١٢) ليظهر تحقيقها اللغوي والأصولي ومثالها المعاصر هنا عند مستوى عينك دون الحاجة للتمرير صعوداً أو هبوطاً.
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="../../lesson.js"></script>
+<script src="../style-studio/studio-visuals.js?v=15.0"></script>
+<script src="./manuscript.js?v=15.0"></script>
+</body>
+</html>
