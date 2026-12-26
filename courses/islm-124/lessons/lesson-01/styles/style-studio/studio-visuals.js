@@ -322,7 +322,7 @@
   }
 
   /* ========================================================================
-     2. renderHydroCycle(host): دورة المياه الهيدرولوجية التفاعلية (٧ مصادر)
+     2. renderHydroCycle(host): مصادر الماء الطهور السبعة في النصوص الشرعية
      ======================================================================== */
   function renderHydroCycle(host) {
     if (!host) return;
@@ -330,89 +330,193 @@
     const p = uid("sv-hc");
 
     const INFO = {
-      rain: { title: "المطر (النازل من السماء)", tag: "طهور مطلق", body: "﴿وَيُنَزِّلُ عَلَيْكُمْ مِنَ السَّمَاءِ مَاءً لِيُطَهِّرَكُمْ بِهِ﴾ — أصل المياه المطهرة النازلة.", meta: "أمثلة معاصرة: مياه الأمطار النظيفة قبل اختلاطها بملوثات مغيِّرة" },
-      snow: { title: "الثلج والبَرَد", tag: "طهور بالسنة", body: "حديث الاستفتاح: «اللهم طهرني بالماء والثلج والبرد». ما ذاب منهما ماء مطلق طهور.", meta: "أمثلة معاصرة: ذوبان الثلوج الجبلية وتجمعات البرد النقية" },
-      river: { title: "الأنهار الجارية", tag: "طهور · لا ينجس إلا بالتغير", body: "المياه السطحية الجارية تدفع النجاسة بقوة جريانها، فلا تنجس بملاقاة النجاسة إلا إن تغير لون أو طعم أو ريح.", meta: "أمثلة معاصرة: الأنهار الطبيعية وقنوات الري المتدفقة" },
-      spring: { title: "العيون والينابيع", tag: "طهور نابع من الأرض", body: "ماء عذب يخرج من باطن الأرض على أصل خلقته، ومن أشرفها ماء زمزم المبارك.", meta: "أمثلة معاصرة: عيون الماء الطبيعية وينابيع الأودية" },
-      well: { title: "الآبار الجوفية", tag: "طهور (بئر بضاعة)", body: "ماء جوفي ساكن غالباً؛ يطبق عليه حكم القلتين والجريان. «إن الماء طهور لا ينجسه شيء».", meta: "أمثلة معاصرة: الآبار الارتوازية وآبار المزارع" },
-      sea: { title: "البحار والمحيطات", tag: "هو الطهور ماؤه", body: "ملوحته خِلقية لا تخرجه عن الطهورية. وكذا الماء المحلى المقطر منه طهور مطلق.", meta: "أمثلة معاصرة: محطات التحلية والتناضح العكسي (RO)" }
+      rain: { title: "١. المطر (النازل من السماء)", tag: "طهور مطلق", body: "﴿وَيُنَزِّلُ عَلَيْكُمْ مِنَ السَّمَاءِ مَاءً لِيُطَهِّرَكُمْ بِهِ﴾ — أصل المياه المطهرة النازلة.", meta: "أمثلة معاصرة: مياه الأمطار النظيفة قبل اختلاطها بملوثات مغيِّرة" },
+      snow: { title: "٢–٣. الثلج والبَرَد", tag: "طهور بالسنة", body: "حديث الاستفتاح: «اللهم طهرني بالماء والثلج والبرد». ما ذاب منهما ماء مطلق طهور.", meta: "أمثلة معاصرة: ذوبان الثلوج الجبلية وتجمعات البرد النقية" },
+      spring: { title: "٤. العيون والينابيع", tag: "طهور نابع من الأرض", body: "ماء عذب يتدفق من باطن الأرض على أصل خلقته، ومن أشرفها ماء زمزم المبارك.", meta: "أمثلة معاصرة: عيون الماء الطبيعية وينابيع الأودية" },
+      river: { title: "٥. الأنهار الجارية", tag: "طهور · لا ينجس إلا بالتغير", body: "المياه السطحية الجارية تدفع النجاسة بقوة جريانها، فلا تنجس بملاقاة النجاسة إلا إن تغير لون أو طعم أو ريح.", meta: "أمثلة معاصرة: الأنهار الطبيعية وقنوات الري المتدفقة" },
+      well: { title: "٦. الآبار الجوفية", tag: "طهور (بئر بضاعة)", body: "ماء جوفي ساكن غالباً؛ يطبق عليه حكم القلتين والجريان. «إن الماء طهور لا ينجسه شيء».", meta: "أمثلة معاصرة: الآبار الارتوازية وآبار المزارع" },
+      sea: { title: "٧. البحار والمحيطات", tag: "هو الطهور ماؤه", body: "ملوحته خِلقية لا تخرجه عن الطهورية. وكذا الماء المحلى المقطر منه طهور مطلق.", meta: "أمثلة معاصرة: محطات التحلية والتناضح العكسي (RO)" }
     };
 
     const svg =
-      '<svg class="sv-svg" viewBox="0 0 880 410" preserveAspectRatio="xMidYMid meet" role="img" aria-label="دورة المياه الهيدرولوجية ومصادر الطهور السبعة">' +
+      '<svg class="sv-svg" viewBox="0 0 880 468" preserveAspectRatio="xMidYMid meet" role="img" aria-label="مصادر الماء الطهور السبعة في النصوص الشرعية">' +
       "<defs>" +
-      '<clipPath id="' + p + 'well-clip"><rect x="366" y="252" width="76" height="90" rx="4"/></clipPath>' +
-      '<clipPath id="' + p + 'sea-clip"><rect x="30" y="250" width="256" height="92" rx="8"/></clipPath>' +
-      '<linearGradient id="' + p + 'aq" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + C_ROYAL + '" stop-opacity="0.28"/><stop offset="100%" stop-color="var(--teal)" stop-opacity="0.52"/></linearGradient>' +
+      '<clipPath id="' + p + 'rain-clip"><rect x="464" y="114" width="384" height="108" rx="10"/></clipPath>' +
+      '<clipPath id="' + p + 'snow-clip"><rect x="32" y="114" width="384" height="108" rx="10"/></clipPath>' +
+      '<clipPath id="' + p + 'spring-clip"><rect x="674" y="354" width="160" height="48" rx="20"/></clipPath>' +
+      '<clipPath id="' + p + 'well-clip"><rect x="296" y="328" width="80" height="78" rx="4"/></clipPath>' +
+      '<clipPath id="' + p + 'sea-clip"><rect x="40" y="312" width="172" height="92" rx="8"/></clipPath>' +
+      '<linearGradient id="' + p + 'aq" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + C_ROYAL + '" stop-opacity="0.3"/><stop offset="100%" stop-color="var(--teal)" stop-opacity="0.56"/></linearGradient>' +
       "</defs>" +
-      archGrid(880, 410, 40, "الدورة الهيدرولوجية التفاعلية ومصادر الماء الطهور السبعة", "انقر على أي مصدر لمعرفة الحكم الشرعي والدليل والأمثلة المعاصرة") +
-      /* أسهم تبخر عائدة للسماء */
-      '<path class="flow" d="M120 242 C108 190, 146 150, 198 134" fill="none" stroke="var(--ink-soft)" stroke-width="1.4" stroke-opacity="0.65"/>' +
-      '<path class="flow" d="M170 242 C164 196, 198 162, 240 144" fill="none" stroke="var(--ink-soft)" stroke-width="1.4" stroke-opacity="0.65"/>' +
-      /* المطر */
+      archGrid(880, 468, 40, "مصادر الماء الطهور السبعة في النصوص الشرعية", "انقر على أي مصدر لمعرفة الحكم الشرعي والدليل والأمثلة المعاصرة") +
+      /* فاصل القسم الأول: النازل من السماء */
+      '<line x1="30" y1="93" x2="626" y2="93" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>' +
+      pill(740, 93, "أولاً: النازل من السماء (٣)", "var(--surface-2)", C_ROYAL, C_ROYAL, 11.8, 28) +
+      /* ١. المطر (يمين الصف الأول) */
       '<g class="svg-hot" data-hot="rain" tabindex="0" role="button" aria-label="المطر">' +
-      '<rect class="sv-hot-ring" x="288" y="80" width="224" height="96" rx="12" fill="var(--surface-2)" stroke="var(--line)" stroke-dasharray="4 3"/>' +
-      '<path d="M350 120 h100 a17 17 0 0 0 -2 -34 a23 23 0 0 0 -46 -6 a19 19 0 0 0 -38 10 a15 15 0 0 0 -14 30 Z" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="1.8"/>' +
-      '<line class="rain" x1="368" y1="126" x2="363" y2="144" stroke="' + C_ROYAL + '" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<line class="rain d2" x1="392" y1="126" x2="387" y2="144" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<line class="rain d3" x1="416" y1="126" x2="411" y2="144" stroke="' + C_ROYAL + '" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<line class="rain d4" x1="440" y1="126" x2="435" y2="144" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"/>' +
-      pill(400, 160, "١. المطر", "var(--surface)", C_ROYAL, C_ROYAL, 13.2, 30) +
+      '<rect class="sv-hot-ring" x="462" y="112" width="388" height="112" rx="12" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.3" stroke-dasharray="4 3"/>' +
+      '<path d="M598 176 h116 a16 16 0 0 0 -2 -32 a24 24 0 0 0 -46 -8 a20 20 0 0 0 -42 6 a16 16 0 0 0 -26 34 Z" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="2"/>' +
+      '<g clip-path="url(#' + p + 'rain-clip)">' +
+      '<line class="rain" x1="618" y1="181" x2="613" y2="196" stroke="' + C_ROYAL + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<line class="rain d2" x1="644" y1="181" x2="639" y2="197" stroke="var(--teal)" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<line class="rain d3" x1="670" y1="181" x2="665" y2="196" stroke="' + C_ROYAL + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<line class="rain d4" x1="696" y1="181" x2="691" y2="197" stroke="var(--teal)" stroke-width="2.4" stroke-linecap="round"/>' +
+      '</g>' +
+      pill(656, 244, "١. المطر", "var(--surface)", C_ROYAL, C_ROYAL, 13.2, 34) +
       "</g>" +
-      /* الثلج والبرد */
+      /* ٢–٣. الثلج والبَرَد (يسار الصف الأول) */
       '<g class="svg-hot" data-hot="snow" tabindex="0" role="button" aria-label="الثلج والبرد">' +
-      '<rect class="sv-hot-ring" x="548" y="80" width="248" height="96" rx="12" fill="var(--surface-2)" stroke="var(--line)" stroke-dasharray="4 3"/>' +
-      '<path d="M620 120 h104 a17 17 0 0 0 -2 -34 a23 23 0 0 0 -46 -6 a19 19 0 0 0 -38 10 a15 15 0 0 0 -18 30 Z" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.8"/>' +
-      '<circle class="rain" cx="642" cy="134" r="3.4" fill="var(--amber)"/>' +
-      '<circle class="rain d2" cx="668" cy="130" r="3" fill="none" stroke="var(--teal)" stroke-width="1.6"/>' +
-      '<circle class="rain d3" cx="692" cy="134" r="3.4" fill="var(--amber)"/>' +
-      '<circle class="rain d4" cx="716" cy="131" r="3" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.6"/>' +
-      pill(672, 160, "٢–٣. الثلج والبَرَد", "var(--surface)", "var(--teal)", "var(--ink)", 13, 30) +
+      '<rect class="sv-hot-ring" x="30" y="112" width="388" height="112" rx="12" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.3" stroke-dasharray="4 3"/>' +
+      '<path d="M166 176 h116 a16 16 0 0 0 -2 -32 a24 24 0 0 0 -46 -8 a20 20 0 0 0 -42 6 a16 16 0 0 0 -26 34 Z" fill="var(--surface)" stroke="var(--teal)" stroke-width="2"/>' +
+      '<g clip-path="url(#' + p + 'snow-clip)">' +
+      '<g class="rain" transform="translate(184 189)"><line x1="-5" y1="0" x2="5" y2="0" stroke="var(--teal)" stroke-width="1.8"/><line x1="0" y1="-5" x2="0" y2="5" stroke="var(--teal)" stroke-width="1.8"/></g>' +
+      '<circle class="rain d2" cx="212" cy="191" r="3.6" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.8"/>' +
+      '<g class="rain d3" transform="translate(238 189)"><line x1="-5" y1="0" x2="5" y2="0" stroke="var(--amber)" stroke-width="1.8"/><line x1="0" y1="-5" x2="0" y2="5" stroke="var(--amber)" stroke-width="1.8"/></g>' +
+      '<circle class="rain d4" cx="264" cy="191" r="3.6" fill="var(--amber)"/>' +
+      '</g>' +
+      pill(224, 244, "٢–٣. الثلج والبَرَد", "var(--surface)", "var(--teal)", "var(--ink)", 13, 36) +
       "</g>" +
-      /* الجبل والعين */
+      /* فاصل القسم الثاني: النابع من الأرض */
+      '<line x1="30" y1="278" x2="626" y2="278" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>' +
+      pill(740, 278, "ثانياً: النابع من الأرض (٤)", "var(--surface-2)", "var(--teal)", "var(--teal)", 11.8, 28) +
+      /* ٤. العيون والينابيع — نبع ماء فوار حقيقي بلا جبل مثلثي */
       '<g class="svg-hot" data-hot="spring" tabindex="0" role="button" aria-label="العيون والينابيع">' +
-      '<polygon class="sv-hot-ring" points="704,342 778,196 850,342" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.6"/>' +
-      '<polygon points="753,245 778,196 803,245 786,238 778,247 768,238" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="1.2"/>' +
-      '<circle cx="728" cy="290" r="7" fill="var(--teal)"/>' +
-      pill(776, 368, "٤. العيون", "var(--surface-2)", "var(--teal)", "var(--teal)", 13, 28) +
+      '<rect class="sv-hot-ring" x="658" y="298" width="192" height="116" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>' +
+      /* حواف صخرية طبيعية تحيط بحوض العين */
+      '<ellipse cx="690" cy="364" rx="18" ry="8" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.3"/>' +
+      '<ellipse cx="818" cy="364" rx="18" ry="8" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.3"/>' +
+      '<ellipse cx="702" cy="356" rx="10" ry="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>' +
+      '<ellipse cx="806" cy="356" rx="10" ry="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>' +
+      /* حوض ماء العين النابع */
+      '<rect x="674" y="354" width="160" height="48" rx="20" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.7"/>' +
+      '<g clip-path="url(#' + p + 'spring-clip)">' +
+      '<g class="wave"><path d="' + wavePath(674, 160, 368, 4, 406) + '" fill="url(#' + p + 'aq)"/><path d="' + wavePath(674, 160, 368, 4) + '" fill="none" stroke="var(--teal)" stroke-width="1.8"/></g>' +
+      '</g>' +
+      /* حلقات تموّج على سطح العين */
+      '<ellipse cx="754" cy="378" rx="22" ry="5" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.2" stroke-opacity="0.7"/>' +
+      '<ellipse cx="754" cy="378" rx="40" ry="8.5" fill="none" stroke="var(--teal)" stroke-width="1" stroke-opacity="0.5"/>' +
+      /* فوران الماء الصاعد من العين وتدفقه قوسياً يميناً ويساراً */
+      '<path class="flow" d="M754 366 Q754 318 724 342 Q710 353 704 366" fill="none" stroke="' + C_ROYAL + '" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path class="flow" d="M754 366 Q754 318 784 342 Q798 353 804 366" fill="none" stroke="' + C_ROYAL + '" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path class="flow" d="M754 366 L754 320" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="754" cy="316" r="3.4" fill="' + C_ROYAL + '"/>' +
+      '<circle cx="732" cy="328" r="2.6" fill="var(--teal)"/>' +
+      '<circle cx="776" cy="328" r="2.6" fill="var(--teal)"/>' +
+      '<ellipse cx="754" cy="364" rx="11" ry="3.8" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.2" fill-opacity="0.7"/>' +
+      pill(754, 438, "٤. العيون", "var(--surface-2)", "var(--teal)", "var(--teal)", 13, 30) +
       "</g>" +
-      /* النهر الجاري */
+      /* ٥. الأنهار الجارية */
       '<g class="svg-hot" data-hot="river" tabindex="0" role="button" aria-label="الأنهار الجارية">' +
-      '<rect class="sv-hot-ring" x="478" y="250" width="218" height="92" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>' +
-      '<path d="M686 286 C640 264, 570 318, 488 292" fill="none" stroke="var(--teal)" stroke-width="16" stroke-opacity="0.22" stroke-linecap="round"/>' +
-      '<path class="flow" d="M686 286 C640 264, 570 318, 488 292" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round"/>' +
-      '<path class="flow" d="M686 293 C640 271, 570 325, 488 299" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.5" stroke-linecap="round"/>' +
-      pill(587, 368, "٥. الأنهار (جارٍ)", "var(--surface-2)", "var(--teal)", "var(--ink)", 12.8, 28) +
+      '<rect class="sv-hot-ring" x="449" y="298" width="192" height="116" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>' +
+      '<path d="M626 336 C588 312, 514 388, 464 360" fill="none" stroke="var(--teal)" stroke-width="24" stroke-opacity="0.2" stroke-linecap="round"/>' +
+      '<path class="flow" d="M626 336 C588 312, 514 388, 464 360" fill="none" stroke="var(--teal)" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path class="flow" d="M626 344 C588 320, 514 396, 464 368" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.8" stroke-linecap="round"/>' +
+      pill(545, 438, "٥. الأنهار (جارٍ)", "var(--surface-2)", "var(--teal)", "var(--ink)", 12.6, 28) +
       "</g>" +
-      /* البئر الارتوازية */
+      /* ٦. الآبار الجوفية — معزولة تماماً دون خطوط شاردة */
       '<g class="svg-hot" data-hot="well" tabindex="0" role="button" aria-label="الآبار الجوفية">' +
-      '<rect class="sv-hot-ring" x="318" y="218" width="142" height="128" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>' +
-      '<rect x="358" y="232" width="92" height="18" rx="4" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.4"/>' +
-      '<rect x="366" y="252" width="76" height="90" rx="4" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="1.8"/>' +
+      '<rect class="sv-hot-ring" x="240" y="298" width="192" height="116" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>' +
+      '<rect x="286" y="310" width="100" height="16" rx="4" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.6"/>' +
+      '<rect x="296" y="328" width="80" height="78" rx="4" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="1.8"/>' +
       '<g clip-path="url(#' + p + 'well-clip)">' +
-      '<g class="wave"><path d="' + wavePath(366, 76, 288, 5, 346) + '" fill="url(#' + p + 'aq)"/><path d="' + wavePath(366, 76, 288, 5) + '" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.7"/></g>' +
+      '<g class="wave"><path d="' + wavePath(296, 80, 362, 4.5, 410) + '" fill="url(#' + p + 'aq)"/><path d="' + wavePath(296, 80, 362, 4.5) + '" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.8"/></g>' +
       "</g>" +
-      pill(389, 368, "٦. الآبار", "var(--surface-2)", C_ROYAL, C_ROYAL, 13, 28) +
+      '<line x1="296" y1="346" x2="310" y2="346" stroke="var(--line)" stroke-width="1"/>' +
+      '<line x1="362" y1="346" x2="376" y2="346" stroke="var(--line)" stroke-width="1"/>' +
+      pill(336, 438, "٦. الآبار", "var(--surface-2)", C_ROYAL, C_ROYAL, 13, 30) +
       "</g>" +
-      /* البحر والمحيط */
+      /* ٧. البحار والمحيطات — معزولة تماماً دون خطوط شاردة */
       '<g class="svg-hot" data-hot="sea" tabindex="0" role="button" aria-label="البحار والمحيطات">' +
-      '<rect class="sv-hot-ring" x="28" y="246" width="262" height="100" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>' +
-      '<rect x="30" y="250" width="256" height="92" rx="8" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="1.6"/>' +
+      '<rect class="sv-hot-ring" x="30" y="298" width="192" height="116" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>' +
+      '<rect x="40" y="312" width="172" height="92" rx="8" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="1.8"/>' +
       '<g clip-path="url(#' + p + 'sea-clip)">' +
-      '<g class="wave"><path d="' + wavePath(30, 256, 274, 7, 346) + '" fill="url(#' + p + 'aq)"/><path d="' + wavePath(30, 256, 274, 7) + '" fill="none" stroke="' + C_ROYAL + '" stroke-width="2"/></g>' +
-      '<g class="wave slow"><path d="' + wavePath(30, 256, 298, 5, 346) + '" fill="var(--teal)" fill-opacity="0.22"/></g>' +
+      '<g class="wave"><path d="' + wavePath(40, 172, 344, 6, 408) + '" fill="url(#' + p + 'aq)"/><path d="' + wavePath(40, 172, 344, 6) + '" fill="none" stroke="' + C_ROYAL + '" stroke-width="2"/></g>' +
+      '<g class="wave slow"><path d="' + wavePath(40, 172, 368, 4.5, 408) + '" fill="var(--teal)" fill-opacity="0.24"/></g>' +
       "</g>" +
-      pill(158, 368, "٧. البحار (طهور)", "var(--surface-2)", "var(--teal)", "var(--ink)", 12.8, 30) +
+      pill(126, 438, "٧. البحار (طهور)", "var(--surface-2)", "var(--teal)", "var(--ink)", 12.6, 28) +
       "</g>" +
-      /* خط التغذية الجوفية */
-      '<path class="flow" d="M442 322 L530 322" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.8" stroke-opacity="0.65"/>' +
-      '<path class="flow" d="M286 322 L366 322" fill="none" stroke="' + C_ROYAL + '" stroke-width="1.8" stroke-opacity="0.5"/>' +
-      '<circle cx="110" cy="116" r="14" fill="var(--amber)" fill-opacity="0.24" stroke="var(--amber)" stroke-width="1.5"/>' +
-      '<text x="110" y="120" text-anchor="middle" fill="var(--amber)" font-size="11.5" font-weight="700" font-family="' + FONT_UI + '">تبخر</text>' +
       "</svg>";
 
     host.innerHTML = '<div class="sv-root"><div class="sv-shell"><div class="sv-stage-wrap">' + svg + '</div><div class="sv-readout" aria-live="polite"></div></div></div>';
     bindHotspots(host, INFO, host.querySelector(".sv-readout"), "rain");
+  }
+
+  /* ========================================================================
+     2b. renderPurityTree(host): خريطة أقسام الطهارة الشرعية التفاعلية (٨ عقد)
+     ======================================================================== */
+  function renderPurityTree(host) {
+    if (!host) return;
+    injectStyles();
+
+    const INFO = {
+      root: { title: "الطهارة الشرعية وحكمها", tag: "شرط لصحة الصلاة", body: "في الاصطلاح: ارتفاع الحدث، وزوال الخبث. ورفع الحدث واجبٌ لصحة الصلاة والطواف ومسّ المصحف، وإزالة النجاسة واجبة عن بدن المصلي وثوبه وبقعته.", meta: "الطهارة لغةً: النظافة والنزاهة عن الأقذار" },
+      hadath: { title: "الطهارة من الحَدَث (حكمية معنوية)", tag: "تُشترط لها النية", body: "الحدث وصفٌ حكمي يقوم بالبدن يمنع من الصلاة ونحوها، ولا يُرى بالعين؛ ولذلك كانت طهارته تعبّدية محضة تُشترط لها النية ولا تحصل إلا بالماء الطهور (أو التيمم عند العجز).", meta: "من باب المأمورات" },
+      khabath: { title: "الطهارة من الخَبَث / النجاسة (حسية)", tag: "من باب التروك", body: "الخبث عينٌ مستقذرة شرعاً كالبول والدم المسفوح، والمقصود التخلّي عنها وإزالتها؛ ولذلك لو زالت بمطرٍ أو غسلِ غيرِ نيةٍ طَهُر المحل.", meta: "النية غير شرط في صحتها لكنها تجلب الأجر" },
+      asghar: { title: "الحدث الأصغر", tag: "يرفعه الوضوء", body: "ما أوجب الوضوء؛ كالخارج من السبيلين والنوم المستغرق. يمنع من الصلاة والطواف ومسّ المصحف حتى يتوضأ بالماء الطهور.", meta: "يرتفع بالوضوء بنية" },
+      akbar: { title: "الحدث الأكبر", tag: "يرفعه الغسل", body: "ما أوجب الغسل الكامل؛ كالجنابة والحيض والنفاس. يمنع مما يمنع منه الحدث الأصغر، ويزيد المنع من قراءة القرآن واللبث في المسجد.", meta: "يرتفع بالغسل بنية وتعميم البدن" },
+      badan: { title: "طهارة البدن من النجاسة", tag: "المحل الأول", body: "تطهير جسد المصلي مما قد يصيبه من بول أو دم مسفوح أو غيرهما بالماء الطهور.", meta: "تُزال بالماء الطهور" },
+      thawb: { title: "طهارة الثوب من النجاسة", tag: "المحل الثاني", body: "تطهير ملبوس المصلي لقوله تعالى: ﴿وَثِيَابَكَ فَطَهِّرْ﴾، وحديث أسماء في غسل دم الحيض بالماء.", meta: "الدليل: آية المدثر وحديث أسماء" },
+      makan: { title: "طهارة المكان (البقعة)", tag: "المحل الثالث", body: "تطهير موضع صلاة المسلم؛ كصبّ الذَّنوب من الماء على بول الأعرابي في المسجد.", meta: "سيأتي تفصيلها في باب إزالة النجاسة" }
+    };
+
+    const svg =
+      '<svg class="sv-svg" viewBox="0 0 820 390" preserveAspectRatio="xMidYMid meet" role="img" aria-label="خريطة أقسام الطهارة الشرعية">' +
+      archGrid(820, 390, 40, "خريطة أقسام الطهارة الشرعية", "انقر على أي فرع لمعرفة تعريفه وحكمه وأثر النية فيه") +
+      /* مسارات التوصيل */
+      '<g fill="none" stroke-width="2.6" stroke-linecap="round">' +
+      '<path class="flow" d="M410 146 V174 H610 V198" stroke="var(--teal)"/>' +
+      '<path class="flow" d="M410 146 V174 H210 V198" stroke="' + C_ROYAL + '"/>' +
+      '<path class="flow" d="M610 258 V284 H696 V304" stroke="var(--teal)"/>' +
+      '<path class="flow" d="M610 258 V284 H524 V304" stroke="var(--teal)"/>' +
+      '<path class="flow" d="M210 258 V284 H336 V304" stroke="' + C_ROYAL + '"/>' +
+      '<path class="flow" d="M210 258 V304" stroke="' + C_ROYAL + '"/>' +
+      '<path class="flow" d="M210 258 V284 H84 V304" stroke="' + C_ROYAL + '"/>' +
+      "</g>" +
+      /* الجذر */
+      '<g class="svg-hot" data-hot="root" tabindex="0" role="button" aria-label="الطهارة الشرعية">' +
+      '<rect class="sv-hot-ring" x="285" y="88" width="250" height="58" rx="14" fill="var(--teal)" fill-opacity="0.14" stroke="var(--teal)" stroke-width="2.2"/>' +
+      '<text x="410" y="116" text-anchor="middle" fill="var(--ink)" font-size="17.5" font-weight="700" font-family="' + FONT_UI + '">الطهارة الشرعية</text>' +
+      '<text x="410" y="136" text-anchor="middle" fill="var(--ink-soft)" font-size="12" font-family="' + FONT_UI + '">ارتفاع الحدث وزوال الخبث</text>' +
+      "</g>" +
+      /* المستوى الثاني: الحدث والخبث */
+      '<g class="svg-hot" data-hot="hadath" tabindex="0" role="button" aria-label="طهارة من الحدث">' +
+      '<rect class="sv-hot-ring" x="480" y="198" width="260" height="60" rx="12" fill="var(--surface-2)" stroke="var(--teal)" stroke-width="2"/>' +
+      '<text x="610" y="226" text-anchor="middle" fill="var(--teal)" font-size="15.5" font-weight="700" font-family="' + FONT_UI + '">طهارة من الحَدَث (حكمية)</text>' +
+      '<text x="610" y="246" text-anchor="middle" fill="var(--ink-soft)" font-size="12" font-family="' + FONT_UI + '">تُشترط لها النية · مأمورات</text>' +
+      "</g>" +
+      '<g class="svg-hot" data-hot="khabath" tabindex="0" role="button" aria-label="طهارة من الخبث">' +
+      '<rect class="sv-hot-ring" x="80" y="198" width="260" height="60" rx="12" fill="var(--surface-2)" stroke="' + C_ROYAL + '" stroke-width="2"/>' +
+      '<text x="210" y="226" text-anchor="middle" fill="' + C_ROYAL + '" font-size="15.5" font-weight="700" font-family="' + FONT_UI + '">طهارة من الخَبَث (حسّية)</text>' +
+      '<text x="210" y="246" text-anchor="middle" fill="var(--ink-soft)" font-size="12" font-family="' + FONT_UI + '">لا تُشترط النية · تروك</text>' +
+      "</g>" +
+      /* المستوى الثالث: فروع الحدث */
+      '<g class="svg-hot" data-hot="asghar" tabindex="0" role="button" aria-label="حدث أصغر">' +
+      '<rect class="sv-hot-ring" x="624" y="304" width="144" height="62" rx="12" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.6"/>' +
+      '<text x="696" y="331" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700" font-family="' + FONT_UI + '">حدث أصغر</text>' +
+      '<text x="696" y="352" text-anchor="middle" fill="var(--teal)" font-size="12.5" font-weight="700" font-family="' + FONT_UI + '">يرفعه الوضوء</text>' +
+      "</g>" +
+      '<g class="svg-hot" data-hot="akbar" tabindex="0" role="button" aria-label="حدث أكبر">' +
+      '<rect class="sv-hot-ring" x="452" y="304" width="144" height="62" rx="12" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.6"/>' +
+      '<text x="524" y="331" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700" font-family="' + FONT_UI + '">حدث أكبر</text>' +
+      '<text x="524" y="352" text-anchor="middle" fill="var(--teal)" font-size="12.5" font-weight="700" font-family="' + FONT_UI + '">يرفعه الغسل</text>' +
+      "</g>" +
+      /* المستوى الثالث: محال النجاسة */
+      '<g class="svg-hot" data-hot="badan" tabindex="0" role="button" aria-label="في البدن">' +
+      '<rect class="sv-hot-ring" x="282" y="304" width="108" height="62" rx="12" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="1.6"/>' +
+      '<text x="336" y="340" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700" font-family="' + FONT_UI + '">في البدن</text>' +
+      "</g>" +
+      '<g class="svg-hot" data-hot="thawb" tabindex="0" role="button" aria-label="في الثوب">' +
+      '<rect class="sv-hot-ring" x="156" y="304" width="108" height="62" rx="12" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="1.6"/>' +
+      '<text x="210" y="340" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700" font-family="' + FONT_UI + '">في الثوب</text>' +
+      "</g>" +
+      '<g class="svg-hot" data-hot="makan" tabindex="0" role="button" aria-label="في المكان">' +
+      '<rect class="sv-hot-ring" x="30" y="304" width="108" height="62" rx="12" fill="var(--surface)" stroke="' + C_ROYAL + '" stroke-width="1.6"/>' +
+      '<text x="84" y="340" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700" font-family="' + FONT_UI + '">في المكان</text>' +
+      "</g>" +
+      "</svg>";
+
+    host.innerHTML = '<div class="sv-root"><div class="sv-shell"><div class="sv-stage-wrap">' + svg + '</div><div class="sv-readout" aria-live="polite"></div></div></div>';
+    bindHotspots(host, INFO, host.querySelector(".sv-readout"), "root");
   }
 
   /* ========================================================================
@@ -424,8 +528,8 @@
     const p = uid("sv-pc");
 
     const STEPS = [
-      { key: "p1", num: "١", title: "آية المائدة [٦]", sub: "﴿فلم تجدوا ماءً فتيمموا﴾", tag: "نص قرآني", body: "الانتقال من الماء إلى التيمم عند عدم الماء — مع وجود غيره من المائعات كاللبن والخل — دليل قاطع على أنه لا يقوم شيءٌ مقام الماء.", meta: "الاستدلال: دلالة الاقتضاء والمفهوم" },
-      { key: "p2", num: "٢", title: "حديث أسماء", sub: "حُتِّيه ثم اقرصيه بالماء", tag: "نص نبوي", body: "سُئل النبي ﷺ عن دم الحيض يصيب الثوب، فأمر بالحت والقرص بالماء ثم النضح ثم الصلاة فيه، مقتصراً على الماء وحده.", meta: "رواه البخاري ومسلم" },
+      { key: "p1", num: "١", title: "آية النساء [٤٣]", sub: "﴿فلم تجدوا ماءً فتيمموا﴾", tag: "نص قرآني", body: "الانتقال من الماء إلى التيمم عند عدم الماء — مع وجود غيره من المائعات كاللبن والخل — دليل قاطع على أنه لا يقوم شيءٌ مقام الماء.", meta: "الاستدلال: دلالة الاقتضاء والمفهوم" },
+      { key: "p2", num: "٢", title: "حديث أسماء", sub: "حتيه ثم اقرصيه ثم اغسليه بالماء", tag: "نص نبوي", body: "سُئل النبي ﷺ عن دم الحيض يصيب الثوب، فأمر بحتّه ثم قرصه ثم غسله بالماء وحده، مقتصراً على الماء.", meta: "متفق عليه (البخاري ومسلم)" },
       { key: "p3", num: "٣", title: "دلالة الأمر والتخصيص", sub: "تعيّن الآلة الشرعية", tag: "قاعدة أصولية", body: "الأمر يقتضي الوجوب والامتثال بما عُيّن، والعدول عن الماء إلى غيره من المائعات تفويت للمأمور به.", meta: "القاعدة: الطهارة تعبدية تتوقف على آلَتِها الشرعية" },
       { key: "p4", num: "٤", title: "القياس الفقهي", sub: "إلحاق كل نجاسة بدم الحيض", tag: "النتيجة (م٢)", body: "إلحاق سائر النجاسات بدم الحيض بجامع النجاسة المانعة من الصلاة؛ فتختص إزالتها بالماء المطلق ولا تجزئ المائعات الأخرى.", meta: "متن العمدة: ولا تحصل الطهارة بمائع غيره" }
     ];
@@ -854,7 +958,7 @@
       m9: { tab: "م٩ خفاء الموضع", title: "م٩: خفاء موضع النجاسة في الثوب", rule: "يغسل ما يتيقن به غسلها", body: "إن علم نجاسة جزء من الثوب وخفي موضعه، غسل ما يتيقن به إزالتها ولو عمَّ الغسلُ الثوبَ كله.", meta: "متن العمدة (م٩): غسل ما يتيقن به غسلها" },
       m10: { tab: "م١٠ طهور بنجس", title: "م١٠: اشتباه طهور بنجس عند عدم غيرهما", rule: "يتركهما ويتيمم", body: "لا يجوز التحري على المذهب إذا اشتبه ماء طهور بنجس؛ بل يتركهما وينتقل للتيمم لعدم التيقن من طهارة أحدهما.", meta: "تنبيه: تجيز رواية أخرى التحري عند غلبة الظن" },
       m11: { tab: "م١١ طهور بطاهر", title: "م١١: اشتباه طهور بطاهر غير مطهر", rule: "يتوضأ من كل واحدٍ منهما", body: "يتوضأ وضوءاً كاملاً من الإناء الأول ثم من الثاني؛ لأنه لا نجاسة هنا، فيحصل اليقين بالوضوء بالطهور.", meta: "متن العمدة (م١١): توضأ من كل واحد منهما" },
-      m12: { tab: "م١٢ اشتباه الثياب", title: "م١٢: اشتباه الثياب الطاهرة بالنجسة", rule: "صلاة بعدد النجس + ١", body: "يصلي في كل ثوب صلاةً بعدد النجس ويزيد صلاةً واحدةً ليوقن أن إحدى صلواته في ثوب طاهر.", meta: "اختيار الجمهور وابن تيمية: التحري إن أمكن وغلب على الظن" }
+      m12: { tab: "م١٢ اشتباه الثياب", title: "م١٢: اشتباه الثياب الطاهرة بالنجسة", rule: "صلاة بعدد النجس + ١", body: "يصلي في كل ثوب صلاةً بعدد النجس ويزيد صلاةً واحدةً ليوقن أن إحدى صلواته في ثوب طاهر.", meta: "اختيار الشافعية والحنفية وابن تيمية: التحري إن أمكن وغلب على الظن" }
     };
 
     const modeKeys = ["m8", "m9", "m10", "m11", "m12"];
@@ -980,8 +1084,8 @@
           '<line x1="146" y1="126" x2="206" y2="196" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"/>' +
           /* سحابة الشك الطارئ الخفيفة */
           '<path d="M72 246 h148 a26 26 0 0 0 2 -52 a34 34 0 0 0 -64 -10 a28 28 0 0 0 -54 14 a24 24 0 0 0 -32 48 Z" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.6" stroke-dasharray="7 4"/>' +
-          '<circle cx="146" cy="144" r="15" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.4"/>' +
-          '<text x="146" y="151" text-anchor="middle" fill="var(--amber)" font-size="18" font-weight="700" font-family="' + FONT_UI + '">؟</text>' +
+          '<circle cx="146" cy="154" r="15" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.4"/>' +
+          '<text x="146" y="161" text-anchor="middle" fill="var(--amber)" font-size="18" font-weight="700" font-family="' + FONT_UI + '">؟</text>' +
           '<text x="146" y="209" text-anchor="middle" fill="var(--amber)" font-size="17" font-weight="700" font-family="' + FONT_UI + '">الشك (طارئ)</text>' +
           '<text x="146" y="233" text-anchor="middle" fill="var(--ink-soft)" font-size="13.2" font-weight="600" font-family="' + FONT_UI + '">لا يرفع اليقين</text>' +
           /* سهم منع الانزياح من الشك إلى اليقين */
@@ -1169,7 +1273,9 @@
 
   global.StudioVisuals = {
     renderPuritySimulator: renderPuritySimulator,
+    renderPurityTree: renderPurityTree,
     renderHydroCycle: renderHydroCycle,
+    renderSevenSources: renderHydroCycle,
     renderProofCircuit: renderProofCircuit,
     renderLiveQullataynTank: renderLiveQullataynTank,
     renderLiveVesselLab: renderLiveVesselLab,

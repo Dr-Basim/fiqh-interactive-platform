@@ -76,7 +76,7 @@
           `<div class="gloss-item tone-${esc(pt.tone || "royal")}"><span class="gloss-item-lbl">${esc(pt.label)}</span><div>${esc(pt.text)}</div></div>`
         ).join("")}</div>`
       : "";
-    const ex = n.example ? `<div class="gloss-example"><strong>مثال وتطبيق:</strong> ${esc(n.example)}</div>` : "";
+    const ex = n.example ? `<div class="gloss-example"><strong>${esc(n.exampleLabel || "مثال وتطبيق")}:</strong> ${esc(n.example)}</div>` : "";
     const src = n.source ? `<div class="gloss-src">المصدر المعتمد: ${esc(n.source)}</div>` : "";
     return `${lead}${pts}${ex}${src}`;
   }

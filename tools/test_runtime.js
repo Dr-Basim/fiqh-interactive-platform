@@ -890,6 +890,98 @@ function testStudyAndAltVersions(D) {
     "v17.0 Folio 9 switches on lock to per-question right/wrong accuracy & ranked Top Mistakes analysis");
   assert(leafAfterHtml.includes("is-correct") && leafAfterHtml.includes("التعليل:") && railAfterHtml.includes("أكثر اختيار خاطئ"),
     "v17.0 Folio 9 shows correct options, justifications, and most-picked wrong option after lock");
+
+  // 7. v18.0 assertions: Student-facing outcomes (no raw "نواتج التعلم"), full Ibadah/Niyyah intro, purity tree, warmup icons, and overhauled 7-sources SVG
+  const f0OverviewHtml = msDoc.getElementById("msFolio0Body").innerHTML;
+  assert(f0OverviewHtml.includes("ماذا ستتقن بنهاية هذا الدرس؟") && f0OverviewHtml.includes("1.1 (ع1)") && f0OverviewHtml.includes("2.2 (م2)") && !f0OverviewHtml.includes("نواتج التعلم"),
+    "v18.0 Folio 0 overview displays pedagogical student-facing outcomes with preserved CLO codes and no raw 'نواتج التعلم'");
+
+  const f0TabIbadah = msDoc.querySelector('[data-f0tab="ibadah"]');
+  assert(Boolean(f0TabIbadah), "v18.0 Folio 0 exposes tab 'ibadah' for Ibadah/Niyyah/Rules");
+  if (f0TabIbadah) {
+    f0TabIbadah.click();
+    const ibadahHtml = msDoc.getElementById("msFolio0Body").innerHTML;
+    assert(ibadahHtml.includes("مفهوم العبادة") && ibadahHtml.includes("النية وأثرها في الطهارة") && ibadahHtml.includes("التوقيف") && ibadahHtml.includes("اليقين لا يزول بالشك"),
+      "v18.0 Folio 0 ibadah tab covers all 4 foundational pillars completely");
+  }
+
+  const f0TabTerms = msDoc.querySelector('[data-f0tab="terms"]');
+  assert(Boolean(f0TabTerms), "v18.0 Folio 0 exposes tab 'terms' for Purity definition, terms & tree");
+  if (f0TabTerms) {
+    f0TabTerms.click();
+    const termsHtml = msDoc.getElementById("msFolio0Body").innerHTML;
+    const treeSvgHtml = msDoc.getElementById("msF0SvgHost").innerHTML;
+    assert(termsHtml.includes("الصعيد الطيب") && treeSvgHtml.includes("خريطة أقسام الطهارة الشرعية") && treeSvgHtml.includes("حدث أصغر"),
+      "v18.0 Folio 0 terms tab renders 5 key terms and interactive renderPurityTree SVG");
+  }
+
+  const warmLeafHtml = msDoc.getElementById("msWarmLeaf").innerHTML;
+  const warmSvgCount = (warmLeafHtml.match(/<svg\b/g) || []).length;
+  assert(warmSvgCount === D.warmup.length, `v18.0 presenter warmup renders SVG icons for all 9 liquids (got ${warmSvgCount})`);
+
+  const sevenSrcHtml = msDoc.getElementById("msF2RailSvgHost").innerHTML;
+  assert(
+    sevenSrcHtml.includes("مصادر الماء الطهور السبعة في النصوص الشرعية") &&
+    !sevenSrcHtml.includes("الهيدرولوجية") &&
+    !sevenSrcHtml.includes("تبخر") &&
+    !sevenSrcHtml.includes("<polygon") &&
+    sevenSrcHtml.includes('id="') &&
+    sevenSrcHtml.includes("spring-clip") &&
+    sevenSrcHtml.includes("well-clip") &&
+    sevenSrcHtml.includes("sea-clip"),
+    "v18.0 seven-sources SVG uses accurate Sharia terminology, removes stray evaporation/connecting lines, and replaces mountain triangle with clipped bubbling spring"
+  );
+  // Check sky clouds & pills stay inside clear bounds (pill y=244 below card y=112..224)
+  assert(sevenSrcHtml.includes('y="112"') && sevenSrcHtml.includes('cy="244"') === false && sevenSrcHtml.includes("١. المطر") && sevenSrcHtml.includes("٢–٣. الثلج والبَرَد"),
+    "v18.0 seven-sources SVG places sky source boxes below subtitle without cloud-text collision");
+
+  // 8. v19.0 assertions: All 45 notes define exact exampleLabel + persistent إثراء مقارن + quick-access chip
+  const allNotes = [];
+  Object.values(D.text.masail).forEach((mObj) => {
+    Object.entries(mObj.notes || {}).forEach(([nid, n]) => allNotes.push([nid, n]));
+  });
+  const missingLbl = allNotes.filter(([, n]) => !n.exampleLabel || !String(n.exampleLabel).trim()).map(([nid]) => nid);
+  assert(allNotes.length === 45 && missingLbl.length === 0,
+    `v19.0 all 45 gloss notes define exact non-empty exampleLabel (missing: ${missingLbl.join(",") || "none"})`);
+  assert(D.text.masail["1"].notes.m1_ayah.exampleLabel === "سياق الآية وفائدتها" &&
+    D.text.masail["1"].notes.m1_hadith.exampleLabel === "مثال وتطبيق" &&
+    D.text.masail["2"].notes.m2_asma.exampleLabel === "تخريج وفائدة عملية" &&
+    D.text.masail["2"].notes.m2_qiyas.exampleLabel === "تنبيه علمي (خلاف فقهي)",
+    "v19.0 key corrected gloss exampleLabels match note content accurately");
+
+  // Click m2_qiyas in Folio 3 and verify gloss body updates AND persistent #msF3RailEnrichBox remains intact
+  const m2QiyasTrigger = msDoc.querySelector('#msF3Leaf [data-note="m2_qiyas"]');
+  assert(Boolean(m2QiyasTrigger), "v19.0 Folio 3 renders clickable trigger [data-note='m2_qiyas']");
+  if (m2QiyasTrigger) {
+    m2QiyasTrigger.click();
+    const g2Html = msDoc.getElementById("msF3RailGlossBody").innerHTML;
+    const e2Box = msDoc.getElementById("msF3RailEnrichBox");
+    const r2Html = msDoc.getElementById("msF3Rail").innerHTML;
+    assert(g2Html.includes("تنبيه علمي (خلاف فقهي):") && !g2Html.includes("مثال وتطبيق:"),
+      "v19.0 clicking m2_qiyas renders 'تنبيه علمي (خلاف فقهي):' instead of 'مثال وتطبيق:'");
+    assert(Boolean(e2Box && r2Html.includes('id="msF3RailEnrichBox"') && r2Html.includes("أفق الخلاف في التنظيف الجاف والمذيبات")),
+      "v19.0 persistent #msF3RailEnrichBox stays visible after opening a gloss note");
+  }
+  const f3Chip = msDoc.querySelector('#msF3Leaf [data-open-enrich="msF3Rail"]');
+  const f3LeafHtml = msDoc.getElementById("msF3Leaf").innerHTML;
+  assert(Boolean(f3Chip && f3LeafHtml.includes("أفق الخلاف في التنظيف الجاف والمذيبات")),
+    "v19.0 Folio 3 displays quick-access .ms-enrich-chip linking directly to persistent comparative enrichment");
+
+  // 9. v19.1 regression guards from Independent Fiqh QA Auditor
+  assert(D.text.masail["7"].notes.m7_ism.exampleLabel === "تقريب وتشبيه",
+    "v19.1 M7.m7_ism uses accurate exampleLabel 'تقريب وتشبيه'");
+  const badExamples = allNotes.filter(([, n]) =>
+    (n.exampleLabel === "مثال وتطبيق" && /تشبيه الشارح|^تشبيه/.test(n.example || "")) ||
+    String(n.example || "").includes("أسفل هذا الهامش")
+  ).map(([nid]) => nid);
+  assert(badExamples.length === 0,
+    `v19.1 zero misleading exampleLabels or brittle positional references (found: ${badExamples.join(",") || "none"})`);
+  const svSrc = fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/styles/style-studio/studio-visuals.js"), "utf8");
+  const pcSlice = svSrc.slice(svSrc.indexOf("function renderProofCircuit"), svSrc.indexOf("function renderLiveQullataynTank"));
+  assert(pcSlice.includes("آية النساء [٤٣]") && !pcSlice.includes("آية المائدة [٦]") &&
+    pcSlice.includes("حتيه ثم اقرصيه ثم اغسليه بالماء") && !pcSlice.includes("ثم النضح") &&
+    svSrc.includes("rain-clip") && svSrc.includes("snow-clip") && svSrc.includes('cy="154"'),
+    "v19.1 studio-visuals.js fixes Surah An-Nisa [43], Hadith Asma wording, rain/snow clipPaths, and m8 balance overlap");
 }
 
 checkAllScriptsSyntax();

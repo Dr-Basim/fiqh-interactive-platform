@@ -21,7 +21,29 @@
     responses: {} // key: `${student_id}::${activity_id}`
   };
 
+  function getUrlMode() {
+    try {
+      return (typeof window !== "undefined" && window.location && window.location.search)
+        ? new URLSearchParams(window.location.search).get("mode")
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function isPrivateHost(hostname) {
+    const h = String(hostname || "").toLowerCase();
+    if (!h) return false;
+    if (h === "localhost" || h === "127.0.0.1" || h === "::1" || h === "[::1]") return true;
+    if (h.startsWith("192.168.") || h.startsWith("10.")) return true;
+    if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(h)) return true;
+    if (h.startsWith("100.")) return true;
+    return false;
+  }
+
   function hasSupabaseConfig() {
+    const urlMode = getUrlMode();
+    if (urlMode === "local" || urlMode === "lan") return false;
     return (
       CFG.mode !== "local" &&
       Boolean(CFG.supabaseUrl && CFG.supabaseAnonKey) &&
@@ -30,10 +52,116 @@
     );
   }
 
-  const engineMode = hasSupabaseConfig() ? "supabase" : "local";
-  const sb = engineMode === "supabase"
+  let engineMode = hasSupabaseConfig() ? "supabase" : "local";
+  let lanOrigin = null;
+  let lanEventSource = null;
+  let lanPollTimer = null;
+  let modeReadyPromise = null;
+  const sb = hasSupabaseConfig()
     ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey)
     : null;
+
+  function applySessionSnapshot(sess) {
+    if (!sess || typeof sess !== "object") return;
+    state.sessionCode = sess.sessionCode || sess.session_code || state.sessionCode;
+    state.lessonId = sess.lessonId || sess.lesson_id || state.lessonId || "lesson-01";
+    state.currentStation = Number(sess.currentStation ?? sess.current_station ?? 0);
+    state.isLocked = Boolean(sess.isLocked ?? sess.is_locked);
+    state.revealAnswer = Boolean(sess.revealAnswer ?? sess.reveal_answer ?? state.isLocked);
+    state.allowOpenJoin = (sess.allowOpenJoin ?? sess.allow_open_join) !== false;
+    state.roster = Array.isArray(sess.roster) ? sess.roster : [];
+    if (sess.responses && typeof sess.responses === "object") {
+      state.responses = sess.responses;
+    }
+    notifyAll();
+  }
+
+  function clearLanSync() {
+    if (lanEventSource) {
+      try { lanEventSource.close(); } catch {}
+      lanEventSource = null;
+    }
+    if (lanPollTimer) {
+      try { clearInterval(lanPollTimer); } catch {}
+      lanPollTimer = null;
+    }
+  }
+
+  function subscribeLan(sessionCode) {
+    clearLanSync();
+    const code = encodeURIComponent(sessionCode);
+    if (typeof EventSource !== "undefined") {
+      try {
+        lanEventSource = new EventSource(`/api/local-sync/events?code=${code}`);
+        lanEventSource.onmessage = (ev) => {
+          try {
+            const snap = JSON.parse(ev.data);
+            applySessionSnapshot(snap);
+          } catch {}
+        };
+      } catch {}
+    }
+    if (typeof fetch === "function" && typeof setInterval === "function") {
+      lanPollTimer = setInterval(async () => {
+        try {
+          const r = await fetch(`/api/local-sync/state?code=${code}`, { cache: "no-store" });
+          if (!r.ok) return;
+          const j = await r.json();
+          if (j && j.ok && j.session) applySessionSnapshot(j.session);
+        } catch {}
+      }, 2500);
+    }
+  }
+
+  async function lanPost(endpoint, payload) {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify(payload || {})
+    });
+    const data = await res.json().catch(() => ({ ok: false, error: "Invalid server response" }));
+    return data;
+  }
+
+  function ensureReady() {
+    if (modeReadyPromise) return modeReadyPromise;
+    modeReadyPromise = (async () => {
+      const urlMode = getUrlMode();
+      if (
+        urlMode !== "supabase" &&
+        urlMode !== "local" &&
+        typeof window !== "undefined" &&
+        window.location &&
+        isPrivateHost(window.location.hostname) &&
+        typeof fetch === "function"
+      ) {
+        let timer = null;
+        try {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch {} }, 1200);
+          const res = await fetch("/api/local-sync/ping", {
+            cache: "no-store",
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          if (res && res.ok) {
+            const data = await res.json();
+            if (data && data.ok && data.mode === "lan-live") {
+              engineMode = "lan-live";
+              lanOrigin = data.origin || window.location.origin;
+              clearSupabaseChannels();
+            }
+          }
+        } catch {
+          // Static server or offline — keep existing supabase/local mode
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+      return engineMode;
+    })();
+    return modeReadyPromise;
+  }
 
   function loadLocalState() {
     try {
@@ -189,7 +317,14 @@
   }
 
   async function pushSessionPatch(patch) {
+    await ensureReady();
     Object.assign(state, patch);
+    if (engineMode === "lan-live") {
+      const data = await lanPost("/api/local-sync/patch", { sessionCode: state.sessionCode, patch });
+      if (data && data.ok && data.session) applySessionSnapshot(data.session);
+      else notifyAll();
+      return data && data.ok ? { ok: true } : { ok: false, error: (data && data.error) || "sync_error" };
+    }
     if (engineMode === "local") {
       saveLocalAndBroadcast();
       return { ok: true };
@@ -213,7 +348,9 @@
 
   window.FiqhCore = {
     getMode: () => engineMode,
+    getLanOrigin: () => lanOrigin,
     getState: () => state,
+    ensureReady,
 
     onSessionState(cb) {
       stateListeners.add(cb);
@@ -230,24 +367,37 @@
     },
 
     async getInstructorUser() {
+      await ensureReady();
+      if (engineMode === "lan-live") return { email: "lan@taibah.edu.sa", local: true };
       if (engineMode === "local") return { email: "local@taibah.edu.sa", local: true };
       const { data } = await sb.auth.getUser();
       return data ? data.user : null;
     },
 
     async signInInstructor(email, password) {
-      if (engineMode === "local") return { ok: true };
+      await ensureReady();
+      if (engineMode === "lan-live" || engineMode === "local") return { ok: true };
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return { ok: false, error: error.message };
       return { ok: true, user: data.user };
     },
 
     async signOutInstructor() {
-      if (engineMode === "supabase") await sb.auth.signOut();
+      clearLanSync();
+      if (engineMode === "supabase" && sb) await sb.auth.signOut();
       clearSupabaseChannels();
     },
 
     async listSavedSessions() {
+      await ensureReady();
+      if (engineMode === "lan-live") {
+        try {
+          const r = await fetch("/api/local-sync/sessions", { cache: "no-store" });
+          const j = await r.json();
+          if (j && j.ok && Array.isArray(j.sessions)) return j.sessions;
+        } catch {}
+        return [];
+      }
       if (engineMode === "local") {
         return [{
           session_code: state.sessionCode,
@@ -274,9 +424,18 @@
     },
 
     async initInstructorSession(sessionCode, lessonId = "lesson-01") {
+      await ensureReady();
       const code = String(sessionCode || state.sessionCode || CFG.defaultSessionCode || "4829").trim();
       state.sessionCode = code;
       state.lessonId = lessonId;
+
+      if (engineMode === "lan-live") {
+        const data = await lanPost("/api/local-sync/init", { sessionCode: code, lessonId });
+        if (!data || !data.ok) return { ok: false, error: (data && data.error) || "lan_init_failed" };
+        applySessionSnapshot(data.session);
+        subscribeLan(code);
+        return { ok: true, sessionCode: code, mode: "lan-live" };
+      }
 
       if (engineMode === "local") {
         saveLocalAndBroadcast();
@@ -339,7 +498,13 @@
     },
 
     async resetResponses() {
+      await ensureReady();
       state.responses = {};
+      if (engineMode === "lan-live") {
+        const data = await lanPost("/api/local-sync/reset", { sessionCode: state.sessionCode });
+        notifyAll();
+        return data && data.ok ? { ok: true } : { ok: false, error: (data && data.error) || "lan_reset_failed" };
+      }
       if (engineMode === "local") {
         saveLocalAndBroadcast();
         return { ok: true };
@@ -353,11 +518,24 @@
     },
 
     async joinAsStudent(sessionCode, studentId, studentName = "") {
+      await ensureReady();
       const code = String(sessionCode || "").trim();
       const cleanId = String(studentId || "").trim();
       const cleanName = String(studentName || "").trim();
 
       if (!code || !cleanId) return { ok: false, reason: "missing_fields" };
+
+      if (engineMode === "lan-live") {
+        const data = await lanPost("/api/local-sync/join", {
+          sessionCode: code,
+          studentId: cleanId,
+          studentName: cleanName
+        });
+        if (!data || !data.ok) return data || { ok: false, reason: "unknown" };
+        applySessionSnapshot(data.session);
+        subscribeLan(code);
+        return { ok: true, student: data.student, session: state };
+      }
 
       if (engineMode === "local") {
         state = loadLocalState();
@@ -393,7 +571,18 @@
     },
 
     async submitResponse(student, activityId, payload, isCorrect = null) {
+      await ensureReady();
       if (state.isLocked) return { ok: false, reason: "locked" };
+
+      if (engineMode === "lan-live") {
+        return lanPost("/api/local-sync/submit", {
+          sessionCode: state.sessionCode,
+          student,
+          activityId,
+          payload,
+          isCorrect
+        });
+      }
 
       if (engineMode === "local") {
         const key = `${student.student_id}::${activityId}`;

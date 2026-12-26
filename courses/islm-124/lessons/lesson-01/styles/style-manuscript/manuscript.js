@@ -21,6 +21,27 @@
   const AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
   const toAr = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
 
+  // Liquid SVG icons faithfully ported from original app.js ICON map
+  const _liqGlass = (fill, extra = "") => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 10h36l-4 46a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".55"/><path d="M16.6 26h30.8l-2.6 30a2.5 2.5 0 0 1-2.5 2.3H21.7a2.5 2.5 0 0 1-2.5-2.3z" fill="${fill}"/>${extra}</svg>`;
+  const _liqBottle = (fill, cap = "#4056E3", extra = "") => `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="26" y="4" width="12" height="7" rx="2" fill="${cap}"/><path d="M24 11h16v6l5 6v33a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4V23l5-6z" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".55"/><path d="M21.5 30h21v26a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2z" fill="${fill}"/>${extra}</svg>`;
+  const LIQUID_ICONS = {
+    rain: `<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#B9C6F5"><circle cx="22" cy="24" r="10"/><circle cx="34" cy="18" r="13"/><circle cx="45" cy="25" r="9"/><rect x="14" y="24" width="40" height="11" rx="5.5"/></g><g stroke="#00AEDA" stroke-width="3" stroke-linecap="round"><line x1="22" y1="42" x2="19" y2="52"/><line x1="33" y1="42" x2="30" y2="54"/><line x1="44" y1="42" x2="41" y2="52"/></g></svg>`,
+    sea: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="46" cy="16" r="8" fill="#FFC94D"/><path d="M4 36q7-5 14 0t14 0 14 0 14 0v22H4z" fill="#1E7FD6"/><path d="M4 46q7-5 14 0t14 0 14 0 14 0" stroke="#9BE7FF" stroke-width="2.5" fill="none"/></svg>`,
+    tap: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 18h26a8 8 0 0 1 8 8v6h-8v-4H10z" fill="#7C86A8"/><rect x="18" y="10" width="10" height="8" rx="2" fill="#4056E3"/><path d="M40 38c0 0-5 7-5 10a5 5 0 0 0 10 0c0-3-5-10-5-10z" fill="#00AEDA"/></svg>`,
+    snow: `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#00AEDA" stroke-width="3.5" stroke-linecap="round"><line x1="32" y1="8" x2="32" y2="56"/><line x1="11" y1="20" x2="53" y2="44"/><line x1="11" y1="44" x2="53" y2="20"/><path d="M26 12l6 5 6-5M26 52l6-5 6 5" fill="none"/></g></svg>`,
+    zamzam: _liqBottle("#7FD8F2", "#0A8E6E"),
+    rose: _liqBottle("#F7A8C4", "#C2185B", `<circle cx="32" cy="43" r="6" fill="#C2185B"/>`),
+    sanitizer: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M28 4h14v4H34v6h-6z" fill="#4056E3"/><rect x="26" y="14" width="12" height="6" fill="#4056E3"/><rect x="18" y="20" width="28" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".55"/><rect x="20.5" y="30" width="23" height="27.5" rx="4" fill="#BDEBFF"/><path d="M28 42h8M32 38v8" stroke="#4056E3" stroke-width="3" stroke-linecap="round"/></svg>`,
+    juice: _liqGlass("#FFA726", `<circle cx="44" cy="14" r="8" fill="#FB8C00" stroke="#fff" stroke-width="2"/>`),
+    tea: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 24h36v14a16 16 0 0 1-16 16h-4a16 16 0 0 1-16-16z" fill="#9C5B2E"/><path d="M46 28h4a6 6 0 0 1 0 12h-5" fill="none" stroke="#9C5B2E" stroke-width="4"/><path d="M20 8q4 5 0 10M30 6q4 5 0 10" stroke="#B4B8DA" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+    vinegar: _liqBottle("#E8D9A0", "#8A6D1F"),
+    milk: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h24v8l6 10v34a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V22l6-10z" fill="#FFFFFF" stroke="#7C86A8" stroke-width="2.5"/><path d="M14 30h36v12H14z" fill="#4056E3"/></svg>`,
+    solvent: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="14" width="32" height="46" rx="5" fill="#E5E7F0" stroke="#7C86A8" stroke-width="2.5"/><rect x="26" y="6" width="12" height="8" rx="2" fill="#C2312F"/><path d="M24 34h16l-8 14z" fill="#FFB300" stroke="#8A4B0F" stroke-width="1.5"/></svg>`
+  };
+  LIQUID_ICONS.desal = LIQUID_ICONS.tap;
+  LIQUID_ICONS.alcohol = LIQUID_ICONS.sanitizer;
+  const renderLiquidIcon = (id) => LIQUID_ICONS[id] || "";
+
   function withDirTransition(dir, fn) {
     if (typeof document.startViewTransition === "function") {
       try {
@@ -62,18 +83,31 @@
     return attr === "taibah" ? "taibah" : "heritage";
   }
 
+  function isLocalModeUrl() {
+    try {
+      return typeof location !== "undefined" && location.search && new URLSearchParams(location.search).get("mode") === "local";
+    } catch { return false; }
+  }
+
   function syncPaletteLinks(pal) {
     const palBtn = document.getElementById("btnPalette");
     if (palBtn) {
       palBtn.textContent = pal === "taibah" ? "تراثي" : "ألوان طيبة";
       palBtn.setAttribute("aria-pressed", String(pal === "taibah"));
     }
+    const modeSuffix = isLocalModeUrl() ? "&mode=local" : "";
+    const palSuffix = pal === "taibah" ? "&palette=taibah" : "";
     const prevStudent = document.getElementById("btnPreviewStudent");
-    if (prevStudent) prevStudent.setAttribute("href", pal === "taibah" ? "./student.html?demo=1&palette=taibah" : "./student.html?demo=1");
+    if (prevStudent) prevStudent.setAttribute("href", `./student.html?demo=1${palSuffix}${modeSuffix}`);
     const navPresenter = document.getElementById("btnNavPresenter");
-    if (navPresenter) navPresenter.setAttribute("href", pal === "taibah" ? "./presenter.html?palette=taibah" : "./presenter.html");
+    if (navPresenter) {
+      const pq = [];
+      if (pal === "taibah") pq.push("palette=taibah");
+      if (isLocalModeUrl()) pq.push("mode=local");
+      navPresenter.setAttribute("href", `./presenter.html${pq.length ? `?${pq.join("&")}` : ""}`);
+    }
     const navStudent = document.getElementById("btnNavStudent");
-    if (navStudent) navStudent.setAttribute("href", pal === "taibah" ? "./student.html?demo=1&palette=taibah" : "./student.html?demo=1");
+    if (navStudent) navStudent.setAttribute("href", `./student.html?demo=1${palSuffix}${modeSuffix}`);
   }
 
   function applyPalette(pal, persist = true) {
@@ -181,9 +215,61 @@
           `<div class="gloss-item tone-${esc(pt.tone || "royal")}"><span class="gloss-item-lbl">${esc(pt.label)}</span><div>${esc(pt.text)}</div></div>`
         ).join("")}</div>`
       : "";
-    const ex = n.example ? `<div class="gloss-example"><strong>مثال وتطبيق:</strong> ${esc(n.example)}</div>` : "";
+    const exLabel = n.exampleLabel || "مثال وتطبيق";
+    const ex = n.example ? `<div class="gloss-example"><strong>${esc(exLabel)}:</strong> ${esc(n.example)}</div>` : "";
     const src = n.source ? `<div class="gloss-src">المصدر المعتمد: ${esc(n.source)}</div>` : "";
     return `${lead}${pts}${ex}${src}`;
+  }
+
+  // Student-facing pedagogical goals (preserves official CLO codes without raw academic phrasing)
+  function renderStudentOutcomes(clos, introLine, compact = false) {
+    const list = Array.isArray(clos) ? clos : [];
+    const knowledge = list.filter((c) => c.domain === "المعرفة والفهم");
+    const skills = list.filter((c) => c.domain === "المهارات");
+    const others = list.filter((c) => c.domain !== "المعرفة والفهم" && c.domain !== "المهارات");
+    const renderRows = (items) => items.map((c) => `
+      <div class="cover-clo-row">
+        <span class="cover-clo-code tabular">${esc(c.code)}</span>
+        <span class="cover-clo-body">${c.studentLabel ? `<strong>${esc(c.studentLabel)}:</strong> ` : ""}${esc(c.studentText || c.text)}</span>
+      </div>`).join("");
+
+    return `
+      <div class="ms-outcomes-box ${compact ? "is-compact" : ""}">
+        <div class="ms-outcomes-head">ماذا ستتقن بنهاية هذا الدرس؟</div>
+        <p class="ms-outcomes-lead">${esc(introLine || "يُتوقع منك عند نهاية هذا الدرس أن تكون قادراً على تحقيق ما يلي:")}</p>
+        ${knowledge.length ? `<div class="ms-outcomes-group-lbl">أولاً: المعارف والمفاهيم</div><div class="cover-clo-list">${renderRows(knowledge)}</div>` : ""}
+        ${skills.length ? `<div class="ms-outcomes-group-lbl">ثانياً: المهارات التطبيقية</div><div class="cover-clo-list">${renderRows(skills)}</div>` : ""}
+        ${others.length ? `<div class="ms-outcomes-group-lbl">أهداف إضافية</div><div class="cover-clo-list">${renderRows(others)}</div>` : ""}
+      </div>`;
+  }
+
+  function renderIntroPillarsMarkup(intro) {
+    if (!intro) return "";
+    return `
+      <div class="ms-intro-tag">${esc(intro.tag || "")}</div>
+      <div class="ms-pillars-grid">
+        ${(intro.pillars || []).map((pl) => `
+          <div class="ms-pillar-card">
+            <h4>${esc(pl.title)}</h4>
+            <p>${esc(pl.body)}</p>
+          </div>`).join("")}
+      </div>
+      ${intro.ref ? `<div class="ms-intro-ref">${esc(intro.ref)}</div>` : ""}`;
+  }
+
+  function renderIntroTermsMarkup(intro) {
+    if (!intro) return "";
+    return `
+      <div class="ms-intro-tag">${esc(intro.tag || "")}</div>
+      ${intro.purityDef ? `<div class="ms-intro-def"><strong>تعريف الطهارة:</strong> ${esc(intro.purityDef)}</div>` : ""}
+      <div class="ms-terms-list">
+        ${(intro.terms || []).map((t) => `
+          <div class="ms-term-row">
+            <strong>${esc(t.term)}</strong>
+            <span>${esc(t.def)}</span>
+          </div>`).join("")}
+      </div>
+      ${intro.ref ? `<div class="ms-intro-ref">${esc(intro.ref)}</div>` : ""}`;
   }
 
   // Verbatim Matn + Sharh with Analytical Lens & Dotted Gloss Triggers
@@ -294,7 +380,7 @@
      ======================================================================== */
   if (pageType === "presenter") {
     const FOLIOS = [
-      { id: "folio-0", station: 0 }, // الغلاف + نواتج التعلم + renderPurityTree
+      { id: "folio-0", station: 0 }, // الغلاف + أهداف الطالب + التمهيد + renderPuritySimulator/renderPurityTree
       { id: "folio-1", station: 1 }, // التهيئة القبلية
       { id: "folio-2", station: 2 }, // م١ + renderSourcesAndWater
       { id: "folio-3", station: 2 }, // م٢ + renderAsmaQiyas
@@ -307,9 +393,9 @@
 
     let activeFolio = 0;
     let activeLens = "all";
+    let f0Tab = "overview"; // "overview" | "ibadah" | "terms"
     let f5Mid = "3";
     let f7Mode = "8"; // "8","9","10","11","12","cases"
-    let activeQuizIdx = 0;
     let spotlightOn = false;
 
     // Remember left-rail active tab per folio ("visual" | "gloss")
@@ -317,9 +403,23 @@
 
     function getJoinUrl(code) {
       const base = new URL("./student.html", window.location.href);
+      const lanOrigin = (typeof FiqhCore !== "undefined" && typeof FiqhCore.getLanOrigin === "function")
+        ? FiqhCore.getLanOrigin()
+        : null;
+      if (lanOrigin && (base.hostname === "127.0.0.1" || base.hostname === "localhost" || base.hostname === "::1")) {
+        try {
+          const lanBase = new URL(lanOrigin);
+          base.protocol = lanBase.protocol;
+          base.hostname = lanBase.hostname;
+          base.port = lanBase.port;
+        } catch {}
+      }
       base.searchParams.set("code", code);
       if (getCurrentPalette() === "taibah") {
         base.searchParams.set("palette", "taibah");
+      }
+      if (isLocalModeUrl()) {
+        base.searchParams.set("mode", "local");
       }
       return base.toString();
     }
@@ -390,13 +490,15 @@
               <strong>هامش التحقيق (م${esc(DATA.text.masail[opts.mid].num)})</strong>
               <span class="ms-stamp">اضغط عبارة منقّطة</span>
             </div>
-            <p style="font-size:0.84rem;color:var(--ink-soft);line-height:1.65;margin-bottom:0.65rem">اختر أي لفظ منقّط في شرح العدة بالعمود الأيمن ليتحوّل هذا العمود تلقائياً إلى تحقيقه اللغوي والأصولي ومثاله المعاصر.</p>
-            ${sum && sum.enrich ? `
-              <details class="ms-acc" open>
-                <summary>إثراء مقارن: ${esc(sum.enrichTitle || "فائدة")}</summary>
-                <div class="ms-acc-body">${esc(sum.enrich)}</div>
-              </details>` : ""}
+            <p style="font-size:0.84rem;color:var(--ink-soft);line-height:1.65;margin-bottom:0.65rem">اختر أي لفظ منقّط في شرح العدة بالعمود الأيمن ليتحوّل هذا العمود تلقائياً إلى تحقيقه اللغوي والأصولي وفائدته الموثّقة.</p>
           </div>
+          ${sum && sum.enrich ? `
+            <div class="ms-rail-enrich" id="${railId}EnrichBox">
+              <details class="ms-acc" open>
+                <summary>إثراء مقارن: ${esc(sum.enrichTitle || "فائدة فقهية")}</summary>
+                <div class="ms-acc-body">${esc(sum.enrich)}</div>
+              </details>
+            </div>` : ""}
         </div>
         <div class="rail-panel ${mode === "visual" ? "is-active" : ""}" data-rail-panel="visual">
           ${buildPlateMarkup(opts.plateNum, opts.plateTitle, hostId)}
@@ -449,7 +551,11 @@
     function renderMasalaSpread(railKey, leafId, railId, mid, plateOpts) {
       const leaf = document.getElementById(leafId);
       if (!leaf) return;
-      leaf.innerHTML = `${renderSharhMarkup(mid, activeLens)}${renderLedgerSummary(mid)}`;
+      const sum = DATA.masalaSummaries[mid];
+      const enrichChip = sum && sum.enrich
+        ? `<button type="button" class="ms-enrich-chip" data-open-enrich="${esc(railId)}"><span>✦ إثراء مقارن: ${esc(sum.enrichTitle || "فائدة فقهية")}</span><span>عرض في الهامش ←</span></button>`
+        : "";
+      leaf.innerHTML = `${renderSharhMarkup(mid, activeLens)}${renderLedgerSummary(mid)}${enrichChip}`;
       renderToggleableRail(railKey, railId, {
         mid,
         visualTabLabel: plateOpts.tabLabel,
@@ -458,6 +564,25 @@
         visualMethod: plateOpts.method,
         visualOpts: plateOpts.opts
       });
+      const chipBtn = leaf.querySelector("[data-open-enrich]");
+      if (chipBtn) {
+        chipBtn.addEventListener("click", () => {
+          setRailTab(railKey, railId, "gloss");
+          const eBox = document.getElementById(`${railId}EnrichBox`);
+          if (eBox) {
+            const det = eBox.querySelector("details");
+            if (det) det.open = true;
+            if (eBox.classList) {
+              eBox.classList.add("is-flash");
+              clearTimeout(eBox._flashT);
+              eBox._flashT = setTimeout(() => eBox.classList.remove("is-flash"), 1400);
+            }
+            if (typeof eBox.scrollIntoView === "function") {
+              eBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }
+        });
+      }
       bindGlossAndLens(
         leaf,
         (note) => showNoteInRail(railKey, railId, note),
@@ -550,8 +675,13 @@
           <div class="ms-hairline-grid">
             ${DATA.warmup.map((w) => `
               <div class="ms-hairline-cell ${showAns ? (w.ok ? "is-ok" : "is-bad") : ""}">
-                <strong>${esc(w.lbl)} ${showAns ? (w.ok ? "✓" : "✗") : ""}</strong>
-                <div style="font-size:0.74rem;color:var(--ink-soft)">${showAns ? esc(w.why) : "بانتظار إجابات الطلاب…"}</div>
+                <div class="ms-liq-cell-head">
+                  <span class="ms-liq-icon">${renderLiquidIcon(w.id)}</span>
+                  <div class="ms-liq-cell-copy">
+                    <strong>${esc(w.lbl)} ${showAns ? (w.ok ? "✓" : "✗") : ""}</strong>
+                    <div class="ms-liq-cell-sub">${showAns ? esc(w.why) : "بانتظار إجابات الطلاب…"}</div>
+                  </div>
+                </div>
               </div>`).join("")}
           </div>`;
 
@@ -598,8 +728,13 @@
           <div class="ms-hairline-grid cols-2">
             ${DATA.labLiquids.map((l) => `
               <div class="ms-hairline-cell ${showAns ? (l.water ? "is-ok" : "is-bad") : ""}">
-                <strong>${esc(l.lbl)}</strong>
-                <div style="font-size:0.76rem;color:var(--ink-soft)">${showAns ? (l.water ? "✓ ماء طهور (يرفع الحدث ويزيل النجس)" : "✗ مائع غير الماء (لا يرفع ولا يزيل)") : "بانتظار تصويت المحورين…"}</div>
+                <div class="ms-liq-cell-head">
+                  <span class="ms-liq-icon is-sm">${renderLiquidIcon(l.id)}</span>
+                  <div class="ms-liq-cell-copy">
+                    <strong>${esc(l.lbl)}</strong>
+                    <div class="ms-liq-cell-sub">${showAns ? (l.water ? "✓ ماء طهور (يرفع الحدث ويزيل النجس)" : "✗ مائع غير الماء (لا يرفع ولا يزيل)") : "بانتظار تصويت المحورين…"}</div>
+                  </div>
+                </div>
               </div>`).join("")}
           </div>`;
 
@@ -789,9 +924,9 @@
             <div class="ms-honor-box">
               <strong style="font-size:0.82rem;color:var(--emerald)">لوحة المتميزين (١٠٠٪ في التقويم الختامي)</strong>
               <div class="ms-honor-list">
-                ${honors.length
+                ${showAns && honors.length
                   ? honors.map((h) => `<span class="ms-stamp live">${esc(h.name)}</span>`).join("")
-                  : `<span style="font-size:0.76rem;color:var(--ink-soft)">تُحدَّث تلقائياً بعد إتمام الأسئلة العشرة وكشف الصواب.</span>`}
+                  : `<span style="font-size:0.76rem;color:var(--ink-soft)">تُكشَف تلقائياً بعد إتمام الأسئلة العشرة وضغط «قفل الإجابات وكشف الصواب».</span>`}
               </div>
             </div>
           </div>`;
@@ -855,43 +990,73 @@
       }
     }
 
-    // Folio 0: Heritage Cover + CLOs + Plate 1 (renderPurityTree)
-    const f0 = document.getElementById("msFolio0Body");
-    if (f0) {
-      f0.innerHTML = `
-        <div class="book-leaf cover-leaf">
-          <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
-            <span class="ms-stamp"><bdi dir="ltr">ISLM 124</bdi></span>
-            <span class="ms-stamp">${esc(DATA.syllabus.hours)}</span>
-          </div>
-          <h3 class="cover-title">${esc(DATA.title)}</h3>
-          <p class="cover-subtitle">${esc(DATA.text.source)}</p>
-          <div class="cover-clo-list">
-            ${DATA.syllabus.clos.map((c) => `
-              <div class="cover-clo-row">
-                <span class="cover-clo-code">${esc(c.code)}</span>
-                <span>${esc(c.text)}</span>
-              </div>`).join("")}
-          </div>
-          <div class="cover-rule-note"><strong>قواعد الباب:</strong> الأصل في العبادات التوقيف، والنية شرط لرفع الحدث لا لإزالة النجاسة، واليقين لا يزول بالشك.</div>
-        </div>
+    // Folio 0: 3-tab Cover + Student-Facing Goals + Full Ibadah/Niyyah Intro + Key Terms & Purity Tree
+    function syncF0View() {
+      const f0 = document.getElementById("msFolio0Body");
+      if (!f0) return;
+      document.querySelectorAll("[data-f0tab]").forEach((btn) => {
+        btn.setAttribute("aria-selected", String(btn.dataset.f0tab === f0Tab));
+      });
+
+      const isTerms = f0Tab === "terms";
+      const plateMeta = isTerms
+        ? { num: "لوحة ١ب", title: "خريطة أقسام الطهارة الشرعية", method: "renderPurityTree" }
+        : { num: "لوحة ١", title: "الدائرة المنطقية لأثر النية في الحدث والخبث", method: "renderPuritySimulator" };
+
+      let leafInner = "";
+      if (f0Tab === "ibadah") {
+        leafInner = `
+          <div class="book-leaf cover-leaf is-intro-tab">
+            <h3 class="cover-title is-sub">١. مفهوم العبادة والنية والقواعد الحاكمة</h3>
+            ${renderIntroPillarsMarkup(DATA.intro)}
+          </div>`;
+      } else if (f0Tab === "terms") {
+        leafInner = `
+          <div class="book-leaf cover-leaf is-intro-tab">
+            <h3 class="cover-title is-sub">٢. الطهارة ومفاتيح المصطلحات</h3>
+            ${renderIntroTermsMarkup(DATA.intro)}
+          </div>`;
+      } else {
+        leafInner = `
+          <div class="book-leaf cover-leaf">
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center">
+              <span class="ms-stamp"><bdi dir="ltr">ISLM 124</bdi></span>
+              <span class="ms-stamp">${esc(DATA.syllabus.hours)}</span>
+              <span class="ms-stamp">التوصيف المعتمد</span>
+            </div>
+            <h3 class="cover-title">${esc(DATA.title)}</h3>
+            <p class="cover-subtitle">${esc(DATA.text.source)}</p>
+            ${renderStudentOutcomes(DATA.syllabus.clos, DATA.syllabus.studentIntro, true)}
+            <div class="cover-rule-note"><strong>للمتابعة التمهيدية:</strong> اختر تبويب <strong>«٢. العبادة والنية والقواعد»</strong> ثم <strong>«٣. الطهارة ومفاتيح المصطلحات»</strong> في أعلى الورقة لاستعراض كامل التمهيد المنهجي قبل المتن.</div>
+          </div>`;
+      }
+
+      f0.innerHTML = `${leafInner}
         <aside class="marginalia-rail" style="padding:0.55rem">
-          ${buildPlateMarkup("لوحة ١", "الدائرة المنطقية للطهارة والحدث والنية", "msF0SvgHost", "msF0ZoomBtn")}
+          ${buildPlateMarkup(plateMeta.num, plateMeta.title, "msF0SvgHost", "msF0ZoomBtn")}
         </aside>`;
-      mountVisual(document.getElementById("msF0SvgHost"), "renderPuritySimulator", "الدائرة المنطقية للطهارة والحدث والنية");
+
+      mountVisual(document.getElementById("msF0SvgHost"), plateMeta.method, plateMeta.title);
       const f0z = document.getElementById("msF0ZoomBtn");
       if (f0z) {
         f0z.addEventListener("click", () => {
-          openVisualZoom("الدائرة المنطقية للطهارة والحدث والنية", "renderPuritySimulator");
+          openVisualZoom(plateMeta.title, plateMeta.method);
         });
       }
     }
+    syncF0View();
+    document.querySelectorAll("[data-f0tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        f0Tab = btn.dataset.f0tab;
+        syncF0View();
+      });
+    });
 
-    // Folio 2: م١ + renderHydroCycle
+    // Folio 2: م١ + renderHydroCycle (مصادر الماء الطهور السبعة في النصوص الشرعية)
     renderMasalaSpread("f2", "msF2Leaf", "msF2Rail", "1", {
-      tabLabel: "دورة المياه السبعة",
+      tabLabel: "مصادر الماء السبعة",
       plateNum: "لوحة ٢",
-      plateTitle: "دورة المياه الهيدرولوجية والمصادر السبعة",
+      plateTitle: "مصادر الماء الطهور السبعة في النصوص الشرعية",
       method: "renderHydroCycle"
     });
 
@@ -1002,8 +1167,10 @@
       window.addEventListener("keydown", (e) => {
         const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
         if (tag === "input" || tag === "textarea" || tag === "select") return;
-        const dlgOpen = document.getElementById("broadcastDialog");
-        if (dlgOpen && dlgOpen.open) return;
+        const bDlg = document.getElementById("broadcastDialog");
+        const zDlg = document.getElementById("visualZoomDialog");
+        const aDlg = document.getElementById("authDialog");
+        if ((bDlg && bDlg.open) || (zDlg && zDlg.open) || (aDlg && aDlg.open)) return;
 
         if (e.key === "ArrowLeft") {
           e.preventDefault();
@@ -1063,9 +1230,9 @@
         ? new URLSearchParams(window.location.search).get("code")
         : "";
       const code = String(explicitCode || urlCode || (FiqhCore.getState && FiqhCore.getState().sessionCode) || "4829").trim();
-      const mode = typeof FiqhCore.getMode === "function" ? FiqhCore.getMode() : "local";
       try {
         const res = (await FiqhCore.initInstructorSession(code, "lesson-01")) || { ok: true };
+        const mode = (res && res.mode) || (typeof FiqhCore.getMode === "function" ? FiqhCore.getMode() : "local");
         if (!res.ok && res.reason === "auth_required") {
           authRequiredFlag = true;
           updateLiveStatusUI("needs-auth", "يلزم تسجيل دخول الأستاذ لتفعيل البث الحي", true);
@@ -1081,11 +1248,12 @@
           return;
         }
         authRequiredFlag = false;
-        updateLiveStatusUI(
-          mode === "supabase" ? "connected" : "local",
-          mode === "supabase" ? `تزامن حي متصل (Supabase · قاعة ${code})` : `وضع المحاكاة المحلي (قاعة ${code})`,
-          false
-        );
+        const statusMsg = mode === "lan-live"
+          ? `بث حي محلي متصل (شبكة Wi-Fi · قاعة ${code} — جاهز لمسح الباركود من الجوال)`
+          : mode === "supabase"
+            ? `تزامن حي متصل (Supabase · قاعة ${code})`
+            : `وضع المحاكاة المحلي (قاعة ${code} — نفس المتصفح فقط)`;
+        updateLiveStatusUI(mode === "local" ? "local" : "connected", statusMsg, false);
         renderQR(code);
         if (typeof FiqhCore.getState === "function") renderLiveDynamicPanels(FiqhCore.getState());
       } catch (err) {
@@ -1328,7 +1496,7 @@
               ${DATA.warmup.map((w) => {
                 const sel = warmDraft.has(w.id);
                 const cls = reveal ? (w.ok ? "ok" : (sel ? "bad" : "")) : (sel ? "sel" : "");
-                return `<button type="button" class="ms-pick-btn ${cls}" data-wid="${esc(w.id)}" ${locked ? "disabled" : ""}>${esc(w.lbl)}${reveal ? (w.ok ? " ✓" : sel ? " ✗" : "") : ""}</button>`;
+                return `<button type="button" class="ms-pick-btn ${cls}" data-wid="${esc(w.id)}" ${locked ? "disabled" : ""}><span class="ms-pick-icon">${renderLiquidIcon(w.id)}</span><span class="ms-pick-lbl">${esc(w.lbl)}${reveal ? (w.ok ? " ✓" : sel ? " ✗" : "") : ""}</span></button>`;
               }).join("")}
             </div>
             <button type="button" class="ms-btn emerald" id="btnSendWarm" style="width:100%;min-height:44px" ${locked ? "disabled" : ""}>إرسال اختياري للأستاذ</button>
@@ -1343,7 +1511,7 @@
               const exp = l.water ? "yes" : "no";
               return `
                 <div class="ms-lab-row">
-                  <strong style="font-family:var(--f-matn);font-size:1.05rem">${esc(l.lbl)}</strong>
+                  <div class="ms-liq-cell-head" style="margin-bottom:0.3rem"><span class="ms-liq-icon is-sm">${renderLiquidIcon(l.id)}</span><strong style="font-family:var(--f-matn);font-size:1.05rem">${esc(l.lbl)}</strong></div>
                   <div class="ms-lab-axis">
                     <span>رفع الحدث:</span>
                     <div style="display:flex;gap:0.3rem">
@@ -1383,7 +1551,7 @@
           : "";
         html += DATA.quiz.map((q, qi) => `
           <div class="ms-panel">
-            <div style="font-size:0.72rem;color:var(--copper-strong);font-weight:700;margin-bottom:0.2rem">ناتج: ${esc(q.lo)}</div>
+            <div style="font-size:0.72rem;color:var(--copper-strong);font-weight:700;margin-bottom:0.2rem">هدف ${esc(q.lo)}</div>
             <h2>س${toAr(qi + 1)}: ${esc(q.q)}</h2>
             ${q.o.map((opt, oi) => {
               const isPicked = quizDraft[q.id] === oi;
@@ -1515,16 +1683,20 @@
 
     // Map live StudioVisuals simulators directly beside their masail in study.html
     const MASALAH_PLATES = {
-      "1": { num: "لوحة ٢", title: "دورة المياه الهيدرولوجية والمصادر السبعة", method: "renderHydroCycle", hostId: "msStudySvg2" },
+      "1": { num: "لوحة ٢", title: "مصادر الماء الطهور السبعة في النصوص الشرعية", method: "renderHydroCycle", hostId: "msStudySvg2" },
       "2": { num: "لوحة ٣", title: "حديث أسماء وأركان القياس على التراب", method: "renderProofCircuit", hostId: "msStudySvg3" },
       "3": { num: "لوحة ٤", title: "محاكي خزان القلتين الحيّ (٥–٥٠٠ لتر)", method: "renderLiveQullataynTank", opts: { liters: 220, flow: "still", impurity: "none" }, hostId: "msStudySvg4" },
       "7": { num: "لوحة ٥", title: "مختبر مزج الأواني وسوالب الطهورية", method: "renderLiveVesselLab", opts: { substance: "tea" }, hostId: "msStudySvg5" },
       "8": { num: "لوحة ٦", title: "محرك الشك والاشتباه وحاسبة الثياب", method: "renderDoubtGarmentEngine", opts: { initialMode: "m12" }, hostId: "msStudySvg6" }
     };
 
-    function showStickyGloss(n) {
+    function showStickyGloss(n, mid) {
       const box = document.getElementById("msStickyGloss");
       if (!box) return;
+      const sum = mid && DATA.masalaSummaries ? DATA.masalaSummaries[mid] : null;
+      const enrichHtml = sum && sum.enrich
+        ? `<div class="ms-rail-enrich"><details class="ms-acc" open><summary>إثراء مقارن: ${esc(sum.enrichTitle || "فائدة فقهية")}</summary><div class="ms-acc-body">${esc(sum.enrich)}</div></details></div>`
+        : "";
       box.innerHTML = `
         <div class="gloss-head">
           <strong>${esc(n.title)}</strong>
@@ -1533,7 +1705,8 @@
             <button type="button" class="ms-btn ms-sticky-close-mobile" id="btnCloseMobileGloss">إغلاق</button>
           </div>
         </div>
-        ${renderRichGlossBody(n)}`;
+        ${renderRichGlossBody(n)}
+        ${enrichHtml}`;
       box.classList.add("is-mobile-open");
       const closeBtn = document.getElementById("btnCloseMobileGloss");
       if (closeBtn) closeBtn.addEventListener("click", () => box.classList.remove("is-mobile-open"));
@@ -1584,17 +1757,14 @@
           </div>
           <h1>${esc(DATA.title)}</h1>
           <p class="ms-study-lead">${esc(DATA.text.source)}</p>
-          ${buildPlateMarkup("لوحة ١", "الدائرة المنطقية للطهارة والحدث والنية", "msStudySvg1", "msStudyZoom1")}
+          ${renderStudentOutcomes(DATA.syllabus.clos, DATA.syllabus.studentIntro, false)}
           <details class="ms-acc" open style="margin-top:0.9rem">
-            <summary>نواتج التعلم المستهدفة (${toAr(DATA.syllabus.clos.length)})</summary>
+            <summary>التمهيد المنهجي: العبادة والنية والقواعد الحاكمة ومفاتيح المصطلحات</summary>
             <div class="ms-acc-body">
-              <div class="ms-clo-grid">
-                ${DATA.syllabus.clos.map((c) => `
-                  <div class="ms-clo-item">
-                    <strong>${esc(c.code)} — ${esc(c.domain)}</strong>
-                    ${esc(c.text)}
-                  </div>`).join("")}
-              </div>
+              ${renderIntroPillarsMarkup(DATA.intro)}
+              <div style="margin-top:0.95rem">${buildPlateMarkup("لوحة ١", "الدائرة المنطقية لأثر النية في الحدث والخبث", "msStudySvg1", "msStudyZoom1")}</div>
+              <div style="margin-top:0.95rem">${renderIntroTermsMarkup(DATA.intro)}</div>
+              <div style="margin-top:0.95rem">${buildPlateMarkup("لوحة ١ب", "خريطة أقسام الطهارة الشرعية", "msStudySvgTree", "msStudyZoomTree")}</div>
             </div>
           </details>
         </section>
@@ -1637,10 +1807,13 @@
         <section class="ms-folio-section" id="ms-cases"></section>
         <section class="ms-folio-section" id="ms-quiz"></section>`;
 
-      // Mount all 6 live StudioVisuals simulators ONCE (no jitter when answering self-tests!)
-      mountVisual(document.getElementById("msStudySvg1"), "renderPuritySimulator", "الدائرة المنطقية للطهارة والحدث والنية");
+      // Mount all live StudioVisuals simulators ONCE (no jitter when answering self-tests!)
+      mountVisual(document.getElementById("msStudySvg1"), "renderPuritySimulator", "الدائرة المنطقية لأثر النية في الحدث والخبث");
       const sz1 = document.getElementById("msStudyZoom1");
-      if (sz1) sz1.addEventListener("click", () => openVisualZoom("الدائرة المنطقية للطهارة والحدث والنية", "renderPuritySimulator"));
+      if (sz1) sz1.addEventListener("click", () => openVisualZoom("الدائرة المنطقية لأثر النية في الحدث والخبث", "renderPuritySimulator"));
+      mountVisual(document.getElementById("msStudySvgTree"), "renderPurityTree", "خريطة أقسام الطهارة الشرعية");
+      const szt = document.getElementById("msStudyZoomTree");
+      if (szt) szt.addEventListener("click", () => openVisualZoom("خريطة أقسام الطهارة الشرعية", "renderPurityTree"));
       Object.values(MASALAH_PLATES).forEach((p) => {
         mountVisual(document.getElementById(p.hostId), p.method, p.title, p.opts);
         const zb = document.getElementById(`${p.hostId}Zoom`);
@@ -1652,7 +1825,7 @@
       if (masailSection) {
         bindGlossAndLens(
           masailSection,
-          (n) => showStickyGloss(n),
+          (n, mid) => showStickyGloss(n, mid),
           (nextLens) => {
             st.lens = nextLens;
             save();
@@ -1678,10 +1851,10 @@
           <div class="ms-picks">${DATA.warmup.map((w) => {
             const sel = wSet.has(w.id);
             const cls = st.warmChk ? (w.ok ? "ok" : (sel ? "bad" : "")) : (sel ? "sel" : "");
-            return `<button type="button" class="ms-pick-btn ${cls}" data-wid="${esc(w.id)}">${esc(w.lbl)}${st.warmChk ? (w.ok ? " ✓" : sel ? " ✗" : "") : ""}</button>`;
+            return `<button type="button" class="ms-pick-btn ${cls}" data-wid="${esc(w.id)}"><span class="ms-pick-icon">${renderLiquidIcon(w.id)}</span><span class="ms-pick-lbl">${esc(w.lbl)}${st.warmChk ? (w.ok ? " ✓" : sel ? " ✗" : "") : ""}</span></button>`;
           }).join("")}</div>
           <button type="button" class="ms-btn emerald" id="btnChkWarm">${st.warmChk ? "إخفاء التحليل" : "تحقّق من التهيئة"} (${toAr(wOk)}/${toAr(DATA.warmup.length)})</button>
-          ${st.warmChk ? `<div class="ms-hairline-grid" style="margin-top:0.85rem">${DATA.warmup.map((w) => `<div class="ms-hairline-cell ${w.ok ? "is-ok" : "is-bad"}"><strong>${esc(w.lbl)}</strong><div style="font-size:0.76rem;color:var(--ink-soft)">${esc(w.why)}</div></div>`).join("")}</div>` : ""}`;
+          ${st.warmChk ? `<div class="ms-hairline-grid" style="margin-top:0.85rem">${DATA.warmup.map((w) => `<div class="ms-hairline-cell ${w.ok ? "is-ok" : "is-bad"}"><div class="ms-liq-cell-head"><span class="ms-liq-icon is-sm">${renderLiquidIcon(w.id)}</span><div class="ms-liq-cell-copy"><strong>${esc(w.lbl)}</strong><div class="ms-liq-cell-sub">${esc(w.why)}</div></div></div></div>`).join("")}</div>` : ""}`;
 
         warmEl.querySelectorAll("[data-wid]").forEach((b) => {
           b.addEventListener("click", () => {
@@ -1710,7 +1883,7 @@
               const e = st.lab[l.id] || {};
               return `
                 <div class="ms-hairline-cell ${st.labChk ? (l.water ? "is-ok" : "is-bad") : ""}">
-                  <strong>${esc(l.lbl)}</strong>
+                  <div class="ms-liq-cell-head" style="margin-bottom:0.25rem"><span class="ms-liq-icon is-sm">${renderLiquidIcon(l.id)}</span><strong>${esc(l.lbl)}</strong></div>
                   <div class="ms-lab-axis"><span>رفع الحدث:</span><span style="display:flex;gap:0.25rem">
                     <button type="button" class="ms-btn ${e.hadath === "yes" ? "emerald" : ""}" data-lid="${esc(l.id)}" data-ax="hadath" data-val="yes">يرفع</button>
                     <button type="button" class="ms-btn ${e.hadath === "no" ? "burgundy" : ""}" data-lid="${esc(l.id)}" data-ax="hadath" data-val="no">لا</button>
@@ -1785,10 +1958,10 @@
         const cloRows = Object.values(cloMap);
 
         quizEl.innerHTML = `
-          <h2>التقويم الختامي وتقرير النتيجة الشامل المرتبط بنواتج التعلم</h2>
+          <h2>التقويم الختامي وتقرير إتقانك لأهداف الدرس</h2>
           ${DATA.quiz.map((q, qi) => `
             <div class="ms-case-item">
-              <div style="font-size:0.72rem;color:var(--copper-strong);font-weight:700;margin-bottom:0.2rem">س${toAr(qi + 1)} · ناتج: ${esc(q.lo)}</div>
+              <div style="font-size:0.72rem;color:var(--copper-strong);font-weight:700;margin-bottom:0.2rem">س${toAr(qi + 1)} · هدف ${esc(q.lo)}</div>
               <div class="ms-case-title">${esc(q.q)}</div>
               ${q.o.map((opt, oi) => `<button type="button" class="ms-opt ${st.quizChk ? (oi === q.a ? "ok" : (st.quiz[q.id] === oi ? "bad" : "")) : (st.quiz[q.id] === oi ? "sel" : "")}" data-qid="${esc(q.id)}" data-oi="${oi}">${esc(opt)}</button>`).join("")}
               ${st.quizChk ? `<div class="gloss-example" style="margin-top:0.4rem"><strong>التعليل:</strong> ${esc(q.f)}</div>` : ""}
@@ -1809,9 +1982,9 @@
               <tr class="is-total"><td>المجموع الشامل</td><td class="tabular">${toAr(grandOk)} / ${toAr(grandTot)}</td><td class="tabular">${toAr(grandPct)}٪</td></tr>
             </tbody>
           </table>
-          <table class="ms-report-table" style="margin-top:0.75rem" aria-label="تقرير نواتج التعلم في التقويم الختامي">
+          <table class="ms-report-table" style="margin-top:0.75rem" aria-label="تقرير إتقان أهداف الدرس في التقويم الختامي">
             <thead>
-              <tr><th>ناتج التعلم (CLO)</th><th>الإتقان في الاختبار</th><th>النسبة</th></tr>
+              <tr><th>الهدف (رمز الناتج)</th><th>الإتقان في الاختبار</th><th>النسبة</th></tr>
             </thead>
             <tbody>
               ${cloRows.map((r) => `<tr><td>${esc(r.lo)}</td><td class="tabular">${toAr(r.ok)} / ${toAr(r.total)}</td><td class="tabular">${toAr(Math.round((r.ok / Math.max(1, r.total)) * 100))}٪</td></tr>`).join("")}

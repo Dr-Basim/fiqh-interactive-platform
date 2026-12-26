@@ -1296,8 +1296,243 @@ body[data-page="presenter"] {
   padding: 0.45rem 0.75rem;
   border-inline-start: 2px solid var(--copper);
   background: var(--copper-bg);
-  font-size: 0.8rem;
+  font-size: 0.79rem;
+  line-height: 1.5;
   color: var(--ink);
+}
+
+.cover-leaf.is-intro-tab {
+  justify-content: flex-start;
+  gap: 0.6rem;
+  padding: 0.95rem 1.2rem;
+  overflow-y: auto;
+}
+
+.cover-title.is-sub {
+  font-size: clamp(1.18rem, 1.65vw, 1.48rem);
+  margin: 0;
+}
+
+/* Student-facing Outcomes Box (replaces raw academic CLO block) */
+.ms-outcomes-box {
+  border-top: 1.5px solid var(--emerald);
+  padding-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ms-outcomes-head {
+  font-family: var(--f-matn);
+  font-size: 1.16rem;
+  font-weight: 700;
+  color: var(--emerald);
+  line-height: 1.25;
+}
+
+.ms-outcomes-lead {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.ms-outcomes-group-lbl {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--copper-strong);
+  margin-top: 0.2rem;
+  padding-bottom: 0.12rem;
+  border-bottom: 1px dashed var(--line);
+}
+
+.ms-outcomes-box .cover-clo-list {
+  border-top: 0;
+  margin-top: 0;
+}
+
+.ms-outcomes-box.is-compact .cover-clo-row {
+  padding: 0.26rem 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.cover-clo-body strong {
+  color: var(--ink);
+}
+
+/* Methodological Intro (Ibadah, Niyyah, Rules, Key Terms) */
+.ms-intro-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.22rem 0.65rem;
+  border: 1px dashed var(--copper);
+  background: var(--copper-bg);
+  color: var(--copper-strong);
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: var(--r-xs);
+}
+
+.ms-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+@media (max-width: 720px) {
+  .ms-pillars-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ms-pillar-card {
+  padding: 0.68rem 0.8rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--emerald);
+  border-radius: var(--r-xs);
+}
+
+.ms-pillar-card h4 {
+  margin: 0 0 0.25rem;
+  font-family: var(--f-matn);
+  font-size: 1.02rem;
+  color: var(--emerald);
+  line-height: 1.3;
+}
+
+.ms-pillar-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.62;
+  color: var(--ink);
+}
+
+.ms-intro-def {
+  padding: 0.58rem 0.82rem;
+  background: var(--ok-bg);
+  border: 1px solid var(--emerald);
+  border-inline-start: 3px solid var(--emerald);
+  border-radius: var(--r-xs);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.ms-terms-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.ms-term-row {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 10.5rem) minmax(0, 1fr);
+  gap: 0.65rem;
+  padding: 0.48rem 0.2rem;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: 0.82rem;
+  line-height: 1.52;
+  align-items: baseline;
+}
+
+.ms-term-row strong {
+  font-family: var(--f-matn);
+  font-size: 0.98rem;
+  color: var(--emerald);
+}
+
+.ms-intro-ref {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  border-top: 1px dashed var(--line);
+  padding-top: 0.4rem;
+  line-height: 1.5;
+}
+
+/* Liquid SVG Icons inside Presenter Warmup & Lab Cells */
+.ms-liq-cell-head {
+  display: flex;
+  align-items: center;
+  gap: 0.58rem;
+}
+
+.ms-liq-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--r-xs);
+  padding: 4px;
+}
+
+.ms-liq-icon.is-sm {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+}
+
+.ms-liq-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ms-liq-cell-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.ms-liq-cell-sub {
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  line-height: 1.42;
+}
+
+/* Persistent Comparative Enrichment Card & Quick-Access Chip (v19.0) */
+.ms-rail-enrich {
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line-strong);
+  border-radius: var(--r-xs);
+  transition: background var(--t-fast), box-shadow var(--t-fast);
+}
+
+.ms-rail-enrich.is-flash {
+  background: var(--copper-bg);
+  box-shadow: 0 0 0 2px var(--copper);
+}
+
+.ms-enrich-chip {
+  margin-top: 0.55rem;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.42rem 0.72rem;
+  background: var(--copper-bg);
+  border: 1px dashed var(--copper);
+  border-radius: var(--r-xs);
+  color: var(--copper-strong);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: right;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+
+.ms-enrich-chip:hover {
+  border-color: var(--emerald);
+  color: var(--emerald);
 }
 
 /* Hairline Grid for Activity Items (Warmup / Lab) */
@@ -1846,16 +2081,42 @@ body[data-page="student"] {
 }
 
 .ms-pick-btn {
-  min-height: 46px;
-  padding: 0.48rem 0.5rem;
-  font-size: 0.82rem;
+  min-height: 78px;
+  padding: 0.52rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  text-align: center;
+  font-size: 0.8rem;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--ink);
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--r-xs);
   cursor: pointer;
   transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.ms-pick-icon {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+
+.ms-pick-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ms-pick-lbl {
+  display: block;
 }
 
 .ms-pick-btn.sel {

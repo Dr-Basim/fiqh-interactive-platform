@@ -18,7 +18,7 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="./manuscript.css?v=17.0">
+<link rel="stylesheet" href="./manuscript.css?v=19.2">
 </head>
 <body data-page="presenter">
 
@@ -53,7 +53,7 @@ try {
 <div id="folioToc" class="ms-popover" popover="auto" aria-label="فهرس أوراق المخطوط">
   <div class="ms-popover-head">فهرس أوراق المخطوط (٩ أوراق)</div>
   <div class="ms-popover-list">
-    <button type="button" class="ms-popover-item" data-folio="0"><span>الغلاف ونواتج التعلم ومشجّر الطهارة</span><span class="ms-popover-num">٠١</span></button>
+    <button type="button" class="ms-popover-item" data-folio="0"><span>الغلاف وما ستتقنه ومدخل العبادة والطهارة</span><span class="ms-popover-num">٠١</span></button>
     <button type="button" class="ms-popover-item" data-folio="1"><span>التهيئة القبلية (٩ سوائل)</span><span class="ms-popover-num">٠٢</span></button>
     <button type="button" class="ms-popover-item" data-folio="2"><span>م١: أصل الطهورية والمصادر السبعة</span><span class="ms-popover-num">٠٣</span></button>
     <button type="button" class="ms-popover-item" data-folio="3"><span>م٢: اختصاص الماء وحديث أسماء والقياس</span><span class="ms-popover-num">٠٤</span></button>
@@ -66,14 +66,18 @@ try {
 </div>
 
 <main class="ms-stage" id="main">
-  <!-- الورقة ٠: الغلاف التراثي، نواتج التعلم، مشجّر الطهارة والنية -->
+  <!-- الورقة ٠: الغلاف التراثي، أهداف الدرس، والتمهيد المنهجي -->
   <section class="folio slide slide-active" id="folio-0">
     <div class="folio-head">
       <div class="folio-head-title">
         <span class="folio-kicker">ورقة ١ · المحطة ٠</span>
         <h1>مدخل العبادات، الطهارة والحدث، وأحكام المياه</h1>
       </div>
-      <span class="ms-stamp"><bdi dir="ltr">ISLM 124</bdi> · التوصيف المعتمد</span>
+      <div class="folio-tabs" role="tablist" aria-label="أقسام المدخل والتمهيد">
+        <button type="button" class="folio-tab" role="tab" aria-selected="true" data-f0tab="overview">١. المدخل وما ستتقنه</button>
+        <button type="button" class="folio-tab" role="tab" aria-selected="false" data-f0tab="ibadah">٢. العبادة والنية والقواعد</button>
+        <button type="button" class="folio-tab" role="tab" aria-selected="false" data-f0tab="terms">٣. الطهارة ومفاتيح المصطلحات</button>
+      </div>
     </div>
     <div class="book-spread spread-cover" id="msFolio0Body"></div>
   </section>
@@ -285,11 +289,11 @@ try {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="../../../../../../config.js"></script>
-<script src="../../../../../../core/js/fiqh-core.js"></script>
-<script src="../../../../../../core/js/blackboard-bridge.js"></script>
-<script src="../../lesson.js"></script>
-<script src="../style-studio/studio-visuals.js?v=17.0"></script>
-<script src="./manuscript.js?v=17.0"></script>
+<script src="../../../../../../config.js?v=19.2"></script>
+<script src="../../../../../../core/js/fiqh-core.js?v=19.2"></script>
+<script src="../../../../../../core/js/blackboard-bridge.js?v=19.2"></script>
+<script src="../../lesson.js?v=19.2"></script>
+<script src="../style-studio/studio-visuals.js?v=19.2"></script>
+<script src="./manuscript.js?v=19.2"></script>
 </body>
 </html>

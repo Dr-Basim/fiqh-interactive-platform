@@ -1973,7 +1973,7 @@ html[data-theme="dark"] .rw-chip.bad { color: #FCA5A5; }
               `<div class="gloss-item tone-${pt.tone || "royal"}"><span class="gloss-item-lbl">${pt.label}</span><div>${pt.text}</div></div>`
             ).join("")}</div>`
           : "";
-        const ex = n.example ? `<div class="gloss-example"><strong>مثال وتطبيق:</strong> ${n.example}</div>` : "";
+        const ex = n.example ? `<div class="gloss-example"><strong>${n.exampleLabel || "مثال وتطبيق"}:</strong> ${n.example}</div>` : "";
         const src = n.source ? `<div class="gloss-src">المصدر المعتمد: ${n.source}</div>` : "";
         return `${lead}${pts}${ex}${src}`;
       }

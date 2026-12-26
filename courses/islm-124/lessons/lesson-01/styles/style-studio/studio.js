@@ -82,7 +82,7 @@
             )
             .join("")}</div>`
         : "";
-    const ex = n.example ? `<div class="gloss-example"><strong>تطبيق:</strong> ${esc(n.example)}</div>` : "";
+    const ex = n.example ? `<div class="gloss-example"><strong>${esc(n.exampleLabel || "مثال وتطبيق")}:</strong> ${esc(n.example)}</div>` : "";
     const src = n.source ? `<div class="gloss-src"><strong>المصدر المعتمد:</strong> ${esc(n.source)}</div>` : "";
     return `${lead}${pts}${ex}${src}`;
   }
