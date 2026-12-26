@@ -2,229 +2,399 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة الأستاذ وكشف الشعب والمتميزين — منصة دروس الفقه التفاعلية</title>
-<link rel="stylesheet" href="./core/css/tokens-taibah.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./config.js"></script>
-<script src="./core/js/fiqh-core.js"></script>
-<script src="./core/js/blackboard-bridge.js"></script>
-  <script src="./courses/islm-124/lessons/lesson-01/lesson.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const s = localStorage.getItem("fiqh01:home-color-scheme");
+  document.querySelector('meta[name="color-scheme"]').content = (s === "light" || s === "dark") ? s : "light";
+} catch {}
+</script>
+<title>لوحة الأستاذ — الشُّعَب وبدء الدرس والدرجات | جامعة طيبة</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
+:root {
+  color-scheme: light dark;
+  --target-size: 24px;
+  --bg: light-dark(#F4F7FB, #0D111A);
+  --bg-2: light-dark(#EBF0F8, #141B29);
+  --surf: light-dark(#FFFFFF, #161D2B);
+  --ink: light-dark(#111827, #EEF2FA);
+  --soft: light-dark(#4B5563, #A3B1C6);
+  --line: light-dark(#D6DFEC, #28334A);
+  --navy: light-dark(#111144, #9BB0FF);
+  --royal: light-dark(#4056E3, #6E85FF);
+  --teal: light-dark(#0A8E6E, #34D399);
+  --danger: light-dark(#C2312F, #F87171);
+  --gold: light-dark(#B77900, #FBBF24);
+  --ok-bg: light-dark(#ECFDF5, #0E2921);
+}
+@media (pointer: coarse) { :root { --target-size: 44px; } }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100dvh; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  background: var(--bg); color: var(--ink); line-height: 1.6;
+  padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
+}
+:where(button, a, input, select) { font-family: inherit; min-block-size: var(--target-size); }
 .topbar {
-  background: linear-gradient(135deg, var(--tu-navy), #1e2470);
-  color: #fff; padding: 14px 24px; display: flex; flex-wrap: wrap;
-  align-items: center; justify-content: space-between; gap: 12px;
+  background: linear-gradient(135deg, #111144, #1E2773);
+  color: #FFFFFF;
+  padding: max(0.85rem, env(safe-area-inset-top, 0px)) clamp(0.9rem, 3vw, 2rem) 0.85rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
 }
-.topbar h1 { margin: 0; font-size: 17px; }
-.topbar small { opacity: .85; font-size: 12px; display: block; }
-.wrap { max-width: 1180px; margin: 22px auto; padding: 0 20px 40px; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
-.kpi {
-  background: #fff; border: 1px solid var(--line); border-radius: 14px;
-  padding: 16px 18px; box-shadow: var(--shadow);
+.topbar-brand { display: flex; align-items: center; gap: 0.7rem; }
+.topbar-brand img { width: 38px; height: 38px; }
+.topbar h1 { margin: 0; font-family: "Amiri", serif; font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem); }
+.topbar small { opacity: 0.88; font-size: 0.78rem; display: block; }
+.wrap {
+  max-width: 74rem; margin: 1.25rem auto 0; padding: 0 clamp(0.85rem, 3vw, 1.5rem) 2.5rem;
+  container: dash / inline-size;
 }
-.kpi small { color: var(--ink-soft); font-size: 12.5px; display: block; }
-.kpi strong { font-size: 26px; color: var(--tu-navy); display: block; margin-top: 4px; }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
 .card {
-  background: #fff; border: 1px solid var(--line); border-radius: 16px;
-  padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+  background: var(--surf); border: 1px solid var(--line); border-radius: 14px;
+  padding: clamp(1rem, 2.2vw, 1.35rem); margin-bottom: 1.1rem;
 }
-.card h2 { margin: 0 0 10px; font-size: 16px; color: var(--tu-navy); }
-.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-input[type="text"], input[type="number"], input[type="email"], input[type="password"] {
-  padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 13.5px;
+.card.launch-card { border-top: 4px solid var(--teal); }
+.card h2 { margin: 0 0 0.45rem; font-family: "Amiri", serif; font-size: 1.3rem; color: var(--navy); }
+.sub-help { margin: 0 0 0.85rem; font-size: 0.86rem; color: var(--soft); }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 1.1rem; }
+@container dash (inline-size < 46rem) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--surf); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem 1rem; }
+.kpi small { color: var(--soft); font-size: 0.78rem; display: block; }
+.kpi strong { font-size: 1.6rem; color: var(--navy); display: block; margin-top: 0.15rem; font-variant-numeric: tabular-nums; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.1rem; }
+@container dash (inline-size < 48rem) { .grid-2 { grid-template-columns: 1fr; } }
+.launch-steps { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.75rem; align-items: end; }
+@container dash (inline-size < 48rem) { .launch-steps { grid-template-columns: 1fr; } }
+.field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--soft); margin-bottom: 0.3rem; }
+input[type="text"], input[type="number"], input[type="email"], input[type="password"], select {
+  width: 100%; padding: 0.55rem 0.75rem; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--ink); font-size: 0.9rem;
 }
+.row { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
 .btn {
-  border: 1px solid var(--line); background: #fff; color: var(--ink);
-  padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
-  text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-family: inherit;
+  border: 1.5px solid var(--line); background: var(--surf); color: var(--ink);
+  padding: 0.52rem 0.9rem; border-radius: 10px; font-size: 0.85rem; font-weight: 700;
+  text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.38rem; cursor: pointer;
 }
-.btn.primary { background: var(--tu-royal); color: #fff; border-color: var(--tu-royal); }
-.btn.teal { background: var(--tu-teal); color: #fff; border-color: var(--tu-teal); }
-.btn.danger { background: var(--tu-danger); color: #fff; border-color: var(--tu-danger); }
-.btn.gold { background: #D99B00; color: #fff; border-color: #D99B00; }
-.btn.active-f { background: var(--tu-navy); color: #fff; border-color: var(--tu-navy); }
-
-.rooms-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.room-chip {
-  border: 1.5px solid var(--line); background: var(--surface-2); color: var(--tu-navy);
-  padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+.btn:hover { border-color: var(--navy); background: var(--bg-2); }
+.btn.primary { background: var(--royal); color: #fff; border-color: var(--royal); }
+.btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btn.gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+.btn.active-f { background: #111144; color: #fff; border-color: #111144; }
+.btn.ghost-white { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.28); }
+.chips-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.65rem; }
+.chip {
+  border: 1.5px solid var(--line); background: var(--bg-2); color: var(--ink);
+  padding: 0.48rem 0.85rem; border-radius: 10px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
 }
-.room-chip.active { background: var(--tu-navy); color: #fff; border-color: var(--tu-navy); }
-
+.chip.active { background: #111144; color: #fff; border-color: #111144; }
 .honor-box {
-  background: linear-gradient(135deg, #FFFDF5, #EFFBF7);
-  border: 2px solid #D99B00; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  background: var(--ok-bg); border: 1.5px solid var(--teal); border-radius: 14px;
+  padding: 1rem 1.2rem; margin-bottom: 1.1rem;
 }
-.honor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.honor-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
 .honor-chip {
-  background: #fff; border: 1.5px solid #0A8E6E; color: #065F46;
-  padding: 7px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+  background: var(--surf); border: 1.5px solid var(--teal); color: var(--teal);
+  padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
 }
-
-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 12px; }
-th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; }
-th { background: var(--surface-2); color: var(--tu-navy); }
-.ok { color: var(--tu-teal); font-weight: 700; }
-.no { color: var(--tu-danger); font-weight: 700; }
+.dropzone {
+  border: 2px dashed var(--line); border-radius: 12px; padding: 0.85rem;
+  background: var(--bg); text-align: center; font-size: 0.84rem; color: var(--soft);
+  margin-top: 0.55rem;
+}
+.dropzone.is-over { border-color: var(--teal); background: var(--ok-bg); color: var(--teal); }
+.tabs-bar { display: flex; gap: 0.4rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 0.65rem; margin-bottom: 0.9rem; }
+.table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 0.65rem; min-width: 640px; }
+th, td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--line); text-align: right; }
+th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
+.ok { color: var(--teal); font-weight: 700; }
+.no { color: var(--danger); font-weight: 700; }
 .star-tag {
-  display: inline-block; background: #FFF4CC; color: #8A5A00; border: 1px solid #E6B800;
-  padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  display: inline-block; background: #FFF4CC; color: #7C5100; border: 1px solid #E6B800;
+  padding: 0.1rem 0.48rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
 }
 .modal-bg {
-  position: fixed; inset: 0; background: rgba(17,17,68,.58);
-  display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  position: fixed; inset: 0; background: rgba(10, 14, 30, 0.62);
+  display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 60;
 }
 .modal-bg.open { display: flex; }
-.modal { background: #fff; border-radius: 16px; max-width: 420px; width: 100%; padding: 24px; }
+.modal {
+  background: var(--surf); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 16px; max-width: 28rem; width: 100%; padding: 1.4rem;
+}
+.auth-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; margin-bottom: 0.9rem; }
+.auth-tab {
+  padding: 0.45rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2);
+  color: var(--soft); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
+.auth-tab.active { background: var(--royal); border-color: var(--royal); color: #fff; }
 .toast {
-  position: fixed; bottom: 20px; left: 20px; background: var(--tu-navy); color: #fff;
-  padding: 10px 16px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s;
+  position: fixed; bottom: max(1rem, env(safe-area-inset-bottom, 0px)); inset-inline-start: 1rem;
+  background: #111144; color: #fff; padding: 0.65rem 1rem; border-radius: 10px;
+  font-size: 0.84rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .22s; z-index: 80;
 }
 .toast.show { opacity: 1; }
 </style>
 </head>
-<body>
+<body data-root="./">
 
 <header class="topbar">
-  <div>
-    <h1>لوحة الأستاذ وكشف الشعب والمتميزين — جسر البلاك بورد</h1>
-    <small id="topMode">جامعة طيبة · فقه الطهارة والصلاة (ISLM 124)</small>
+  <div class="topbar-brand">
+    <img src="./core/assets/taibah-emblem.svg" alt="شعار جامعة طيبة">
+    <div>
+      <h1>لوحة الأستاذ — الشُّعَب وبدء الدرس والدرجات</h1>
+      <small id="topMode">جامعة طيبة · فقه الطهارة والصلاة (ISLM 124)</small>
+    </div>
   </div>
-  <div class="row" style="margin-top:0">
+  <div class="row">
     <button type="button" class="btn teal" id="btnTopLock">قفل الإجابات وكشف الصواب</button>
-    <a class="btn" id="lnkPresenter" href="./presenter.html" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">فتح شاشة البروجكتر</a>
-    <a class="btn" href="./index.html" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">الرئيسية</a>
+    <a class="btn ghost-white" id="lnkPresenter" href="./app/presenter.html?palette=taibah">فتح صفحة العرض الصفي</a>
+    <a class="btn ghost-white" id="lnkRemote" href="./app/remote.html" target="_blank" rel="noopener">ريموت الجوال</a>
+    <a class="btn ghost-white" href="./index.html">الرئيسية</a>
+    <button type="button" class="btn ghost-white" id="btnSignOut" hidden>خروج</button>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="kpis" id="kpiGrid"></section>
-
-  <section class="card">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
-      <h2 style="margin:0">شُعَبي وقاعاتي المحفوظة (كل شعبة بكشفها الخاص)</h2>
-      <button type="button" class="btn" id="btnRefreshRooms">تحديث القائمة</button>
+  <!-- ١. الانطلاق في ٣ نقرات (Zero-Tech Quick Launch) -->
+  <section class="card launch-card">
+    <h2>ابدأ محاضرتك الحية في ٣ نقرات (بلا أي إعداد تقني)</h2>
+    <p class="sub-help">اختر الشعبة والدرس ثم اضغط «ابدأ صفحة العرض الصفي» — ستُنشأ الجلسة الحية وباركود الطلاب وريموت الجوال تلقائياً وتُحفظ نتائجها ضمن سجل الشعبة الفصلي.</p>
+    <div class="launch-steps">
+      <div class="field">
+        <label for="selSection">١. الشعبة الدراسية</label>
+        <select id="selSection"><option value="">— جلسة سريعة بدون شعبة محددة —</option></select>
+      </div>
+      <div class="field">
+        <label for="selLesson">٢. الدرس المقرر</label>
+        <select id="selLesson"><option value="lesson-01">الدرس ١: كتاب الطهارة وباب أحكام المياه (المسائل ١–١٢)</option></select>
+      </div>
+      <button type="button" class="btn teal" id="btnQuickStart" style="min-height:46px;padding-inline:1.35rem;font-size:0.95rem">٣. ابدأ صفحة العرض الصفي الآن ←</button>
     </div>
-    <p style="margin:6px 0 0;font-size:13px;color:var(--ink-soft)">اختر كود الشعبة للتبديل الفوري إلى قاعتها وكشف طلابها المحفوظ، أو أنشئ كوداً جديداً لشعبة أخرى.</p>
-    <div class="rooms-bar" id="savedRoomsBar"></div>
+    <div id="quickLaunchResult" style="margin-top:0.85rem" hidden></div>
   </section>
 
+  <section class="kpis" id="kpiGrid"></section>
+
+  <!-- ٢. إدارة الشُّعَب الدائمة وكشوف البلاك بورد -->
   <div class="grid-2">
     <section class="card">
-      <h2>إعدادات القاعة والانضمام</h2>
-      <div class="row">
-        <label style="font-size:13px;font-weight:700">كود الشعبة / القاعة:</label>
-        <input type="text" id="inSessionCode" style="width:120px;text-align:center;font-weight:700" placeholder="مثال: 1011">
-        <button type="button" class="btn primary" id="btnSwitchSession">فتح / إنشاء القاعة</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap">
+        <h2 style="margin:0">شُعَبي الدائمة طوال الفصل</h2>
+        <button type="button" class="btn" id="btnShowAddSection">+ إضافة شعبة جديدة</button>
       </div>
-      <div class="row" style="margin-top:14px">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer">
-          <input type="checkbox" id="chkOpenJoin">
-          <span><strong>الدخول المفتوح للتجربة:</strong> السماح بدخول أي رقم جامعي (عطّله لحصر الدخول على كشف الشعبة المستورد فقط)</span>
-        </label>
-      </div>
+      <p class="sub-help" style="margin-top:0.3rem">كل شعبة تحتفظ بكشف طلابها المستورد من البلاك بورد وبجميع جلسات دروسها طوال الفصل بخصوصية تامة لحسابك.</p>
+      <div class="chips-bar" id="sectionsBar"></div>
+
+      <form id="addSectionForm" hidden style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--line);display:grid;gap:0.65rem">
+        <div class="grid-2" style="margin-bottom:0">
+          <div class="field">
+            <label for="newSecCode">رقم الشعبة (مثال: 1011)</label>
+            <input type="text" id="newSecCode" required placeholder="1011">
+          </div>
+          <div class="field">
+            <label for="newSecTitle">وصف مختصر (اختياري)</label>
+            <input type="text" id="newSecTitle" placeholder="مثال: أحد وثلاثاء ١٠ صباحاً">
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn primary">حفظ الشعبة</button>
+          <button type="button" class="btn" id="btnCancelAddSection">إلغاء</button>
+        </div>
+      </form>
     </section>
 
     <section class="card">
       <h2>استيراد كشف الشعبة من بلاك بورد (CSV)</h2>
-      <p style="margin:0;font-size:13px;color:var(--ink-soft)">استورد ملف CSV مرة واحدة في بداية الفصل لهذه القاعة، ليُحفظ تلقائياً ويجلب اسم الطالب فوراً عند إدخاله رقمه الجامعي عبر الباركود.</p>
-      <div class="row">
-        <input type="file" id="csvFile" accept=".csv,text/csv">
-        <button type="button" class="btn" id="btnSampleCSV">تنزيل نموذج CSV</button>
-        <button type="button" class="btn danger" id="btnClearRoster">تفريغ الكشف</button>
+      <p class="sub-help">ارفع ملف الكشف مرة واحدة فقط للشعبة المختارة (أو للقاعة النشطة) ليجلب النظام اسم الطالب الثلاثي تلقائياً عند إدخاله رقمه الجامعي.</p>
+      <div class="dropzone" id="csvDropzone">
+        اسحب ملف <strong>CSV</strong> من البلاك بورد وأفلته هنا، أو اختره من جهازك:
+        <div class="row" style="justify-content:center;margin-top:0.6rem">
+          <input type="file" id="csvFile" accept=".csv,text/csv" style="width:auto;max-width:100%">
+          <button type="button" class="btn" id="btnSampleCSV">تنزيل نموذج CSV</button>
+          <button type="button" class="btn danger" id="btnClearRoster">تفريغ الكشف</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:0.75rem">
+        <label style="display:flex;align-items:center;gap:0.45rem;font-size:0.85rem;cursor:pointer">
+          <input type="checkbox" id="chkOpenJoin" style="width:auto">
+          <span><strong>الدخول المفتوح للتجربة:</strong> السماح بدخول أي رقم جامعي حتى لو لم يُرفع الكشف بعد</span>
+        </label>
       </div>
     </section>
   </div>
 
-  <section class="honor-box" id="honorSection">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
-      <div>
-        <h2 style="margin:0;color:#111144">🏆 المتميزون في التقويم الختامي (إجابة كاملة ١٠٠٪ — ١٠/١٠)</h2>
-        <small style="color:#4A5073">يُحتسب التميّز حصراً من أسئلة المراجعة بعد الدرس (دون التهيئة القبلية أو المختبر) ويُحفظ تلقائياً لمكافأتهم.</small>
+  <!-- ٣. جلسات القاعات المحفوظة -->
+  <section class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.6rem">
+      <h2 style="margin:0">جلسات الدروس المحفوظة</h2>
+      <div class="row">
+        <input type="text" id="inSessionCode" style="width:7.2rem;text-align:center;font-weight:700" placeholder="4829" aria-label="كود الجلسة">
+        <button type="button" class="btn primary" id="btnSwitchSession">فتح جلسة بالكود</button>
+        <button type="button" class="btn" id="btnRefreshRooms">تحديث</button>
       </div>
-      <div class="row" style="margin-top:0">
+    </div>
+    <div class="chips-bar" id="savedRoomsBar"></div>
+  </section>
+
+  <!-- ٤. لوحة المتميزين -->
+  <section class="honor-box" id="honorSection">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.65rem">
+      <div>
+        <h2 style="margin:0;color:var(--navy)">المتميزون في التقويم الختامي (١٠٠٪ — إجابة كاملة)</h2>
+        <small style="color:var(--soft)">يُحتسب التميّز حصراً من أسئلة التقويم الختامي بعد الدرس دون معاقبة الخطأ في التهيئة أو المختبر.</small>
+      </div>
+      <div class="row">
         <button type="button" class="btn" id="btnCopyHonors">نسخ الأسماء</button>
-        <button type="button" class="btn gold" id="btnExportHonors">تصدير قائمة المتميزين (CSV)</button>
+        <button type="button" class="btn gold" id="btnExportHonors">تصدير المتميزين (CSV)</button>
       </div>
     </div>
     <div class="honor-chips" id="honorChips"></div>
   </section>
 
+  <!-- ٥. تقارير الدرجات وتصدير البلاك بورد (جلسة مفردة / فصلي تراكمي) -->
   <section class="card">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
-      <h2 style="margin:0">كشف المشاركة والدرجات وتصدير البلاك بورد</h2>
-      <div class="row" style="margin-top:0">
-        <button type="button" class="btn active-f" data-filter="all">الكل</button>
-        <button type="button" class="btn" data-filter="yes">المشاركون فقط</button>
-        <button type="button" class="btn" data-filter="honor">المتميزون (١٠٠٪)</button>
-        <button type="button" class="btn" data-filter="no">لم يشاركوا بعد</button>
+    <div class="tabs-bar" role="tablist" aria-label="نوع التقرير">
+      <button type="button" class="btn active-f" id="tabSingleSession" role="tab" aria-selected="true">تقرير الجلسة النشطة</button>
+      <button type="button" class="btn" id="tabSemesterReport" role="tab" aria-selected="false">التقرير الفصلي التراكمي للشعبة</button>
+    </div>
+
+    <div id="singleReportPanel">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.65rem">
+        <h2 style="margin:0">كشف المشاركة والدرجات للجلسة النشطة</h2>
+        <div class="row">
+          <button type="button" class="btn active-f" data-filter="all">الكل</button>
+          <button type="button" class="btn" data-filter="yes">المشاركون</button>
+          <button type="button" class="btn" data-filter="honor">المتميزون (١٠٠٪)</button>
+          <button type="button" class="btn" data-filter="no">لم يشاركوا</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:0.85rem;background:var(--bg-2);padding:0.75rem;border-radius:10px">
+        <label style="font-size:0.82rem;font-weight:700">درجة المشاركة:</label>
+        <input type="number" id="wPart" value="100" min="0" max="100" style="width:4.8rem">
+        <label style="font-size:0.82rem;font-weight:700">إضافي المتميزين:</label>
+        <input type="number" id="wBonus" value="0" min="0" max="20" style="width:4.8rem">
+        <label style="font-size:0.82rem;font-weight:700">عنوان العمود:</label>
+        <input type="text" id="colTitle" value="مشاركة الدرس الأول [Total Pts: 100 Score]" style="flex:1;min-width:13rem">
+        <button type="button" class="btn teal" id="btnExport">تصدير CSV للبلاك بورد</button>
+      </div>
+
+      <div class="table-scroll" role="region" tabindex="0" aria-label="جدول درجات الجلسة النشطة">
+        <table>
+          <thead>
+            <tr>
+              <th>الرقم الجامعي</th>
+              <th>اسم الطالب</th>
+              <th>الحالة</th>
+              <th>الأنشطة</th>
+              <th>التقويم الختامي</th>
+              <th>المشاركة</th>
+              <th>التميّز</th>
+              <th>الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
       </div>
     </div>
 
-    <div class="row" style="margin-top:14px;background:var(--surface-2);padding:12px;border-radius:12px">
-      <label style="font-size:13px;font-weight:700">درجة المشاركة (لكل من شارك):</label>
-      <input type="number" id="wPart" value="100" min="0" max="100" style="width:74px">
-      <label style="font-size:13px;font-weight:700">درجة إضافية للمتميزين (١٠٠٪):</label>
-      <input type="number" id="wBonus" value="0" min="0" max="20" style="width:74px">
-      <label style="font-size:13px;font-weight:700">عنوان العمود:</label>
-      <input type="text" id="colTitle" value="مشاركة الدرس الأول [Total Pts: 100 Score]" style="flex:1;min-width:210px">
-      <button type="button" class="btn teal" id="btnExport">تصدير CSV للبلاك بورد</button>
-    </div>
-
-    <div style="overflow-x:auto">
-      <table>
-        <thead>
-          <tr>
-            <th>الرقم الجامعي</th>
-            <th>اسم الطالب</th>
-            <th>الحالة</th>
-            <th>الأنشطة</th>
-            <th>التقويم الختامي (بعد الدرس)</th>
-            <th>درجة المشاركة</th>
-            <th>إضافي التميّز</th>
-            <th>الإجمالي</th>
-          </tr>
-        </thead>
-        <tbody id="rosterBody"></tbody>
-      </table>
+    <div id="semesterReportPanel" hidden>
+      <div class="row" style="justify-content:space-between;margin-bottom:0.65rem">
+        <div>
+          <h2 style="margin:0">التقرير التراكمي للفصل كاملاً للشعبة المختارة</h2>
+          <small style="color:var(--soft)" id="semMeta">اختر شعبة من الأعلى لعرض جميع دروسها ودرجاتها التراكمية.</small>
+        </div>
+        <div class="row">
+          <label style="font-size:0.82rem;font-weight:700">درجة كل درس:</label>
+          <input type="number" id="semPerLesson" value="10" min="1" max="100" style="width:4.5rem">
+          <label style="font-size:0.82rem;font-weight:700">إضافي لكل تميز:</label>
+          <input type="number" id="semBonus" value="0" min="0" max="20" style="width:4.5rem">
+          <button type="button" class="btn teal" id="btnExportSemester">تصدير التقرير الفصلي (CSV)</button>
+        </div>
+      </div>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="جدول المشاركة الفصلية التراكمية">
+        <table>
+          <thead>
+            <tr>
+              <th>الرقم الجامعي</th>
+              <th>اسم الطالب</th>
+              <th>الدروس التي شارك فيها</th>
+              <th>مرات التميّز (١٠٠٪)</th>
+              <th>درجة المشاركة</th>
+              <th>إضافي التميّز</th>
+              <th>المجموع الفصلي</th>
+            </tr>
+          </thead>
+          <tbody id="semesterBody"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 </main>
 
+<!-- نافذة تسجيل الدخول / إنشاء حساب أستاذ / رابط فوري / وضع المعاينة -->
 <div class="modal-bg" id="authModal">
   <div class="modal">
-    <h2 style="margin-top:0;color:var(--tu-navy)">تسجيل دخول الأستاذ</h2>
-    <form id="authForm">
-      <div style="margin-bottom:10px">
-        <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px">البريد الإلكتروني</label>
-        <input type="email" id="authEmail" required style="width:100%">
+    <h2 style="margin:0 0 0.35rem;font-family:'Amiri',serif;color:var(--navy)">بوابة دخول الأستاذ</h2>
+    <p style="margin:0 0 0.85rem;font-size:0.84rem;color:var(--soft)">بيانات شُعَبك وطلابك معزولة تماماً لحسابك فقط.</p>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" data-authtab="signin">تسجيل الدخول</button>
+      <button type="button" class="auth-tab" data-authtab="signup">حساب أستاذ جديد</button>
+      <button type="button" class="auth-tab" data-authtab="magic">رابط فوري بالبريد</button>
+    </div>
+    <form id="authForm" style="display:grid;gap:0.65rem">
+      <div class="field" id="grpName" hidden>
+        <label for="authName">اسم الأستاذ</label>
+        <input type="text" id="authName" placeholder="د. الاسم الكريم">
       </div>
-      <div style="margin-bottom:10px">
-        <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px">كلمة المرور</label>
-        <input type="password" id="authPass" required style="width:100%">
+      <div class="field">
+        <label for="authEmail">البريد الإلكتروني</label>
+        <input type="email" id="authEmail" required placeholder="name@taibahu.edu.sa">
       </div>
-      <div id="authErr" style="color:var(--tu-danger);font-size:13px;margin-bottom:8px"></div>
-      <button type="submit" class="btn primary" style="width:100%;justify-content:center">دخول</button>
+      <div class="field" id="grpPass">
+        <label for="authPass">كلمة المرور</label>
+        <input type="password" id="authPass" required placeholder="••••••••">
+      </div>
+      <div id="authErr" style="color:var(--danger);font-size:0.82rem;font-weight:700;min-height:1rem"></div>
+      <button type="submit" class="btn primary" id="btnAuthSubmit" style="width:100%">دخول إلى لوحة الأستاذ</button>
+      <button type="button" class="btn" id="btnDemoDashboard" style="width:100%">دخول تجريبي لمعاينة اللوحة (بلا حساب)</button>
     </form>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js?v=21.0"></script>
+<script src="./core/js/course-loader.js?v=21.0"></script>
+<script src="./core/js/fiqh-core.js?v=21.0"></script>
+<script src="./core/js/blackboard-bridge.js?v=21.0"></script>
+<script src="./core/js/pwa-install.js?v=21.0"></script>
+<script src="./courses/islm-124/lessons/lesson-01/lesson.js?v=21.0"></script>
 <script>
 (function () {
   "use strict";
   let currentFilter = "all";
   let savedRooms = [];
+  let mySections = [];
+  let activeSectionId = "";
+  let semesterCache = null;
+  let authTab = "signin";
 
   function toast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.classList.add("show");
-    setTimeout(() => el.classList.remove("show"), 2600);
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
   function downloadText(filename, content) {
@@ -236,29 +406,72 @@ th { background: var(--surface-2); color: var(--tu-navy); }
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  async function refreshSavedRooms() {
-    savedRooms = await FiqhCore.listSavedSessions();
+  async function populateLessons() {
+    const sel = document.getElementById("selLesson");
+    if (!sel || !window.FiqhCatalog) return;
+    const course = await FiqhCatalog.loadCourse("islm-124", "./");
+    const ready = (course && course.lessons || []).filter((l) => l.status === "ready");
+    if (ready.length) {
+      sel.innerHTML = ready.map((l) => `<option value="${l.id}">الدرس ${l.number}: ${l.title}</option>`).join("");
+    }
+  }
+
+  async function refreshSectionsAndRooms() {
+    mySections = await FiqhCore.listSections();
+    savedRooms = await FiqhCore.listSavedSessions(activeSectionId || null);
+    renderSectionsUI();
     renderSavedRooms(FiqhCore.getState());
+  }
+
+  function renderSectionsUI() {
+    const sel = document.getElementById("selSection");
+    const bar = document.getElementById("sectionsBar");
+    if (sel) {
+      sel.innerHTML = `<option value="">— جلسة سريعة بدون شعبة محددة —</option>` +
+        mySections.map((s) => `<option value="${s.id}" ${s.id === activeSectionId ? "selected" : ""}>شعبة ${s.section_code}${s.title ? " — " + s.title : ""} (${(s.roster || []).length} طالب)</option>`).join("");
+    }
+    if (bar) {
+      if (!mySections.length) {
+        bar.innerHTML = `<span style="font-size:0.84rem;color:var(--soft)">لم تضف أي شعبة بعد — اضغط «+ إضافة شعبة جديدة» أو ابدأ جلسة سريعة مباشرةً من الأعلى.</span>`;
+      } else {
+        bar.innerHTML = mySections.map((s) => `
+          <button type="button" class="chip ${s.id === activeSectionId ? "active" : ""}" data-secid="${s.id}">
+            شعبة ${s.section_code} · ${(s.roster || []).length} طالب
+          </button>`).join("");
+        bar.querySelectorAll("[data-secid]").forEach((btn) => {
+          btn.onclick = async () => {
+            activeSectionId = activeSectionId === btn.dataset.secid ? "" : btn.dataset.secid;
+            if (sel) sel.value = activeSectionId;
+            savedRooms = await FiqhCore.listSavedSessions(activeSectionId || null);
+            renderSectionsUI();
+            renderSavedRooms(FiqhCore.getState());
+            if (!document.getElementById("semesterReportPanel").hidden) loadSemesterReport();
+          };
+        });
+      }
+    }
   }
 
   function renderSavedRooms(st) {
     const bar = document.getElementById("savedRoomsBar");
     if (!savedRooms.length) {
-      bar.innerHTML = `<span style="font-size:13px;color:var(--ink-soft)">لا توجد قاعات محفوظة بعد — اكتب كود الشعبة أدناه واضغط «فتح / إنشاء القاعة».</span>`;
+      bar.innerHTML = `<span style="font-size:0.84rem;color:var(--soft)">لا توجد جلسات محفوظة بعد — اضغط «ابدأ صفحة العرض الصفي الآن» بالأعلى.</span>`;
       return;
     }
     bar.innerHTML = savedRooms.map((r) => `
-      <button type="button" class="room-chip ${r.session_code === st.sessionCode ? "active" : ""}" data-code="${r.session_code}">
-        قاعة ${r.session_code} · ${r.roster_count} طالب
+      <button type="button" class="chip ${r.session_code === st.sessionCode ? "active" : ""}" data-code="${r.session_code}">
+        قاعة ${r.session_code} · ${r.session_title || r.lesson_id || "الدرس ١"}
       </button>`).join("");
 
-    bar.querySelectorAll(".room-chip").forEach((btn) => {
+    bar.querySelectorAll(".chip").forEach((btn) => {
       btn.onclick = async () => {
         const code = btn.dataset.code;
         const res = await FiqhCore.initInstructorSession(code, "lesson-01");
         if (res.ok) {
           toast(`تم الانتقال إلى القاعة ${code} ✓`);
-          renderSavedRooms(FiqhCore.getState());
+          render(FiqhCore.getState());
+        } else {
+          toast(res.error || "تعذر فتح القاعة");
         }
       };
     });
@@ -266,11 +479,14 @@ th { background: var(--surface-2); color: var(--tu-navy); }
 
   function render(st) {
     const mode = FiqhCore.getMode();
+    const modeLabel = mode === "supabase" ? "تزامن سحابي حي (Supabase)" : (mode === "lan-live" ? "بث محلي (Wi-Fi)" : "وضع العرض التجريبي المحلي");
     document.getElementById("topMode").textContent =
-      `جامعة طيبة · ISLM 124 · القاعة النشطة: ${st.sessionCode} · ${mode === "supabase" ? "تزامن حي عبر Supabase" : "وضع المحاكاة المحلي"}`;
+      `جامعة طيبة · ISLM 124 · القاعة النشطة: ${st.sessionCode} · ${modeLabel}`;
     document.getElementById("inSessionCode").value = st.sessionCode;
     document.getElementById("chkOpenJoin").checked = st.allowOpenJoin !== false;
-    document.getElementById("lnkPresenter").href = `./presenter.html?code=${encodeURIComponent(st.sessionCode)}`;
+    document.getElementById("lnkPresenter").href = `./app/presenter.html?code=${encodeURIComponent(st.sessionCode)}&palette=taibah`;
+    const rt = typeof FiqhCore.getRemoteToken === "function" ? FiqhCore.getRemoteToken() : "";
+    document.getElementById("lnkRemote").href = `./app/remote.html?code=${encodeURIComponent(st.sessionCode)}${rt ? `&rt=${encodeURIComponent(rt)}` : ""}`;
 
     const btnLock = document.getElementById("btnTopLock");
     btnLock.textContent = st.isLocked ? "فتح الإجابات (جولة جديدة)" : "قفل الإجابات وكشف الصواب";
@@ -288,13 +504,13 @@ th { background: var(--surface-2); color: var(--tu-navy); }
 
     document.getElementById("kpiGrid").innerHTML = `
       <div class="kpi"><small>إجمالي طلاب القاعة</small><strong>${total}</strong></div>
-      <div class="kpi"><small>المشاركون (ينالون درجة المشاركة كاملة)</small><strong style="color:var(--tu-teal)">${partCount}</strong></div>
-      <div class="kpi"><small>لم يشاركوا بعد</small><strong style="color:var(--tu-danger)">${absentCount}</strong></div>
-      <div class="kpi"><small>المتميزون في التقويم الختامي (١٠٠٪)</small><strong style="color:#B77900">${honors.length}</strong></div>`;
+      <div class="kpi"><small>المشاركون (درجة المشاركة كاملة)</small><strong style="color:var(--teal)">${partCount}</strong></div>
+      <div class="kpi"><small>لم يشاركوا بعد</small><strong style="color:var(--danger)">${absentCount}</strong></div>
+      <div class="kpi"><small>المتميزون في التقويم الختامي (١٠٠٪)</small><strong style="color:var(--gold)">${honors.length}</strong></div>`;
 
     document.getElementById("honorChips").innerHTML = honors.length
-      ? honors.map((h) => `<span class="honor-chip">🏆 ${h.name} (${h.student_id}) — ${h.quizCorrect}/${h.quizTotal}</span>`).join("")
-      : `<span style="font-size:13.5px;color:#4A5073">لم يحقق أي طالب الإجابة الكاملة (${QUIZ_TOTAL}/${QUIZ_TOTAL}) في التقويم الختامي بعد.</span>`;
+      ? honors.map((h) => `<span class="honor-chip">${h.name} (${h.student_id}) — ${h.quizCorrect}/${h.quizTotal}</span>`).join("")
+      : `<span style="font-size:0.86rem;color:var(--soft)">لم يحقق أي طالب الإجابة الكاملة (${QUIZ_TOTAL}/${QUIZ_TOTAL}) في التقويم الختامي بعد.</span>`;
 
     const filtered = rows.filter((r) =>
       currentFilter === "all" ? true
@@ -307,7 +523,7 @@ th { background: var(--surface-2); color: var(--tu-navy); }
       ? filtered.map((r) => `
           <tr>
             <td>${r.student_id}</td>
-            <td>${r.name} ${r.isHonorRoll ? '<span class="star-tag">🏆 متميز ١٠٠٪</span>' : ""} ${r.isGuest ? '<span style="font-size:11px;color:var(--tu-royal)">(دخول مفتوح)</span>' : ""}</td>
+            <td>${r.name} ${r.isHonorRoll ? '<span class="star-tag">متميز ١٠٠٪</span>' : ""} ${r.isGuest ? '<span style="font-size:0.75rem;color:var(--royal)">(دخول مفتوح)</span>' : ""}</td>
             <td class="${r.participated ? "ok" : "no"}">${r.participated ? "شارك ✓" : "لم يشارك"}</td>
             <td>${r.count}</td>
             <td>${r.quizCorrect} / ${r.quizTotal} (${r.quizPct}%)</td>
@@ -315,10 +531,187 @@ th { background: var(--surface-2); color: var(--tu-navy); }
             <td>${r.bonusScore ? `+${r.bonusScore}` : "0"}</td>
             <td><strong>${r.total}</strong></td>
           </tr>`).join("")
-      : `<tr><td colspan="8" style="text-align:center;color:var(--ink-soft)">لا يوجد طلاب في هذا العرض بعد.</td></tr>`;
+      : `<tr><td colspan="8" style="text-align:center;color:var(--soft)">لا يوجد طلاب في هذا العرض بعد.</td></tr>`;
 
     renderSavedRooms(st);
   }
+
+  async function loadSemesterReport() {
+    const tbody = document.getElementById("semesterBody");
+    const meta = document.getElementById("semMeta");
+    const secId = activeSectionId || document.getElementById("selSection").value;
+    if (!secId) {
+      meta.textContent = "اختر شعبة من قائمة «شُعَبي الدائمة» بالأعلى لعرض التقرير الفصلي التراكمي.";
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--soft)">لم يتم اختيار شعبة بعد.</td></tr>`;
+      semesterCache = null;
+      return;
+    }
+    const res = await FiqhCore.getSectionSemesterData(secId);
+    if (!res || !res.ok) {
+      meta.textContent = "تعذر تحميل بيانات الشعبة.";
+      return;
+    }
+    semesterCache = res;
+    const perLesson = Number(document.getElementById("semPerLesson").value || 10);
+    const bonus = Number(document.getElementById("semBonus").value || 0);
+    const rows = BlackboardBridge.computeSemesterReport(res.section.roster || [], res.sessions || [], res.responsesBySession || {}, {
+      perLessonPoints: perLesson,
+      bonusPerHonor: bonus
+    });
+    meta.textContent = `شعبة ${res.section.section_code} · عدد الدروس المسجّلة: ${(res.sessions || []).length} · عدد الطلاب: ${rows.length}`;
+    tbody.innerHTML = rows.length
+      ? rows.map((r) => `
+          <tr>
+            <td>${r.student_id}</td>
+            <td>${r.name}</td>
+            <td>${r.attendedSessions} / ${r.sessionsCount}</td>
+            <td>${r.honorCount}</td>
+            <td>${r.partTotal}</td>
+            <td>${r.bonusTotal ? `+${r.bonusTotal}` : "0"}</td>
+            <td><strong>${r.grandTotal}</strong></td>
+          </tr>`).join("")
+      : `<tr><td colspan="7" style="text-align:center;color:var(--soft)">لا توجد جلسات أو طلاب في هذه الشعبة بعد.</td></tr>`;
+  }
+
+  // Event wiring
+  document.getElementById("selSection").onchange = (e) => {
+    activeSectionId = e.target.value;
+    renderSectionsUI();
+    if (!document.getElementById("semesterReportPanel").hidden) loadSemesterReport();
+  };
+
+  document.getElementById("btnQuickStart").onclick = async () => {
+    const secId = document.getElementById("selSection").value || null;
+    const lessonId = document.getElementById("selLesson").value || "lesson-01";
+    const selOpt = document.getElementById("selLesson").selectedOptions[0];
+    const title = selOpt ? selOpt.textContent : "الدرس الأول";
+    const res = await FiqhCore.startSectionLessonSession({ sectionId: secId, courseCode: "ISLM 124", lessonId, sessionTitle: title });
+    if (!res || !res.ok) {
+      if (res && res.reason === "auth_required") {
+        document.getElementById("authModal").classList.add("open");
+        return;
+      }
+      toast(res && res.error ? res.error : "تعذر إنشاء الجلسة");
+      return;
+    }
+    const presUrl = `./app/presenter.html?code=${encodeURIComponent(res.sessionCode)}&lesson=${encodeURIComponent(lessonId)}&palette=taibah`;
+    const remUrl = `./app/remote.html?code=${encodeURIComponent(res.sessionCode)}${res.remoteToken ? `&rt=${encodeURIComponent(res.remoteToken)}` : ""}`;
+    const box = document.getElementById("quickLaunchResult");
+    box.hidden = false;
+    box.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.75rem 0.95rem;background:var(--ok-bg);border:1.5px solid var(--teal);border-radius:10px">
+        <div><strong>تم إنشاء القاعة ${res.sessionCode} بنجاح ✓</strong> — جاهزة للعرض والباركود</div>
+        <div class="row">
+          <a class="btn teal" href="${presUrl}" target="_blank" rel="noopener">افتح صفحة العرض الصفي ←</a>
+          <a class="btn primary" href="${remUrl}" target="_blank" rel="noopener">افتح ريموت الأستاذ</a>
+        </div>
+      </div>`;
+    refreshSectionsAndRooms();
+    render(FiqhCore.getState());
+    toast(`القاعة ${res.sessionCode} جاهزة الآن ✓`);
+  };
+
+  document.getElementById("btnShowAddSection").onclick = () => {
+    document.getElementById("addSectionForm").hidden = false;
+  };
+  document.getElementById("btnCancelAddSection").onclick = () => {
+    document.getElementById("addSectionForm").hidden = true;
+  };
+  document.getElementById("addSectionForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const res = await FiqhCore.createSection({
+      courseCode: "ISLM 124",
+      sectionCode: document.getElementById("newSecCode").value.trim(),
+      title: document.getElementById("newSecTitle").value.trim(),
+      roster: [],
+      allowOpenJoin: true
+    });
+    if (!res || !res.ok) {
+      toast((res && res.error) || "تعذر حفظ الشعبة");
+      return;
+    }
+    activeSectionId = res.section.id;
+    document.getElementById("addSectionForm").reset();
+    document.getElementById("addSectionForm").hidden = true;
+    await refreshSectionsAndRooms();
+    toast(`تمت إضافة شعبة ${res.section.section_code} ✓`);
+  };
+
+  async function handleCSVText(text) {
+    const parsed = BlackboardBridge.parseRosterCSV(text);
+    if (!parsed.length) { toast("تعذر قراءة أسماء الطلاب من ملف CSV"); return; }
+    if (activeSectionId) {
+      await FiqhCore.updateSection(activeSectionId, { roster: parsed });
+    }
+    await FiqhCore.setRoster(parsed);
+    toast(`تم حفظ كشف ${parsed.length} طالباً بنجاح ✓`);
+    refreshSectionsAndRooms();
+  }
+
+  document.getElementById("csvFile").onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = () => handleCSVText(r.result);
+    r.readAsText(file, "utf-8");
+  };
+
+  const dz = document.getElementById("csvDropzone");
+  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("is-over"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("is-over"));
+  dz.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dz.classList.remove("is-over");
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = () => handleCSVText(r.result);
+    r.readAsText(file, "utf-8");
+  });
+
+  document.getElementById("btnSampleCSV").onclick = () => downloadText("blackboard-roster-sample.csv", BlackboardBridge.sampleRosterCSV());
+  document.getElementById("btnClearRoster").onclick = async () => {
+    if (!confirm("هل تريد تفريغ كشف الطلاب المحفوظ؟")) return;
+    if (activeSectionId) await FiqhCore.updateSection(activeSectionId, { roster: [] });
+    await FiqhCore.setRoster([]);
+    toast("تم تفريغ الكشف بنجاح ✓");
+    refreshSectionsAndRooms();
+  };
+
+  document.getElementById("chkOpenJoin").onchange = async (e) => {
+    if (activeSectionId) await FiqhCore.updateSection(activeSectionId, { allow_open_join: e.target.checked });
+    await FiqhCore.setOpenJoin(e.target.checked);
+    toast(e.target.checked ? "تم تفعيل الدخول المفتوح للتجربة" : "تم حصر الدخول على كشف الشعبة فقط");
+  };
+
+  document.getElementById("tabSingleSession").onclick = () => {
+    document.getElementById("tabSingleSession").classList.add("active-f");
+    document.getElementById("tabSemesterReport").classList.remove("active-f");
+    document.getElementById("singleReportPanel").hidden = false;
+    document.getElementById("semesterReportPanel").hidden = true;
+  };
+  document.getElementById("tabSemesterReport").onclick = () => {
+    document.getElementById("tabSemesterReport").classList.add("active-f");
+    document.getElementById("tabSingleSession").classList.remove("active-f");
+    document.getElementById("singleReportPanel").hidden = true;
+    document.getElementById("semesterReportPanel").hidden = false;
+    loadSemesterReport();
+  };
+  ["semPerLesson", "semBonus"].forEach((id) => {
+    document.getElementById(id).oninput = () => loadSemesterReport();
+  });
+  document.getElementById("btnExportSemester").onclick = () => {
+    if (!semesterCache) { toast("اختر شعبة أولاً"); return; }
+    const csv = BlackboardBridge.exportSemesterBlackboardCSV(
+      semesterCache.section.roster || [],
+      semesterCache.sessions || [],
+      semesterCache.responsesBySession || {},
+      `المشاركة الفصلية التراكمية - شعبة ${semesterCache.section.section_code} [Total Pts: 100 Score]`,
+      { perLessonPoints: Number(document.getElementById("semPerLesson").value || 10), bonusPerHonor: Number(document.getElementById("semBonus").value || 0) }
+    );
+    downloadText(`semester-grades-section-${semesterCache.section.section_code}.csv`, csv);
+    toast("تم تصدير التقرير الفصلي التراكمي ✓");
+  };
 
   document.querySelectorAll("[data-filter]").forEach((b) => {
     b.onclick = () => {
@@ -328,94 +721,96 @@ th { background: var(--surface-2); color: var(--tu-navy); }
       render(FiqhCore.getState());
     };
   });
-
   ["wPart", "wBonus"].forEach((id) => {
     document.getElementById(id).oninput = () => render(FiqhCore.getState());
   });
-
   document.getElementById("btnTopLock").onclick = () => FiqhCore.toggleLock();
-  document.getElementById("btnRefreshRooms").onclick = () => refreshSavedRooms();
-
+  document.getElementById("btnRefreshRooms").onclick = () => refreshSectionsAndRooms();
   document.getElementById("btnSwitchSession").onclick = async () => {
     const code = document.getElementById("inSessionCode").value.trim();
     if (!code) return;
     const res = await FiqhCore.initInstructorSession(code, "lesson-01");
-    if (res.ok) {
-      toast(`تم تفعيل القاعة ${code} ✓`);
-      refreshSavedRooms();
-    }
-  };
-
-  document.getElementById("chkOpenJoin").onchange = async (e) => {
-    await FiqhCore.setOpenJoin(e.target.checked);
-    toast(e.target.checked ? "تم تفعيل الدخول المفتوح للتجربة" : "تم حصر الدخول على كشف الشعبة فقط");
-  };
-
-  document.getElementById("csvFile").onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const parsed = BlackboardBridge.parseRosterCSV(reader.result);
-      if (!parsed.length) {
-        toast("تعذر قراءة أسماء الطلاب من ملف CSV");
-        return;
-      }
-      await FiqhCore.setRoster(parsed);
-      toast(`تم حفظ كشف ${parsed.length} طالبًا لهذه القاعة ✓`);
-      refreshSavedRooms();
-    };
-    reader.readAsText(file, "utf-8");
-  };
-
-  document.getElementById("btnSampleCSV").onclick = () => {
-    downloadText("blackboard-roster-sample.csv", BlackboardBridge.sampleRosterCSV());
-  };
-
-  document.getElementById("btnClearRoster").onclick = async () => {
-    if (!confirm("هل تريد تفريغ كشف الشعبة المحفوظ لهذه القاعة؟")) return;
-    await FiqhCore.setRoster([]);
-    toast("تم تفريغ كشف الشعبة بنجاح ✓");
-    refreshSavedRooms();
+    if (res.ok) { toast(`تم تفعيل القاعة ${code} ✓`); refreshSectionsAndRooms(); }
+    else { toast(res.error || "تعذر فتح القاعة"); }
   };
 
   document.getElementById("btnCopyHonors").onclick = () => {
-    const honors = BlackboardBridge.getHonorRoll(FiqhCore.getState(), (window.LESSON_01_DATA && window.LESSON_01_DATA.quiz ? window.LESSON_01_DATA.quiz.length : 10));
+    const honors = BlackboardBridge.getHonorRoll(FiqhCore.getState(), 10);
     if (!honors.length) { toast("لا يوجد متميزون للنسخ بعد"); return; }
     const txt = honors.map((h, i) => `${i + 1}. ${h.name} (${h.student_id}) — ${h.quizCorrect}/${h.quizTotal}`).join("\n");
     navigator.clipboard.writeText(txt).then(() => toast("تم نسخ قائمة المتميزين ✓"));
   };
-
   document.getElementById("btnExportHonors").onclick = () => {
-    const csv = BlackboardBridge.exportHonorRollCSV(FiqhCore.getState(), (window.LESSON_01_DATA && window.LESSON_01_DATA.quiz ? window.LESSON_01_DATA.quiz.length : 10));
-    downloadText(`honor-roll-${FiqhCore.getState().sessionCode}.csv`, csv);
-    toast("تم تصدير قائمة المتميزين (CSV) ✓");
+    downloadText(`honor-roll-${FiqhCore.getState().sessionCode}.csv`, BlackboardBridge.exportHonorRollCSV(FiqhCore.getState(), 10));
+    toast("تم تصدير قائمة المتميزين ✓");
   };
-
   document.getElementById("btnExport").onclick = () => {
     const wPart = Number(document.getElementById("wPart").value || 100);
     const wBonus = Number(document.getElementById("wBonus").value || 0);
     const title = document.getElementById("colTitle").value.trim() || "مشاركة الدرس الأول [Total Pts: 100 Score]";
-    const csv = BlackboardBridge.exportBlackboardCSV(FiqhCore.getState(), title, wPart, wBonus, (window.LESSON_01_DATA && window.LESSON_01_DATA.quiz ? window.LESSON_01_DATA.quiz.length : 10));
-    downloadText(`blackboard-grades-${FiqhCore.getState().sessionCode}.csv`, csv);
+    downloadText(`blackboard-grades-${FiqhCore.getState().sessionCode}.csv`, BlackboardBridge.exportBlackboardCSV(FiqhCore.getState(), title, wPart, wBonus, 10));
     toast("تم تصدير ملف الدرجات الجاهز للبلاك بورد ✓");
   };
 
+  // Multi-tab Auth Modal (Sign In / Sign Up / Magic Link / Demo Mode)
+  document.querySelectorAll("[data-authtab]").forEach((tb) => {
+    tb.onclick = () => {
+      authTab = tb.dataset.authtab;
+      document.querySelectorAll("[data-authtab]").forEach((x) => x.classList.toggle("active", x === tb));
+      document.getElementById("grpName").hidden = authTab !== "signup";
+      document.getElementById("grpPass").hidden = authTab === "magic";
+      document.getElementById("authPass").required = authTab !== "magic";
+      document.getElementById("btnAuthSubmit").textContent =
+        authTab === "signin" ? "دخول إلى لوحة الأستاذ"
+        : authTab === "signup" ? "إنشاء حساب أستاذ جديد"
+        : "إرسال رابط دخول فوري بالبريد";
+      document.getElementById("authErr").textContent = "";
+    };
+  });
+
   document.getElementById("authForm").onsubmit = async (e) => {
     e.preventDefault();
-    const res = await FiqhCore.signInInstructor(
-      document.getElementById("authEmail").value.trim(),
-      document.getElementById("authPass").value
-    );
-    if (!res.ok) {
-      document.getElementById("authErr").textContent = "تعذر تسجيل الدخول: " + (res.error || "");
+    const email = document.getElementById("authEmail").value.trim();
+    const pass = document.getElementById("authPass").value;
+    const errEl = document.getElementById("authErr");
+    errEl.textContent = "جاري التنفيذ...";
+
+    if (authTab === "magic") {
+      const r = await FiqhCore.sendMagicLink(email);
+      if (!r.ok) { errEl.textContent = r.error || "تعذر إرسال الرابط"; return; }
+      errEl.style.color = "var(--teal)";
+      errEl.textContent = "تم إرسال رابط الدخول الفوري إلى بريدك الإلكتروني ✓";
       return;
     }
+    if (authTab === "signup") {
+      const r = await FiqhCore.signUpInstructor(email, pass, document.getElementById("authName").value.trim());
+      if (!r.ok) { errEl.textContent = r.error || "تعذر إنشاء الحساب"; return; }
+      if (r.needsConfirm) {
+        errEl.style.color = "var(--teal)";
+        errEl.textContent = "تم إنشاء الحساب — فضلاً أكّد البريد الإلكتروني من رسالتك ثم سجّل الدخول.";
+        return;
+      }
+      document.getElementById("authModal").classList.remove("open");
+      boot();
+      return;
+    }
+    const res = await FiqhCore.signInInstructor(email, pass);
+    if (!res.ok) { errEl.textContent = "تعذر تسجيل الدخول: " + (res.error || ""); return; }
     document.getElementById("authModal").classList.remove("open");
     boot();
   };
 
+  document.getElementById("btnDemoDashboard").onclick = () => {
+    location.href = "./dashboard.html?mode=local";
+  };
+
+  document.getElementById("btnSignOut").onclick = async () => {
+    await FiqhCore.signOutInstructor();
+    location.reload();
+  };
+
   async function boot() {
+    await populateLessons();
     const urlCode = new URLSearchParams(window.location.search).get("code");
     const code = urlCode || FiqhCore.getState().sessionCode || "4829";
     const res = await FiqhCore.initInstructorSession(code, "lesson-01");
@@ -423,7 +818,11 @@ th { background: var(--surface-2); color: var(--tu-navy); }
       document.getElementById("authModal").classList.add("open");
       return;
     }
-    refreshSavedRooms();
+    if (FiqhCore.getMode() === "supabase") {
+      document.getElementById("btnSignOut").hidden = false;
+    }
+    await refreshSectionsAndRooms();
+    render(FiqhCore.getState());
   }
 
   FiqhCore.onSessionState(render);

@@ -92,7 +92,11 @@ def main():
     if len(sys.argv) > 1:
         targets = [pathlib.Path(a) for a in sys.argv[1:]]
     else:
-        targets = sorted(repo_root.glob("*.html")) + sorted(repo_root.glob("courses/**/styles/*/*.html"))
+        targets = (
+            sorted(repo_root.glob("*.html"))
+            + sorted(repo_root.glob("app/*.html"))
+            + sorted(repo_root.glob("courses/**/styles/*/*.html"))
+        )
     failed = False
     for path in targets:
         rel = path.resolve().relative_to(repo_root) if path.resolve().is_relative_to(repo_root) else path.name

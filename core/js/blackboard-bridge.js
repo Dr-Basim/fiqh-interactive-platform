@@ -1,4 +1,4 @@
-/* جسر البلاك بورد v3 — درجة المشاركة الكاملة لكل مشارك + لوحة المتميزين للتقويم الختامي (١٠٠٪) + تصدير CSV */
+/* جسر البلاك بورد v4 — درجة المشاركة الكاملة + لوحة المتميزين (١٠٠٪) + التقرير الفصلي التراكمي للشعبة */
 window.BlackboardBridge = {
   splitCSVLine(line) {
     const out = [];
@@ -61,9 +61,9 @@ window.BlackboardBridge = {
   },
 
   /**
-   * يحسب درجات الجلسة وفق الفلسفة التربوية المعتمدة:
+   * يحسب درجات جلسة درس واحد وفق الفلسفة التربوية المعتمدة:
    * - كل طالب شارك في أي نشاط يحصل على درجة المشاركة كاملة (سواء أصاب أم أخطأ).
-   * - التميّز (لوحة المتميزين ١٠٠٪) يُحتسب حصراً من أسئلة التقويم الختامي بعد الدرس (q1..qN) دون التهيئة أو المختبر.
+   * - التميّز (لوحة المتميزين ١٠٠٪) يُحتسب حصراً من أسئلة التقويم الختامي بعد الدرس (q1..qN).
    */
   computeGrades(state, participationWeight = 100, bonusPoints = 0, quizTotal = 10) {
     const allResponses = Object.values(state.responses || {});
@@ -110,6 +110,75 @@ window.BlackboardBridge = {
         total: partScore + bonusScore
       };
     });
+  },
+
+  /**
+   * التقرير الفصلي التراكمي لشعبة كاملة عبر جميع جلسات دروسها (v20.1)
+   */
+  computeSemesterReport(sectionRoster, sessionsList, responsesBySession, opts = {}) {
+    const perLessonPts = Number(opts.perLessonPoints ?? 10);
+    const bonusPerHonor = Number(opts.bonusPerHonor ?? 0);
+    const quizTotal = Number(opts.quizTotal ?? 10);
+    const sessions = Array.isArray(sessionsList) ? sessionsList : [];
+    const roster = Array.isArray(sectionRoster) ? [...sectionRoster] : [];
+    const knownIds = new Set(roster.map((s) => s.student_id));
+
+    sessions.forEach((sess) => {
+      const rows = (responsesBySession && responsesBySession[sess.session_code]) || [];
+      rows.forEach((r) => {
+        if (!knownIds.has(r.student_id)) {
+          knownIds.add(r.student_id);
+          roster.push({
+            student_id: r.student_id,
+            username: "s" + r.student_id,
+            name: r.student_name || `طالب #${r.student_id}`,
+            isGuest: true
+          });
+        }
+      });
+    });
+
+    return roster.map((st) => {
+      let attendedSessions = 0;
+      let honorCount = 0;
+      const perSession = {};
+
+      sessions.forEach((sess) => {
+        const rows = ((responsesBySession && responsesBySession[sess.session_code]) || [])
+          .filter((r) => r.student_id === st.student_id);
+        const participated = rows.length > 0;
+        const quizCorrect = rows.filter((r) => /^q\d+$/i.test(String(r.activity_id || "")) && r.is_correct === true).length;
+        const isHonor = quizTotal > 0 && quizCorrect === quizTotal;
+        if (participated) attendedSessions++;
+        if (isHonor) honorCount++;
+        perSession[sess.session_code] = { participated, isHonor, quizCorrect };
+      });
+
+      const partTotal = attendedSessions * perLessonPts;
+      const bonusTotal = honorCount * bonusPerHonor;
+      return {
+        ...st,
+        sessionsCount: sessions.length,
+        attendedSessions,
+        honorCount,
+        partTotal,
+        bonusTotal,
+        grandTotal: partTotal + bonusTotal,
+        perSession
+      };
+    });
+  },
+
+  exportSemesterBlackboardCSV(sectionRoster, sessionsList, responsesBySession, columnTitle = "المشاركة الفصلية التراكمية [Total Pts: 100 Score]", opts = {}) {
+    const rows = this.computeSemesterReport(sectionRoster, sessionsList, responsesBySession, opts);
+    const header = `"Last Name","First Name","Username","Student ID","${columnTitle}"`;
+    const body = rows.map((r) => {
+      const parts = String(r.name || "").trim().split(/\s+/);
+      const first = parts[0] || r.name;
+      const last = parts.slice(1).join(" ") || "-";
+      return `"${last}","${first}","${r.username}","${r.student_id}","${r.grandTotal}"`;
+    });
+    return "\uFEFF" + [header, ...body].join("\r\n");
   },
 
   getHonorRoll(state, quizTotal = 10) {

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script>
 try {
@@ -10,50 +10,51 @@ try {
   document.querySelector('meta[name="color-scheme"]').content = (s === "light" || s === "dark") ? s : "light";
   const qp = new URLSearchParams(location.search).get("palette");
   const sp = localStorage.getItem("fiqh01:ms-palette");
-  const pal = (qp === "taibah" || qp === "heritage") ? qp : ((sp === "taibah" || sp === "heritage") ? sp : "heritage");
+  const pal = (qp === "taibah" || qp === "heritage") ? qp : ((sp === "taibah" || sp === "heritage") ? sp : "taibah");
   document.documentElement.dataset.palette = pal;
 } catch {}
 </script>
-<title>البروجكتر (المخطوط التحقيقي) — المحاضرة الأولى | جامعة طيبة</title>
+<title>صفحة العرض الصفي — منصة دروس الفقه التفاعلية | جامعة طيبة</title>
+<link rel="manifest" href="../../../../../../manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="./manuscript.css?v=19.2">
+<link rel="stylesheet" href="./manuscript.css?v=21.0">
 </head>
-<body data-page="presenter">
+<body data-page="presenter" data-root="../../../../../../">
 
 <header class="ms-topbar">
   <div class="ms-brand">
     <img src="../../../../../../core/assets/taibah-emblem.svg" alt="شعار جامعة طيبة">
     <div class="ms-brand-text">
       <div class="ms-brand-title">العدة شرح العمدة</div>
-      <div class="ms-brand-sub">المخطوط التحقيقي · <bdi dir="ltr">ISLM 124</bdi></div>
+      <div class="ms-brand-sub">صفحة العرض الصفي · <bdi dir="ltr">ISLM 124</bdi></div>
     </div>
     <button type="button" class="ms-stamp live" id="btnLiveBadge" title="حالة البث الحي وعدد المشاركين"><span class="ms-dot" id="hudLiveDot" aria-hidden="true"></span><span id="hudRoomCode" class="tabular">4829</span><span id="hudLiveCount" class="tabular">· ٠</span></button>
   </div>
 
-  <nav class="ms-nav-cluster" aria-label="التنقل بين الأوراق">
-    <button type="button" class="ms-btn ms-btn-icon" id="btnPrevFolio" title="الورقة السابقة (←)" aria-label="الورقة السابقة">→</button>
+  <nav class="ms-nav-cluster" aria-label="التنقل بين محطات الدرس">
+    <button type="button" class="ms-btn ms-btn-icon" id="btnPrevFolio" title="المحطة السابقة (→)" aria-label="المحطة السابقة">→</button>
     <span class="ms-stamp tabular" id="folioCounter">١ / ٩</span>
-    <button type="button" class="ms-btn ms-btn-icon" id="btnNextFolio" title="الورقة التالية (→)" aria-label="الورقة التالية">←</button>
-    <button type="button" class="ms-btn" id="btnTocTrigger" popovertarget="folioToc">الأوراق (٩)</button>
+    <button type="button" class="ms-btn ms-btn-icon" id="btnNextFolio" title="المحطة التالية (←)" aria-label="المحطة التالية">←</button>
+    <button type="button" class="ms-btn" id="btnTocTrigger" popovertarget="folioToc">فهرس الدرس (٩)</button>
   </nav>
 
   <div class="ms-toolbar">
     <button type="button" class="ms-btn" id="btnSpotlight" aria-pressed="false" title="توسيع مساحة القراءة للعرض البعيد">وضع التركيز</button>
     <button type="button" class="ms-btn burgundy" id="btnLockToggle" title="اختصار لوحة المفاتيح: L">قفل الإجابات وكشف الصواب</button>
-    <button type="button" class="ms-btn copper" id="btnOpenBroadcast">QR</button>
-    <button type="button" class="ms-btn" id="btnPalette" title="تبديل الألوان بين التراثي وألوان جامعة طيبة">ألوان طيبة</button>
+    <button type="button" class="ms-btn copper" id="btnOpenBroadcast">QR والريموت</button>
+    <button type="button" class="ms-btn" id="btnPalette" title="تبديل الألوان بين ألوان جامعة طيبة والألوان التراثية">الألوان التراثية</button>
     <button type="button" class="ms-btn" id="btnTheme" title="تبديل المظهر الفاتح/الداكن">المظهر</button>
-    <a class="ms-btn" id="btnPreviewStudent" href="./student.html?demo=1" target="_blank" rel="noopener">الطالب</a>
-    <a class="ms-btn" href="../../../../../../index.html">البوابة</a>
+    <a class="ms-btn" id="btnPreviewStudent" href="./student.html?demo=1" target="_blank" rel="noopener">التفاعل الصفي</a>
+    <a class="ms-btn" href="../../../../../../index.html">الرئيسية</a>
   </div>
 </header>
 
-<div id="folioToc" class="ms-popover" popover="auto" aria-label="فهرس أوراق المخطوط">
-  <div class="ms-popover-head">فهرس أوراق المخطوط (٩ أوراق)</div>
+<div id="folioToc" class="ms-popover" popover="auto" aria-label="فهرس الدرس">
+  <div class="ms-popover-head">فهرس الدرس (٩ محطات)</div>
   <div class="ms-popover-list">
-    <button type="button" class="ms-popover-item" data-folio="0"><span>الغلاف وما ستتقنه ومدخل العبادة والطهارة</span><span class="ms-popover-num">٠١</span></button>
+    <button type="button" class="ms-popover-item" data-folio="0"><span>الغلاف وما ستتقنه والتمهيد المنهجي</span><span class="ms-popover-num">٠١</span></button>
     <button type="button" class="ms-popover-item" data-folio="1"><span>التهيئة القبلية (٩ سوائل)</span><span class="ms-popover-num">٠٢</span></button>
     <button type="button" class="ms-popover-item" data-folio="2"><span>م١: أصل الطهورية والمصادر السبعة</span><span class="ms-popover-num">٠٣</span></button>
     <button type="button" class="ms-popover-item" data-folio="3"><span>م٢: اختصاص الماء وحديث أسماء والقياس</span><span class="ms-popover-num">٠٤</span></button>
@@ -66,11 +67,11 @@ try {
 </div>
 
 <main class="ms-stage" id="main">
-  <!-- الورقة ٠: الغلاف التراثي، أهداف الدرس، والتمهيد المنهجي -->
+  <!-- المحطة ١: الغلاف وأهداف الدرس والتمهيد المنهجي -->
   <section class="folio slide slide-active" id="folio-0">
     <div class="folio-head">
       <div class="folio-head-title">
-        <span class="folio-kicker">ورقة ١ · المحطة ٠</span>
+        <span class="folio-kicker">المحطة ١ · تمهيد الدرس</span>
         <h1>مدخل العبادات، الطهارة والحدث، وأحكام المياه</h1>
       </div>
       <div class="folio-tabs" role="tablist" aria-label="أقسام المدخل والتمهيد">
@@ -82,11 +83,11 @@ try {
     <div class="book-spread spread-cover" id="msFolio0Body"></div>
   </section>
 
-  <!-- الورقة ١: التهيئة القبلية (٩ سوائل) -->
+  <!-- المحطة ٢: التهيئة القبلية (٩ سوائل) -->
   <section class="folio slide" id="folio-1">
     <div class="folio-head">
       <div class="folio-head-title">
-        <span class="folio-kicker">ورقة ٢ · المحطة ١</span>
+        <span class="folio-kicker">المحطة ٢ · التفاعل ١</span>
         <h2>التهيئة القبلية (٩ سوائل)</h2>
       </div>
       <span class="ms-stamp live">نشاط تفاعلي حي</span>
@@ -97,11 +98,11 @@ try {
     </div>
   </section>
 
-  <!-- الورقة ٢: م١ (أصل الطهورية) + لوحة المصادر السبعة -->
+  <!-- المحطة ٣: م١ (أصل الطهورية) + لوحة المصادر السبعة -->
   <section class="folio slide" id="folio-2">
     <div class="folio-head">
       <div class="folio-head-title">
-        <span class="folio-kicker">ورقة ٣ · المحطة ٢</span>
+        <span class="folio-kicker">المحطة ٣ · الشرح الصفي</span>
         <h2>مسألة ١: الأصل في الماء الطهورية</h2>
       </div>
       <span class="ms-stamp">متن وشرح حرفي + لوحة ٢</span>
@@ -112,11 +113,11 @@ try {
     </div>
   </section>
 
-  <!-- الورقة ٣: م٢ (اختصاص الماء بالمائعات) + لوحة حديث أسماء والقياس -->
+  <!-- المحطة ٤: م٢ (اختصاص الماء بالمائعات) + لوحة حديث أسماء والقياس -->
   <section class="folio slide" id="folio-3">
     <div class="folio-head">
       <div class="folio-head-title">
-        <span class="folio-kicker">ورقة ٤ · المحطة ٢</span>
+        <span class="folio-kicker">المحطة ٤ · الشرح الصفي</span>
         <h2>مسألة ٢: اختصاص الماء بالتطهير وعدم إجزاء المائعات</h2>
       </div>
       <span class="ms-stamp">متن وشرح حرفي + لوحة ٣</span>
@@ -127,11 +128,11 @@ try {
     </div>
   </section>
 
-  <!-- الورقة ٤: مختبر السوائل المعاصرة بمحورين -->
+  <!-- المحطة ٥: مختبر السوائل المعاصرة بمحورين -->
   <section class="folio slide" id="folio-4">
     <div class="folio-head">
       <div class="folio-head-title">
-        <span class="folio-kicker">ورقة ٥ · المحطة ٣</span>
+        <span class="folio-kicker">المحطة ٥ · التفاعل ٣</span>
         <h2>مختبر السوائل المعاصرة (رفع الحدث وإزالة النجس)</h2>
       </div>
       <span class="ms-stamp live">نشاط تفاعلي حي</span>
@@ -142,11 +143,11 @@ try {
     </div>
   </section>
 
-  <!-- الورقة ٥: المياه م٣–م٧ (القلتان والجاري وسوالب الطهورية) -->
+  <!-- المحطة ٦: المياه م٣–م٧ (القلتان والجاري وسوالب الطهورية) -->
   <section class="folio slide" id="folio-5">
     <div class="folio-head">
       <div class="folio-head-title">
-        <span class="folio-kicker">ورقة ٦ · المحطتان ٤ و٦</span>
+        <span class="folio-kicker">المحطة ٦ · الشرح الصفي</span>
         <h2>القلتان والجاري وسوالب الطهورية (م٣–م٧)</h2>
       </div>
       <div class="folio-tabs" role="tablist" aria-label="اختيار مسألة المياه">
@@ -163,11 +164,11 @@ try {
     </div>
   </section>
 
-  <!-- الورقة ٦: تطبيقات القلتين والماء الجاري (٤ حالات حية) -->
+  <!-- المحطة ٧: تطبيقات القلتين والماء الجاري (٤ حالات حية) -->
   <section class="folio slide" id="folio-6">
     <div class="folio-head">
       <div class="folio-head-title">
-        <span class="folio-kicker">ورقة ٧ · المحطة ٥</span>
+        <span class="folio-kicker">المحطة ٧ · التفاعل ٥</span>
         <h2>تطبيقات القلتين والماء الجاري (٤ حالات حية)</h2>
       </div>
       <span class="ms-stamp live">نشاط تفاعلي حي</span>
@@ -178,11 +179,11 @@ try {
     </div>
   </section>
 
-  <!-- الورقة ٧: الشك والاشتباه م٨–م١٢ + تطبيق حي (٤ حالات) -->
+  <!-- المحطة ٨: الشك والاشتباه م٨–م١٢ + تطبيق حي (٤ حالات) -->
   <section class="folio slide" id="folio-7">
     <div class="folio-head">
       <div class="folio-head-title">
-        <span class="folio-kicker">ورقة ٨ · المحطتان ٧ و٨</span>
+        <span class="folio-kicker">المحطة ٨ · الشرح والتفاعل</span>
         <h2>الشك وخفاء النجاسة والاشتباه (م٨–م١٢)</h2>
       </div>
       <div class="folio-tabs" role="tablist" aria-label="مسائل الشك والتطبيق">
@@ -200,11 +201,11 @@ try {
     </div>
   </section>
 
-  <!-- الورقة ٨: التقويم الختامي (١٠ أسئلة) + رادار الفهم المغلوط + لوحة المتميزين -->
+  <!-- المحطة ٩: التقويم الختامي (١٠ أسئلة) + رادار الفهم المغلوط + لوحة المتميزين -->
   <section class="folio slide" id="folio-8">
     <div class="folio-head">
       <div class="folio-head-title">
-        <span class="folio-kicker">ورقة ٩ · المحطة ٩</span>
+        <span class="folio-kicker">المحطة ٩ · التقويم الختامي</span>
         <h2>التقويم الختامي المؤصّل (١٠ أسئلة) ولوحة المتميزين</h2>
       </div>
       <span class="ms-stamp live">تقويم ختامي حي</span>
@@ -217,8 +218,8 @@ try {
 </main>
 
 <footer class="folio-footer">
-  <div class="folio-dots" aria-label="شريط الأوراق">
-    <button type="button" class="folio-dot active" data-folio="0">١. الغلاف</button>
+  <div class="folio-dots" aria-label="شريط محطات الدرس">
+    <button type="button" class="folio-dot active" data-folio="0">١. المدخل</button>
     <button type="button" class="folio-dot" data-folio="1">٢. التهيئة</button>
     <button type="button" class="folio-dot" data-folio="2">٣. م١</button>
     <button type="button" class="folio-dot" data-folio="3">٤. م٢</button>
@@ -233,16 +234,20 @@ try {
 
 <dialog id="broadcastDialog" class="ms-dialog" closedby="any" aria-labelledby="dlgTitle">
   <div class="ms-dialog-head">
-    <h2 id="dlgTitle">إدارة القاعة والبث الحي والباركود</h2>
+    <h2 id="dlgTitle">إدارة القاعة والباركود وريموت الأستاذ</h2>
     <form method="dialog"><button type="submit" class="ms-btn">إغلاق</button></form>
   </div>
   <div id="qrSyncStatus" class="ms-qr-status">
     <span id="qrSyncText">جاري فحص الاتصال بالبث الحي...</span>
     <button type="button" class="ms-btn copper" id="btnOpenAuthFromQR" hidden>تسجيل دخول الأستاذ</button>
   </div>
-  <div style="text-align:center">
+  <div class="ms-qr-tabs" role="tablist" aria-label="نوع الباركود">
+    <button type="button" class="ms-qr-tab" role="tab" data-qrtab="students" aria-selected="true">باركود الطلاب (صفحة التفاعل الصفي)</button>
+    <button type="button" class="ms-qr-tab" role="tab" data-qrtab="remote" aria-selected="false">ريموت الأستاذ (تحكم من جوالك)</button>
+  </div>
+  <div class="ms-qr-panel" data-qrpanel="students" style="text-align:center">
     <div id="qrBox" class="ms-qr-frame"></div>
-    <div style="margin-top:0.65rem;font-size:0.84rem;color:var(--ink-soft)">كود القاعة الحية</div>
+    <div style="margin-top:0.55rem;font-size:0.84rem;color:var(--ink-soft)">كود القاعة الحية</div>
     <div id="qrCodeText" class="ms-qr-code-num tabular">4829</div>
     <div id="qrUrlText" class="ms-qr-url" dir="ltr"></div>
     <div class="ms-qr-room-row">
@@ -256,6 +261,15 @@ try {
       <a class="ms-btn copper" id="lnkDashboard" href="../../../../../../dashboard.html?code=4829" target="_blank" rel="noopener">لوحة الأستاذ والدرجات</a>
     </div>
   </div>
+  <div class="ms-qr-panel" data-qrpanel="remote" hidden style="text-align:center">
+    <p style="font-size:0.82rem;color:var(--ink-soft);margin-bottom:0.65rem">امسح هذا الباركود <strong>بجوالك الشخصي فقط (خاص بالأستاذ)</strong> للتحكم في التنقل وقفل الإجابات وكشف الصواب أثناء حركتك في القاعة.</p>
+    <div id="remoteQrBox" class="ms-qr-frame"></div>
+    <div id="remoteUrlText" class="ms-qr-url" dir="ltr"></div>
+    <div class="ms-qr-controls">
+      <button type="button" class="ms-btn emerald" id="btnCopyRemote">نسخ رابط الريموت</button>
+      <a class="ms-btn" id="lnkOpenRemote" href="../../../../../../app/remote.html" target="_blank" rel="noopener">فتح الريموت هنا</a>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="authDialog" class="ms-dialog" closedby="any" aria-labelledby="authDlgTitle">
@@ -263,7 +277,7 @@ try {
     <h2 id="authDlgTitle">تسجيل دخول الأستاذ لتفعيل البث الحي</h2>
     <form method="dialog"><button type="submit" class="ms-btn">إغلاق</button></form>
   </div>
-  <p class="ms-auth-note">يلزم تسجيل الدخول مرةً واحدةً في هذا المتصفح لتصل إجابات الطلاب من الجوالات لحظياً إلى شاشة البروجكتر عبر Supabase.</p>
+  <p class="ms-auth-note">يلزم تسجيل الدخول مرةً واحدةً في هذا المتصفح لتصل إجابات الطلاب من الجوالات لحظياً إلى صفحة العرض الصفي عبر Supabase.</p>
   <form id="authForm">
     <label for="authEmail" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.25rem">البريد الجامعي / الحساب</label>
     <input class="ms-input" id="authEmail" type="email" required autocomplete="username" placeholder="name@taibah.edu.sa">
@@ -289,11 +303,12 @@ try {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="../../../../../../config.js?v=19.2"></script>
-<script src="../../../../../../core/js/fiqh-core.js?v=19.2"></script>
-<script src="../../../../../../core/js/blackboard-bridge.js?v=19.2"></script>
-<script src="../../lesson.js?v=19.2"></script>
-<script src="../style-studio/studio-visuals.js?v=19.2"></script>
-<script src="./manuscript.js?v=19.2"></script>
+<script src="../../../../../../config.js?v=21.0"></script>
+<script src="../../../../../../core/js/course-loader.js?v=21.0"></script>
+<script src="../../../../../../core/js/fiqh-core.js?v=21.0"></script>
+<script src="../../../../../../core/js/blackboard-bridge.js?v=21.0"></script>
+<script src="../../lesson.js?v=21.0"></script>
+<script src="../style-studio/studio-visuals.js?v=21.0"></script>
+<script src="./manuscript.js?v=21.0"></script>
 </body>
 </html>

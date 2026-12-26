@@ -24,6 +24,7 @@ function assert(cond, msg) {
 function checkAllScriptsSyntax() {
   const htmlFiles = [
     "presenter.html", "student.html", "study.html", "dashboard.html", "index.html", "live-classroom-demo.html", "bb-test.html",
+    "app/presenter.html", "app/student.html", "app/study.html", "app/remote.html",
     "courses/islm-124/lessons/lesson-01/styles/style-manuscript/presenter.html",
     "courses/islm-124/lessons/lesson-01/styles/style-manuscript/student.html",
     "courses/islm-124/lessons/lesson-01/styles/style-manuscript/study.html",
@@ -51,8 +52,10 @@ function checkAllScriptsSyntax() {
   const jsFiles = [
     "config.js",
     "sw.js",
+    "core/js/course-loader.js",
     "core/js/fiqh-core.js",
     "core/js/blackboard-bridge.js",
+    "core/js/pwa-install.js",
     "courses/islm-124/lessons/lesson-01/lesson.js",
     "courses/islm-124/lessons/lesson-01/app.js",
     "courses/islm-124/lessons/lesson-01/tracks.js",
@@ -572,6 +575,21 @@ function testBlackboardBridge() {
   const part = rows.find((r) => r.student_id === "4410002");
   assert(honor && honor.isHonorRoll === true && honor.quizCorrect === 10, "BlackboardBridge awards Honor Roll on 10/10 quiz");
   assert(part && part.isHonorRoll === false && part.partScore === 100 && part.total === 100, "BlackboardBridge awards full participation credit (100) without penalizing warmup errors");
+
+  // v20.1 Cumulative semester report check
+  assert(typeof BB.computeSemesterReport === "function" && typeof BB.exportSemesterBlackboardCSV === "function",
+    "v20.1 BlackboardBridge exposes cumulative semester report & CSV export");
+  const semRows = BB.computeSemesterReport(
+    [{ student_id: "4410001", username: "s4410001", name: "عبدالله الحربي" }],
+    [{ session_code: "1001", lesson_id: "lesson-01" }, { session_code: "1002", lesson_id: "lesson-02" }],
+    {
+      "1001": Array.from({ length: 10 }, (_, i) => ({ student_id: "4410001", activity_id: `q${i + 1}`, is_correct: true })),
+      "1002": [{ student_id: "4410001", activity_id: "warmup", is_correct: false }]
+    },
+    { perLessonPoints: 10, bonusPerHonor: 2, quizTotal: 10 }
+  );
+  assert(semRows.length === 1 && semRows[0].attendedSessions === 2 && semRows[0].honorCount === 1 && semRows[0].grandTotal === 22,
+    "v20.1 BlackboardBridge.computeSemesterReport aggregates multi-lesson attendance + honor bonuses accurately");
 }
 
 function buildDocFromHTML(html) {
@@ -982,6 +1000,55 @@ function testStudyAndAltVersions(D) {
     pcSlice.includes("حتيه ثم اقرصيه ثم اغسليه بالماء") && !pcSlice.includes("ثم النضح") &&
     svSrc.includes("rain-clip") && svSrc.includes("snow-clip") && svSrc.includes('cy="154"'),
     "v19.1 studio-visuals.js fixes Surah An-Nisa [43], Hadith Asma wording, rain/snow clipPaths, and m8 balance overlap");
+
+  // 10. v21.0 assertions: Official naming, Taibah default, 100%-width Study drawers, Unified app/*, PWA manifest
+  const appPres = fs.readFileSync(path.join(REPO, "app/presenter.html"), "utf8");
+  const appStu = fs.readFileSync(path.join(REPO, "app/student.html"), "utf8");
+  const appStudy = fs.readFileSync(path.join(REPO, "app/study.html"), "utf8");
+  const appRemote = fs.readFileSync(path.join(REPO, "app/remote.html"), "utf8");
+  const homeHtml = fs.readFileSync(path.join(REPO, "index.html"), "utf8");
+  assert(appPres.includes("صفحة العرض الصفي") && !appPres.includes("فهرس أوراق المخطوط") && appPres.includes('? sp : "taibah"'),
+    "v21.0 app/presenter.html uses official name 'صفحة العرض الصفي', removes manuscript wording, and defaults to Taibah palette");
+  assert(appStu.includes("صفحة التفاعل الصفي") && appStu.includes('? sp : "taibah"'),
+    "v21.0 app/student.html uses official name 'صفحة التفاعل الصفي' and defaults to Taibah palette");
+  assert(appStudy.includes("الصفحة الدراسية الشاملة") && appStudy.includes("فهرس الدرس") && appStudy.includes("هامش الدرس والشرح") &&
+    !appStudy.includes("فهرس المخطوط") && !appStudy.includes("هامش التحقيق") && !appStudy.includes("ms-sticky-marginalia") &&
+    appStudy.includes('id="lessonIndexDrawer"') && appStudy.includes('id="studyGlossDrawer"'),
+    "v21.0 app/study.html uses official names, removes fixed sidebar, and uses modern <dialog> drawers for index & gloss");
+  assert(appRemote.includes("ريموت الأستاذ") && appRemote.includes("remoteUpdateSession"),
+    "v21.0 app/remote.html provides instructor mobile remote control");
+  assert(homeHtml.includes("صفحة العرض الصفي") && homeHtml.includes("صفحة التفاعل الصفي") && homeHtml.includes("الصفحة الدراسية الشاملة") && homeHtml.includes("pwa-install.js"),
+    "v21.0 index.html presents Zero-Tech role portal with official page names and PWA installer");
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.webmanifest"), "utf8"));
+  assert(Array.isArray(manifest.icons) && manifest.icons.some((i) => i.sizes === "192x192") && manifest.icons.some((i) => i.sizes === "512x512") &&
+    Array.isArray(manifest.shortcuts) && manifest.shortcuts.length >= 3,
+    "v21.0 manifest.webmanifest defines 192/512 PNG icons and 3 native shortcuts");
+
+  // Verify clicking a gloss in app/study.html opens #studyGlossDrawer & updates #msStickyGloss
+  const appStudyDoc = buildDocFromHTML(appStudy);
+  appStudyDoc.body.dataset.page = "study";
+  const appStudyCtx = vm.createContext({
+    LESSON_01_DATA: D,
+    document: appStudyDoc,
+    location: { search: "", href: "https://fiqh-taibah.pages.dev/app/study.html" },
+    URLSearchParams,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    CSS: { supports: () => true },
+    addEventListener: () => {},
+    setTimeout,
+    clearTimeout,
+    console
+  });
+  appStudyCtx.window = appStudyCtx;
+  vm.runInContext(fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/styles/style-manuscript/manuscript.js"), "utf8"), appStudyCtx, { filename: "manuscript.js#v21-study" });
+  const firstNote = appStudyDoc.querySelector('#ms-masail [data-note]');
+  assert(Boolean(firstNote), "v21.0 app/study.html renders clickable gloss notes");
+  if (firstNote) {
+    firstNote.click();
+    assert(appStudyDoc.getElementById("studyGlossDrawer").open === true && appStudyDoc.getElementById("msStickyGloss").innerHTML.includes("gloss-head"),
+      "v21.0 clicking a gloss note in app/study.html opens #studyGlossDrawer and populates structured explanation");
+  }
 }
 
 checkAllScriptsSyntax();

@@ -1,0 +1,19 @@
+{
+  "platform": "منصة دروس الفقه التفاعلية — جامعة طيبة",
+  "version": "21.0",
+  "defaultCourse": "islm-124",
+  "defaultPalette": "taibah",
+  "courses": [
+    {
+      "id": "islm-124",
+      "code": "ISLM 124",
+      "title": "فقه الطهارة والصلاة",
+      "department": "قسم الدراسات الإسلامية",
+      "institution": "جامعة طيبة",
+      "reference": "العدة شرح العمدة — بهاء الدين المقدسي",
+      "courseFile": "courses/islm-124/course.json",
+      "readyLessonsCount": 1,
+      "plannedLessonsCount": 14
+    }
+  ]
+}

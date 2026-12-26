@@ -1,13 +1,49 @@
 {
+  "id": "islm-124",
   "code": "ISLM 124",
   "title": "فقه الطهارة والصلاة",
+  "department": "قسم الدراسات الإسلامية",
   "institution": "جامعة طيبة — قسم الدراسات الإسلامية",
   "reference": "العدة شرح العمدة — بهاء الدين المقدسي",
   "lessons": [
     {
       "id": "lesson-01",
+      "number": 1,
       "title": "كتاب الطهارة وباب أحكام المياه (المسائل ١–١٢)",
+      "shortTitle": "الدرس الأول: أحكام المياه",
+      "masailRange": "المسائل ١–١٢",
+      "hours": "ساعتان",
+      "dataVar": "LESSON_01_DATA",
+      "dataPath": "courses/islm-124/lessons/lesson-01/lesson.js",
+      "visualsPath": "courses/islm-124/lessons/lesson-01/styles/style-studio/studio-visuals.js",
       "status": "ready"
+    },
+    {
+      "id": "lesson-02",
+      "number": 2,
+      "title": "باب الآنية والاستنجاء وآداب قضاء الحاجة",
+      "shortTitle": "الدرس الثاني: الآنية والاستنجاء",
+      "masailRange": "قيد الإعداد في المرحلة ٤",
+      "hours": "ساعتان",
+      "status": "upcoming"
+    },
+    {
+      "id": "lesson-03",
+      "number": 3,
+      "title": "باب السواك وسنن الفطرة والوضوء وفروضه",
+      "shortTitle": "الدرس الثالث: الوضوء وفروضه",
+      "masailRange": "قيد الإعداد في المرحلة ٤",
+      "hours": "ساعتان",
+      "status": "upcoming"
+    },
+    {
+      "id": "lesson-04",
+      "number": 4,
+      "title": "باب المسح على الخفين والجبيرة ونواقض الوضوء",
+      "shortTitle": "الدرس الرابع: المسح ونواقض الوضوء",
+      "masailRange": "قيد الإعداد في المرحلة ٤",
+      "hours": "ساعتان",
+      "status": "upcoming"
     }
   ]
 }

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const s = localStorage.getItem("fiqh01:ms-color-scheme");
+  document.querySelector('meta[name="color-scheme"]').content = (s === "light" || s === "dark") ? s : "light";
+  const qp = new URLSearchParams(location.search).get("palette");
+  const sp = localStorage.getItem("fiqh01:ms-palette");
+  const pal = (qp === "taibah" || qp === "heritage") ? qp : ((sp === "taibah" || sp === "heritage") ? sp : "taibah");
+  document.documentElement.dataset.palette = pal;
+} catch {}
+</script>
+<title>الصفحة الدراسية الشاملة — منصة دروس الفقه التفاعلية | جامعة طيبة</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../courses/islm-124/lessons/lesson-01/styles/style-manuscript/manuscript.css?v=21.0">
+</head>
+<body data-page="study" data-root="../">
+<div class="ms-progress" id="msProgress" aria-hidden="true"></div>
+
+<div class="ms-study-header-wrap">
+  <header class="ms-topbar ms-study-header" id="msStudyHeader">
+    <div class="ms-brand">
+      <img src="../core/assets/taibah-emblem.svg" alt="شعار جامعة طيبة">
+      <div class="ms-brand-text">
+        <div class="ms-brand-title">الصفحة الدراسية الشاملة — باب أحكام المياه</div>
+        <div class="ms-brand-sub">فقه الطهارة والصلاة · <bdi dir="ltr">ISLM 124</bdi> · دراسة ومراجعة ذاتية</div>
+      </div>
+    </div>
+    <nav class="ms-toolbar" aria-label="أدوات الصفحة الدراسية الشاملة">
+      <button type="button" class="ms-btn emerald" id="btnOpenLessonIndex" aria-expanded="false" aria-controls="lessonIndexDrawer">☰ فهرس الدرس <span class="tabular" id="msStudyPctBadge">٠٪</span></button>
+      <button type="button" class="ms-btn" id="btnOpenStudyGloss" aria-controls="studyGlossDrawer">هامش الدرس والشرح</button>
+      <button type="button" class="ms-btn" id="btnPalette" title="تبديل الألوان بين ألوان جامعة طيبة والألوان التراثية">الألوان التراثية</button>
+      <button type="button" class="ms-btn" id="btnTheme">المظهر</button>
+      <a class="ms-btn" id="btnNavPresenter" href="./presenter.html">العرض الصفي</a>
+      <a class="ms-btn" id="btnNavStudent" href="./student.html?demo=1">التفاعل الصفي</a>
+      <a class="ms-btn" href="../index.html">الرئيسية</a>
+    </nav>
+  </header>
+</div>
+
+<div class="ms-study-shell">
+  <main id="msStudyMain"></main>
+</div>
+
+<div class="ms-study-fab-bar" aria-label="وصول سريع لفهرس الدرس والهامش">
+  <button type="button" class="ms-study-fab" id="fabOpenLessonIndex" aria-expanded="false" aria-controls="lessonIndexDrawer">☰ فهرس الدرس</button>
+  <button type="button" class="ms-study-fab secondary" id="fabOpenStudyGloss" aria-controls="studyGlossDrawer">هامش الدرس والشرح</button>
+</div>
+
+<dialog class="ms-drawer" id="lessonIndexDrawer" aria-label="فهرس الدرس">
+  <div class="ms-drawer-scroller">
+    <nav class="ms-drawer-sheet" aria-label="أقسام ومسائل الدرس">
+      <div class="ms-drawer-head">
+        <strong>فهرس الدرس</strong>
+        <button type="button" class="ms-btn" id="btnCloseLessonIndex" aria-label="إغلاق فهرس الدرس" autofocus>إغلاق ✕</button>
+      </div>
+      <div class="ms-drawer-body">
+        <div class="ms-index-links">
+          <a href="#ms-intro">١. المدخل وما ستتقنه والتمهيد المنهجي</a>
+          <a href="#ms-warm">٢. التهيئة القبلية (٩ سوائل)</a>
+          <a href="#ms-masail">٣. المتن والشرح الحرفي (م١–م١٢)</a>
+          <a href="#ms-lab">٤. مختبر السوائل المعاصرة</a>
+          <a href="#ms-cases">٥. تطبيقات القلتين والاشتباه</a>
+          <a href="#ms-quiz">٦. التقويم الختامي وتقرير إتقانك</a>
+        </div>
+        <div class="ms-masail-jump-label">انتقال مباشر للمسائل (م١ – م١٢)</div>
+        <div class="ms-masail-jump" aria-label="انتقال سريع للمسائل">
+          <a href="#ms-m-1">م١</a><a href="#ms-m-2">م٢</a><a href="#ms-m-3">م٣</a><a href="#ms-m-4">م٤</a>
+          <a href="#ms-m-5">م٥</a><a href="#ms-m-6">م٦</a><a href="#ms-m-7">م٧</a><a href="#ms-m-8">م٨</a>
+          <a href="#ms-m-9">م٩</a><a href="#ms-m-10">م١٠</a><a href="#ms-m-11">م١١</a><a href="#ms-m-12">م١٢</a>
+        </div>
+      </div>
+      <div class="ms-drawer-foot">
+        <span>إنجازك في أنشطة الدرس</span>
+        <span class="ms-stamp live tabular" id="msDrawerPctBadge">٠٪</span>
+      </div>
+    </nav>
+  </div>
+</dialog>
+
+<dialog class="ms-gloss-drawer" id="studyGlossDrawer" aria-label="هامش الدرس والشرح">
+  <div class="ms-gloss-drawer-handle" aria-hidden="true"></div>
+  <div class="ms-gloss-drawer-head">
+    <strong>هامش الدرس والشرح</strong>
+    <button type="button" class="ms-btn" id="btnCloseStudyGloss" aria-label="إغلاق هامش الدرس والشرح">إغلاق ✕</button>
+  </div>
+  <div class="ms-gloss-drawer-body" id="msStickyGloss" aria-live="polite">
+    <div class="ms-sticky-gloss-empty">
+      انقر على أي عبارة منقّطة داخل شرح العدة (في أي مسألة من م١ إلى م١٢) ليظهر شرحها اللغوي والأصولي وفائدتها الموثّقة هنا دون أن يضيق عرض النص.
+    </div>
+  </div>
+  <div class="ms-gloss-drawer-nav" id="msGlossDrawerNav" hidden></div>
+</dialog>
+
+<dialog id="visualZoomDialog" class="ms-dialog ms-zoom-dialog" closedby="any" aria-labelledby="zoomDlgTitle">
+  <div class="ms-dialog-head">
+    <h2 id="zoomDlgTitle">معاينة مكبّرة للرسم التفاعلي</h2>
+    <form method="dialog"><button type="submit" class="ms-btn">إغلاق (Esc)</button></form>
+  </div>
+  <div id="visualZoomHost" class="ms-zoom-host"></div>
+</dialog>
+
+<script src="../core/js/course-loader.js?v=21.0"></script>
+<script src="../core/js/pwa-install.js?v=21.0"></script>
+<script src="../courses/islm-124/lessons/lesson-01/lesson.js?v=21.0"></script>
+<script src="../courses/islm-124/lessons/lesson-01/styles/style-studio/studio-visuals.js?v=21.0"></script>
+<script src="../courses/islm-124/lessons/lesson-01/styles/style-manuscript/manuscript.js?v=21.0"></script>
+</body>
+</html>

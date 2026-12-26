@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const s = localStorage.getItem("fiqh01:ms-color-scheme");
+  document.querySelector('meta[name="color-scheme"]').content = (s === "light" || s === "dark") ? s : "light";
+  document.documentElement.dataset.palette = "taibah";
+} catch {}
+</script>
+<title>ريموت الأستاذ — التحكم في صفحة العرض الصفي | جامعة طيبة</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#F4F7FB, #0D111A);
+  --surf: light-dark(#FFFFFF, #151B27);
+  --ink: light-dark(#111827, #EEF2FA);
+  --soft: light-dark(#4B5563, #A3B1C6);
+  --line: light-dark(#D8E0EC, #283246);
+  --navy: light-dark(#111144, #8FA4FF);
+  --teal: light-dark(#0A8E6E, #34D399);
+  --royal: light-dark(#4056E3, #60A5FA);
+  --danger: light-dark(#B91C1C, #F87171);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100dvh; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  background: var(--bg); color: var(--ink);
+  padding: max(0.75rem, env(safe-area-inset-top, 0px)) 0.9rem max(1.25rem, env(safe-area-inset-bottom, 0px));
+}
+.shell { max-width: 28rem; margin: 0 auto; display: flex; flex-direction: column; gap: 0.85rem; }
+.hdr {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding-bottom: 0.6rem; border-bottom: 1px solid var(--line);
+}
+.hdr-brand { display: flex; align-items: center; gap: 0.6rem; }
+.hdr-brand img { width: 34px; height: 34px; }
+.hdr h1 { margin: 0; font-size: 1.05rem; color: var(--navy); }
+.hdr small { display: block; font-size: 0.75rem; color: var(--soft); }
+.pill {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.3rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+  border: 1px solid var(--line); background: var(--surf);
+}
+.pill.live { border-color: var(--teal); color: var(--teal); }
+.pill.warn { border-color: var(--danger); color: var(--danger); }
+.card {
+  background: var(--surf); border: 1px solid var(--line); border-radius: 14px; padding: 1rem;
+}
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem; text-align: center; }
+.kpi small { display: block; font-size: 0.74rem; color: var(--soft); }
+.kpi strong { display: block; font-size: 1.4rem; margin-top: 0.15rem; font-variant-numeric: tabular-nums; }
+.station-now {
+  margin-top: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 10px;
+  background: var(--bg); border-inline-start: 4px solid var(--royal);
+}
+.station-now small { display: block; font-size: 0.74rem; color: var(--soft); }
+.station-now strong { display: block; font-size: 0.96rem; margin-top: 0.15rem; }
+.nav-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 54px; padding: 0.75rem 1rem; border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--surf); color: var(--ink); font-family: inherit; font-size: 0.95rem; font-weight: 700;
+  cursor: pointer; text-decoration: none;
+}
+.btn.primary { background: var(--royal); border-color: var(--royal); color: #fff; }
+.btn.teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.full { width: 100%; min-height: 58px; font-size: 1rem; }
+.stations-list { display: grid; gap: 0.45rem; }
+.st-btn {
+  width: 100%; text-align: right; min-height: 46px; padding: 0.6rem 0.8rem;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+}
+.st-btn.active { border-color: var(--royal); background: var(--royal); color: #fff; }
+.st-badge { font-size: 0.7rem; padding: 0.14rem 0.45rem; border-radius: 999px; border: 1px solid currentColor; opacity: 0.88; }
+.toast {
+  position: fixed; bottom: max(1rem, env(safe-area-inset-bottom, 0px)); inset-inline: 1rem;
+  max-width: 26rem; margin: 0 auto; text-align: center;
+  background: var(--navy); color: #fff; padding: 0.65rem 1rem; border-radius: 10px;
+  font-size: 0.86rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body data-root="../">
+<div class="shell">
+  <header class="hdr">
+    <div class="hdr-brand">
+      <img src="../core/assets/taibah-emblem.svg" alt="شعار جامعة طيبة">
+      <div>
+        <h1>ريموت الأستاذ</h1>
+        <small id="rmSub">التحكم الحي في صفحة العرض الصفي</small>
+      </div>
+    </div>
+    <span class="pill live" id="rmStatus">جاري الاتصال...</span>
+  </header>
+
+  <section class="card">
+    <div class="kpis">
+      <div class="kpi"><small>كود القاعة</small><strong id="rmCode">—</strong></div>
+      <div class="kpi"><small>المشاركون حالياً</small><strong id="rmParticipants">٠</strong></div>
+    </div>
+    <div class="station-now">
+      <small id="rmLockState">حالة التفاعل: مفتوح</small>
+      <strong id="rmStationTitle">٠. مدخل العبادات والطهارة والحدث</strong>
+    </div>
+  </section>
+
+  <section class="card" style="display:grid;gap:0.65rem">
+    <div class="nav-pair">
+      <button type="button" class="btn" id="btnRmPrev">→ المحطة السابقة</button>
+      <button type="button" class="btn primary" id="btnRmNext">المحطة التالية ←</button>
+    </div>
+    <button type="button" class="btn danger full" id="btnRmLock">قفل الإجابات وكشف الصواب</button>
+  </section>
+
+  <section class="card">
+    <div style="font-size:0.86rem;font-weight:700;margin-bottom:0.6rem;color:var(--navy)">القفز المباشر بين محطات الدرس</div>
+    <div class="stations-list" id="rmStationsList"></div>
+  </section>
+
+  <div style="display:flex;gap:0.5rem">
+    <a class="btn" style="flex:1;min-height:46px;font-size:0.86rem" id="lnkRmDash" href="../dashboard.html">لوحة الأستاذ</a>
+    <a class="btn" style="flex:1;min-height:46px;font-size:0.86rem" href="../index.html">الرئيسية</a>
+  </div>
+</div>
+
+<div class="toast" id="rmToast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../config.js?v=21.0"></script>
+<script src="../core/js/fiqh-core.js?v=21.0"></script>
+<script>
+(function () {
+  "use strict";
+  const STATIONS = [
+    { idx: 0, label: "٠. مدخل الدرس وأهدافه والتمهيد", live: false },
+    { idx: 1, label: "١. التهيئة القبلية (٩ سوائل)", live: true },
+    { idx: 2, label: "٢. المسألتان ١–٢: أصل الطهورية واختصاص الماء", live: false },
+    { idx: 3, label: "٣. مختبر السوائل المعاصرة (محوران)", live: true },
+    { idx: 4, label: "٤. المسائل ٣–٦: القلتان والماء الجاري", live: false },
+    { idx: 5, label: "٥. تطبيق حي: حالات القلتين (٤ حالات)", live: true },
+    { idx: 6, label: "٦. المسألة ٧: سوالب الطهورية والمياه المعالجة", live: false },
+    { idx: 7, label: "٧. المسائل ٨–١٢: الشك وخفاء النجاسة والاشتباه", live: false },
+    { idx: 8, label: "٨. تطبيق حي: حالات الشك والاشتباه (٤ حالات)", live: true },
+    { idx: 9, label: "٩. التقويم الختامي المؤصّل (١٠ أسئلة)", live: true }
+  ];
+  const AR = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+  const toAr = (n) => String(n).replace(/\d/g, (d) => AR[Number(d)]);
+  const sp = new URLSearchParams(location.search);
+  const code = (sp.get("code") || (window.FiqhCore ? FiqhCore.getState().sessionCode : "4829") || "4829").trim();
+  const rt = (sp.get("rt") || "").trim();
+
+  let curState = { sessionCode: code, currentStation: 0, isLocked: false, revealAnswer: false, participants: 0 };
+
+  function buzz() {
+    try { if (navigator && navigator.vibrate) navigator.vibrate(25); } catch {}
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("rmToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+
+  function renderUI() {
+    const stObj = STATIONS[curState.currentStation] || STATIONS[0];
+    document.getElementById("rmCode").textContent = curState.sessionCode || code;
+    document.getElementById("rmParticipants").textContent = toAr(curState.participants || 0);
+    document.getElementById("rmStationTitle").textContent = stObj.label;
+    document.getElementById("rmLockState").textContent = curState.isLocked
+      ? "حالة التفاعل: مقفل — الصواب ظاهر على الشاشة والطلاب"
+      : "حالة التفاعل: مفتوح لاستقبال إجابات الطلاب";
+    const lockBtn = document.getElementById("btnRmLock");
+    lockBtn.textContent = curState.isLocked ? "فتح الإجابات (جولة جديدة)" : "قفل الإجابات وكشف الصواب";
+    lockBtn.className = `btn full ${curState.isLocked ? "teal" : "danger"}`;
+    document.getElementById("lnkRmDash").href = `../dashboard.html?code=${encodeURIComponent(curState.sessionCode || code)}`;
+
+    const listEl = document.getElementById("rmStationsList");
+    listEl.innerHTML = STATIONS.map((s) => `
+      <button type="button" class="st-btn ${s.idx === curState.currentStation ? "active" : ""}" data-st="${s.idx}">
+        <span>${s.label}</span>
+        ${s.live ? `<span class="st-badge">تفاعلي</span>` : ""}
+      </button>`).join("");
+    listEl.querySelectorAll("[data-st]").forEach((b) => {
+      b.addEventListener("click", () => pushChange({ currentStation: Number(b.dataset.st), isLocked: false, revealAnswer: false }));
+    });
+  }
+
+  async function pushChange(patch) {
+    buzz();
+    curState = Object.assign({}, curState, patch);
+    renderUI();
+    if (rt && typeof FiqhCore.remoteUpdateSession === "function") {
+      const r = await FiqhCore.remoteUpdateSession(code, rt, curState.currentStation, curState.isLocked, curState.revealAnswer);
+      if (r && r.ok) toast("تم التحديث على صفحة العرض الصفي ✓");
+      else toast(`تعذر التحديث: ${(r && (r.reason || r.error)) || "تحقق من الرابط"}`);
+      return;
+    }
+    if (typeof FiqhCore.setStation === "function") {
+      if ("currentStation" in patch) await FiqhCore.setStation(patch.currentStation);
+      else if ("isLocked" in patch) await FiqhCore.toggleLock();
+      toast("تم التحديث ✓");
+    }
+  }
+
+  document.getElementById("btnRmPrev").addEventListener("click", () => {
+    const nxt = Math.max(0, Number(curState.currentStation || 0) - 1);
+    pushChange({ currentStation: nxt, isLocked: false, revealAnswer: false });
+  });
+  document.getElementById("btnRmNext").addEventListener("click", () => {
+    const nxt = Math.min(STATIONS.length - 1, Number(curState.currentStation || 0) + 1);
+    pushChange({ currentStation: nxt, isLocked: false, revealAnswer: false });
+  });
+  document.getElementById("btnRmLock").addEventListener("click", () => {
+    const nxt = !curState.isLocked;
+    pushChange({ isLocked: nxt, revealAnswer: nxt });
+  });
+
+  async function pollRemote() {
+    if (!rt || typeof FiqhCore.remoteGetState !== "function") return;
+    const res = await FiqhCore.remoteGetState(code, rt);
+    const pill = document.getElementById("rmStatus");
+    if (res && res.ok && res.session) {
+      curState.sessionCode = res.session.session_code || code;
+      curState.currentStation = Number(res.session.current_station || 0);
+      curState.isLocked = Boolean(res.session.is_locked);
+      curState.revealAnswer = Boolean(res.session.reveal_answer || res.session.is_locked);
+      curState.participants = Number(res.participants || 0);
+      pill.textContent = "متصل حي ✓";
+      pill.className = "pill live";
+      renderUI();
+    } else {
+      pill.textContent = "رابط الريموت غير صالح";
+      pill.className = "pill warn";
+    }
+  }
+
+  async function boot() {
+    await FiqhCore.ensureReady();
+    const mode = FiqhCore.getMode();
+    const pill = document.getElementById("rmStatus");
+    if (rt && mode === "supabase" && typeof FiqhCore.remoteGetState === "function") {
+      await pollRemote();
+      setInterval(pollRemote, 3000);
+      return;
+    }
+    if (mode === "lan-live" || mode === "local") {
+      await FiqhCore.initInstructorSession(code, "lesson-01");
+      FiqhCore.onSessionState((st) => {
+        curState.sessionCode = st.sessionCode;
+        curState.currentStation = Number(st.currentStation || 0);
+        curState.isLocked = Boolean(st.isLocked);
+        curState.revealAnswer = Boolean(st.revealAnswer || st.isLocked);
+        curState.participants = new Set(Object.values(st.responses || {}).map((r) => r.student_id)).size;
+        pill.textContent = mode === "lan-live" ? "متصل محلياً (Wi-Fi)" : "وضع محلي";
+        pill.className = "pill live";
+        renderUI();
+      });
+      return;
+    }
+    const user = await FiqhCore.getInstructorUser();
+    if (user) {
+      await FiqhCore.initInstructorSession(code, "lesson-01");
+      FiqhCore.onSessionState((st) => {
+        curState.sessionCode = st.sessionCode;
+        curState.currentStation = Number(st.currentStation || 0);
+        curState.isLocked = Boolean(st.isLocked);
+        curState.revealAnswer = Boolean(st.revealAnswer || st.isLocked);
+        curState.participants = new Set(Object.values(st.responses || {}).map((r) => r.student_id)).size;
+        pill.textContent = "متصل بحساب الأستاذ ✓";
+        pill.className = "pill live";
+        renderUI();
+      });
+    } else {
+      pill.textContent = "امسح باركود الريموت من صفحة العرض الصفي";
+      pill.className = "pill warn";
+      renderUI();
+    }
+  }
+  renderUI();
+  boot();
+})();
+</script>
+</body>
+</html>
