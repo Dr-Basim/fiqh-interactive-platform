@@ -1053,6 +1053,16 @@ function testStudyAndAltVersions(D) {
   const msJsSrc = fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/styles/style-manuscript/manuscript.js"), "utf8");
   assert(msJsSrc.includes('{ id: "folio-3", station: 10 }') && msJsSrc.includes("10: 3"),
     "v21.0 folio-3 (م٢) maps cleanly to station 10 without bouncing back to folio-2");
+
+  // 11. v21.1 production live-sync & Cloudflare Pages SW hardening guards
+  const coreSrc = fs.readFileSync(path.join(REPO, "core/js/fiqh-core.js"), "utf8");
+  assert(coreSrc.includes("PUBLIC_SESSION_COLS") && coreSrc.includes("PUBLIC_SESSION_SELECT") &&
+    coreSrc.includes('pgOpts.select = PUBLIC_SESSION_COLS') && coreSrc.includes("supabasePollTimer"),
+    "v21.1 fiqh-core.js queries only non-PII public columns for anon students (REST + Realtime) with polling fallback");
+  const swSrc = fs.readFileSync(path.join(REPO, "sw.js"), "utf8");
+  assert(swSrc.includes('fiqh-taibah-v21.1') && swSrc.includes("async function cleanResponse") &&
+    swSrc.includes("res.redirected"),
+    "v21.1 sw.js strips Cloudflare Pages 308 redirected flag and supports offline pretty-URL fallback");
 }
 
 checkAllScriptsSyntax();

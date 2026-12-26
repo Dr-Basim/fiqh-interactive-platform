@@ -58,10 +58,27 @@
     );
   }
 
+  const PUBLIC_SESSION_COLS = [
+    "id",
+    "session_code",
+    "course_code",
+    "lesson_id",
+    "session_title",
+    "current_station",
+    "is_locked",
+    "reveal_answer",
+    "allow_open_join",
+    "is_active",
+    "created_at",
+    "updated_at"
+  ];
+  const PUBLIC_SESSION_SELECT = PUBLIC_SESSION_COLS.join(",");
+
   let engineMode = hasSupabaseConfig() ? "supabase" : "local";
   let lanOrigin = null;
   let lanEventSource = null;
   let lanPollTimer = null;
+  let supabasePollTimer = null;
   let modeReadyPromise = null;
   let currentRemoteToken = "";
   const sb = hasSupabaseConfig()
@@ -238,6 +255,10 @@
   }
 
   function clearSupabaseChannels() {
+    if (supabasePollTimer) {
+      try { clearInterval(supabasePollTimer); } catch {}
+      supabasePollTimer = null;
+    }
     if (!sb) return;
     activeChannels.forEach((ch) => {
       try { sb.removeChannel(ch); } catch {}
@@ -247,11 +268,20 @@
 
   async function syncSessionFromSupabase(sessionCode, includeResponses) {
     if (!sb) return;
-    const { data: sess } = await sb
+    let { data: sess, error: sessErr } = await sb
       .from("live_sessions")
-      .select("*")
+      .select(includeResponses ? "*" : PUBLIC_SESSION_SELECT)
       .eq("session_code", sessionCode)
       .maybeSingle();
+
+    if ((!sess && sessErr) && includeResponses) {
+      const pubRes = await sb
+        .from("live_sessions")
+        .select(PUBLIC_SESSION_SELECT)
+        .eq("session_code", sessionCode)
+        .maybeSingle();
+      sess = pubRes.data || null;
+    }
 
     if (sess) {
       state.sessionCode = sess.session_code;
@@ -304,11 +334,21 @@
     if (!sb) return;
     clearSupabaseChannels();
 
+    const pgOpts = {
+      event: "*",
+      schema: "public",
+      table: "live_sessions",
+      filter: `session_code=eq.${sessionCode}`
+    };
+    if (!includeResponses) {
+      pgOpts.select = PUBLIC_SESSION_COLS;
+    }
+
     const sessCh = sb
       .channel(`fiqh-session-${sessionCode}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "live_sessions", filter: `session_code=eq.${sessionCode}` },
+        pgOpts,
         (payload) => {
           const row = payload.new;
           if (!row) return;
@@ -327,7 +367,20 @@
           notifyAll();
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          if (supabasePollTimer) {
+            try { clearInterval(supabasePollTimer); } catch {}
+            supabasePollTimer = null;
+          }
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          if (!supabasePollTimer) {
+            supabasePollTimer = setInterval(() => {
+              syncSessionFromSupabase(sessionCode, includeResponses).catch(() => {});
+            }, 3000);
+          }
+        }
+      });
     activeChannels.push(sessCh);
 
     if (includeResponses) {

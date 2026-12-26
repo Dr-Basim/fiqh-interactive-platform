@@ -1,4 +1,4 @@
-const CACHE = "fiqh-taibah-v21.0";
+const CACHE = "fiqh-taibah-v21.1";
 const ASSETS = [
   "./",
   "./index.html",
@@ -38,11 +38,34 @@ const ASSETS = [
   "./courses/islm-124/lessons/lesson-01/styles/style-studio/studio-visuals.js"
 ];
 
+// Strip the Response.redirected flag so Cloudflare Pages pretty-URL 308 redirects
+// never fail offline navigation requests in Chromium ("redirected response").
+async function cleanResponse(res) {
+  if (!res || !res.redirected) return res;
+  const body = await res.arrayBuffer();
+  return new Response(body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: new Headers(res.headers)
+  });
+}
+
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE).then((c) =>
-      Promise.allSettled(ASSETS.map((url) => c.add(url)))
+      Promise.allSettled(
+        ASSETS.map(async (relUrl) => {
+          const absReq = new Request(new URL(relUrl, self.location.href).href, { redirect: "follow" });
+          const res = await fetch(absReq);
+          if (!res || !res.ok) return;
+          const clean = await cleanResponse(res.clone());
+          await c.put(absReq, clean.clone());
+          if (res.url && res.url !== absReq.url) {
+            await c.put(res.url, clean);
+          }
+        })
+      )
     )
   );
 });
@@ -68,16 +91,24 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Network-first with clean offline cache fallback for full offline study support
+  // Network-first with clean offline cache fallback (supports both .html and Cloudflare pretty URLs)
   e.respondWith(
     fetch(req)
-      .then((res) => {
+      .then(async (res) => {
         if (res && res.ok && url.origin === self.location.origin) {
-          const clone = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, clone)).catch(() => {});
+          const clean = await cleanResponse(res.clone());
+          caches.open(CACHE).then((c) => c.put(req, clean)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(req, { ignoreSearch: true }))
+      .catch(async () => {
+        const direct = await caches.match(req, { ignoreSearch: true });
+        if (direct) return direct;
+        if (!url.pathname.endsWith(".html") && !url.pathname.endsWith("/")) {
+          const htmlFallback = await caches.match(url.origin + url.pathname + ".html", { ignoreSearch: true });
+          if (htmlFallback) return htmlFallback;
+        }
+        return caches.match(new URL("./", self.location.href).href);
+      })
   );
 });

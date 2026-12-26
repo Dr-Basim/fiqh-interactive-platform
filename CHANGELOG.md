@@ -1,3 +1,8 @@
+## [v21.1] — 2026-12-27 (تحصين مزامنة الطالب الحية مع RLS الأعمدة + توافق `sw.js` مع الروابط النظيفة على Cloudflare Pages)
+- **`core/js/fiqh-core.js`:** ضبط استعلام `syncSessionFromSupabase` واشتراك `subscribeSupabase` (`postgres_changes`) لاختيار الأعمدة التشغيلية الـ ١٢ المصرح بها لدور `anon` (`PUBLIC_SESSION_COLS`) دون قراءة `roster`/`instructor_id`/`section_id`، تفاديًا لخطأ `HTTP 401 (42501)` على أجهزة الطلاب مع الحفاظ الكامل على حجب كشف الأسماء؛ وإضافة استطلاع احتياطي تلقائي كل ٣ ثوانٍ (`supabasePollTimer`) عند تعذر WebSockets في شبكات الجامعة.
+- **`sw.js` (`fiqh-taibah-v21.1`):** إضافة دالة `cleanResponse` لإزالة علامة `redirected` من استجابات التحويل `308` للروابط النظيفة في Cloudflare Pages (`/app/study` بدل `/app/study.html`)، وتخزين المسارين في الكاش لضمان فتح «الصفحة الدراسية الشاملة» بلا إنترنت حتى من أول تشغيل بعد التثبيت.
+- **`tools/test_runtime.js`:** إضافة اختبارات انحدار للتحقق من `PUBLIC_SESSION_COLS` و`cleanResponse`.
+
 ## [v21.0] — 2026-12-26 (إطلاق المنصة العملية الموحّدة — المراحل ١ + ٢ + ٣ كاملةً + النشر الحي على Cloudflare Pages)
 ### ١. أرشفة التاريخ (`v19.2-archive`)
 - حفظ النسخة السابقة `v19.2` في ٣ طبقات أرشيف دائمة: التزام Git (`723d86c`)، ووسم `v19.2-archive` وفرع `archive/v19.2` على GitHub، وحزمة `أرشيف الإصدارات السابقة/fiqh-interactive-platform-v19.2.zip`، ونسخة `supabase/schema.v19.backup.sql`، مع الإبقاء على `PLAN.md` التاريخي دون مساس.
