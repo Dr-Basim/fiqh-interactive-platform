@@ -62,11 +62,15 @@
   function withDirTransition(dir, fn) {
     if (typeof document.startViewTransition === "function") {
       try {
-        document.startViewTransition({ update: fn, types: [dir || "forward"] });
+        const vt = document.startViewTransition({ update: fn, types: [dir || "forward"] });
+        if (vt && vt.ready && typeof vt.ready.catch === "function") vt.ready.catch(() => {});
+        if (vt && vt.finished && typeof vt.finished.catch === "function") vt.finished.catch(() => {});
         return;
       } catch {
         try {
-          document.startViewTransition(fn);
+          const vt2 = document.startViewTransition(fn);
+          if (vt2 && vt2.ready && typeof vt2.ready.catch === "function") vt2.ready.catch(() => {});
+          if (vt2 && vt2.finished && typeof vt2.finished.catch === "function") vt2.finished.catch(() => {});
           return;
         } catch {}
       }
@@ -83,13 +87,25 @@
     toast._t = setTimeout(() => el.classList.remove("show"), 2400);
   }
 
-  // Theme switcher (light-dark())
+  // Theme switcher (explicit data-theme + colorScheme + meta sync — zero Chromium light-dark() caching drift)
+  function syncThemeMode(mode) {
+    const m = mode === "dark" ? "dark" : "light";
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = m;
+    if (document.documentElement) {
+      if (document.documentElement.dataset) document.documentElement.dataset.theme = m;
+      if (document.documentElement.style) document.documentElement.style.colorScheme = m;
+    }
+  }
+  const initMeta = document.querySelector('meta[name="color-scheme"]');
+  syncThemeMode((document.documentElement && document.documentElement.dataset && document.documentElement.dataset.theme) || (initMeta && initMeta.content) || "light");
+
   const themeBtn = document.getElementById("btnTheme");
   if (themeBtn) {
     themeBtn.addEventListener("click", () => {
-      const meta = document.querySelector('meta[name="color-scheme"]');
-      const next = meta && meta.content === "dark" ? "light" : "dark";
-      if (meta) meta.content = next;
+      const cur = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.theme) || (initMeta && initMeta.content) || "light";
+      const next = cur === "dark" ? "light" : "dark";
+      syncThemeMode(next);
       try { localStorage.setItem("fiqh01:ms-color-scheme", next); } catch {}
     });
   }
@@ -404,7 +420,7 @@
       { id: "folio-0", station: 0 }, // الغلاف + أهداف الطالب + التمهيد + renderPuritySimulator/renderPurityTree
       { id: "folio-1", station: 1 }, // التهيئة القبلية
       { id: "folio-2", station: 2 }, // م١ + renderSourcesAndWater
-      { id: "folio-3", station: 2 }, // م٢ + renderAsmaQiyas
+      { id: "folio-3", station: 10 }, // م٢ + renderAsmaQiyas
       { id: "folio-4", station: 3 }, // مختبر السوائل بمحورين
       { id: "folio-5", station: 4 }, // م٣–م٧ (4 لم٣–م٦، 6 لم٧) + renderQullatayn/renderSalb
       { id: "folio-6", station: 5 }, // تطبيقات القلتين (٤ حالات)
@@ -1090,7 +1106,7 @@
             <h3 class="cover-title">${esc(DATA.title)}</h3>
             <p class="cover-subtitle">${esc(DATA.text.source)}</p>
             ${renderStudentOutcomes(DATA.syllabus.clos, DATA.syllabus.studentIntro, true)}
-            <div class="cover-rule-note"><strong>للمتابعة التمهيدية:</strong> اختر تبويب <strong>«٢. العبادة والنية والقواعد»</strong> ثم <strong>«٣. الطهارة ومفاتيح المصطلحات»</strong> في أعلى الورقة لاستعراض كامل التمهيد المنهجي قبل المتن.</div>
+            <div class="cover-rule-note"><strong>للمتابعة التمهيدية:</strong> اختر تبويب <strong>«٢. العبادة والنية والقواعد»</strong> ثم <strong>«٣. الطهارة ومفاتيح المصطلحات»</strong> في أعلى المحطة لاستعراض كامل التمهيد المنهجي قبل المتن.</div>
           </div>`;
       }
 
@@ -1443,11 +1459,11 @@
           btnLock.classList.toggle("burgundy", !st.isLocked);
           btnLock.classList.toggle("emerald", Boolean(st.isLocked));
         }
-        // Sync presenter folio if remote phone changed station!
+        // Sync presenter folio if remote phone changed station (including station 10 -> folio-3 م٢)
         const remoteSt = Number(st.currentStation);
-        const curMapped = activeFolio === 5 ? (f5Mid === "7" ? 6 : 4) : (activeFolio === 7 ? (f7Mode === "cases" ? 8 : 7) : FOLIOS[activeFolio].station);
+        const curMapped = activeFolio === 3 ? 10 : (activeFolio === 5 ? (f5Mid === "7" ? 6 : 4) : (activeFolio === 7 ? (f7Mode === "cases" ? 8 : 7) : FOLIOS[activeFolio].station));
         if (!Number.isNaN(remoteSt) && remoteSt !== curMapped) {
-          const stationToFolio = { 0: 0, 1: 1, 2: 2, 3: 4, 4: 5, 5: 6, 6: 5, 7: 7, 8: 7, 9: 8 };
+          const stationToFolio = { 0: 0, 1: 1, 2: 2, 10: 3, 3: 4, 4: 5, 5: 6, 6: 5, 7: 7, 8: 7, 9: 8 };
           const targetF = stationToFolio[remoteSt];
           if (targetF !== undefined) {
             if (remoteSt === 6 && f5Mid !== "7") { f5Mid = "7"; syncF5View(false); }
@@ -1481,7 +1497,8 @@
       "٦. المسألة ٧: سوالب الطهورية والمياه المعالجة",
       "٧. المسائل ٨–١٢: الشك وخفاء النجاسة والاشتباه",
       "٨. تطبيق حي: حالات الشك والاشتباه (٤ حالات)",
-      "٩. التقويم الختامي المؤصّل (١٠ أسئلة)"
+      "٩. التقويم الختامي المؤصّل (١٠ أسئلة)",
+      "٢ب. المسألة ٢: اختصاص الماء بالتطهير وعدم إجزاء المائعات"
     ];
     const EXERCISE_STATIONS = new Set([1, 3, 5, 8, 9]);
     const urlParams = new URLSearchParams(window.location.search);
@@ -1803,9 +1820,8 @@
       "8": { num: "لوحة ٦", title: "محرك الشك والاشتباه وحاسبة الثياب", method: "renderDoubtGarmentEngine", opts: { initialMode: "m12" }, hostId: "msStudySvg6" }
     };
 
-    // --- Modern Web Guidance Navigation Drawer (#lessonIndexDrawer) ---
+    // --- Native RTL Top-Layer Slide-Over Drawer (#lessonIndexDrawer) ---
     const indexDrawer = document.getElementById("lessonIndexDrawer");
-    const indexScroller = indexDrawer && indexDrawer.querySelector ? indexDrawer.querySelector(".ms-drawer-scroller") : null;
     const indexSheet = indexDrawer && indexDrawer.querySelector ? indexDrawer.querySelector(".ms-drawer-sheet") : null;
     const indexOpenBtns = [
       document.getElementById("btnOpenLessonIndex"),
@@ -1813,86 +1829,50 @@
     ].filter(Boolean);
     const indexCloseBtn = document.getElementById("btnCloseLessonIndex");
 
-    async function openIndexDrawer() {
+    function openIndexDrawer() {
       if (!indexDrawer) return;
       if (typeof indexDrawer.showModal === "function") {
-        try { indexDrawer.showModal(); } catch {}
+        try { if (!indexDrawer.open) indexDrawer.showModal(); } catch {}
       } else {
         indexDrawer.open = true;
       }
       indexOpenBtns.forEach((b) => b.setAttribute("aria-expanded", "true"));
-      if (indexScroller && indexSheet && typeof indexScroller.scrollTo === "function") {
-        const supportsInitial = typeof CSS !== "undefined" && CSS.supports && CSS.supports("scroll-initial-target", "nearest");
-        const isRtl = (document.documentElement && document.documentElement.dir === "rtl");
-        if (!supportsInitial) {
-          const closedX = isRtl ? -(indexSheet.offsetWidth || 320) : (indexScroller.offsetWidth || 320);
-          try { indexScroller.scrollTo({ left: closedX, behavior: "instant" }); } catch {}
-          if (typeof requestAnimationFrame === "function") {
-            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          }
-        }
-        try { indexScroller.scrollTo({ left: 0, behavior: "auto" }); } catch {}
-      }
     }
 
-    function closeIndexDrawer(immediate = false) {
+    function closeIndexDrawer() {
       if (!indexDrawer) return;
-      const finishClose = () => {
-        if (typeof indexDrawer.close === "function") { try { indexDrawer.close(); } catch {} }
-        else { indexDrawer.open = false; }
-        indexOpenBtns.forEach((b) => b.setAttribute("aria-expanded", "false"));
-      };
-      if (immediate || !indexScroller || !indexSheet || typeof IntersectionObserver === "undefined" || typeof indexScroller.scrollTo !== "function") {
-        finishClose();
-        return;
-      }
-      const isRtl = (document.documentElement && document.documentElement.dir === "rtl");
-      const closedX = isRtl ? -(indexSheet.offsetWidth || 320) : (indexScroller.offsetWidth || 320);
-      try { indexScroller.scrollTo({ left: closedX, behavior: "auto" }); } catch { finishClose(); }
-      clearTimeout(closeIndexDrawer._fallbackT);
-      closeIndexDrawer._fallbackT = setTimeout(() => { if (indexDrawer.open) finishClose(); }, 340);
+      if (typeof indexDrawer.close === "function") { try { indexDrawer.close(); } catch {} }
+      else { indexDrawer.open = false; }
+      indexOpenBtns.forEach((b) => b.setAttribute("aria-expanded", "false"));
     }
 
-    if (indexDrawer && indexScroller && indexSheet) {
+    if (indexDrawer) {
       indexOpenBtns.forEach((b) => b.addEventListener("click", openIndexDrawer));
-      if (indexCloseBtn) indexCloseBtn.addEventListener("click", () => closeIndexDrawer(false));
+      if (indexCloseBtn) indexCloseBtn.addEventListener("click", closeIndexDrawer);
 
+      // Light-dismiss when clicking dimmed backdrop (outside drawer box)
       indexDrawer.addEventListener("click", (e) => {
-        if (e.target && !indexSheet.contains(e.target)) closeIndexDrawer(false);
+        if (e.target === indexDrawer) closeIndexDrawer();
       });
-      indexDrawer.addEventListener("cancel", (e) => {
-        if (e.cancelable) {
-          e.preventDefault();
-          closeIndexDrawer(false);
+      indexDrawer.addEventListener("close", () => {
+        indexOpenBtns.forEach((b) => b.setAttribute("aria-expanded", "false"));
+      });
+
+      // Touch swipe-right-to-close in RTL
+      let touchStartX = null;
+      indexDrawer.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      indexDrawer.addEventListener("touchend", (e) => {
+        if (touchStartX != null && e.changedTouches && e.changedTouches.length === 1) {
+          if (e.changedTouches[0].clientX - touchStartX > 65) closeIndexDrawer();
         }
-      });
-
-      if (typeof IntersectionObserver !== "undefined") {
-        const visibleThreshold = 1 / Math.max(320, (typeof window !== "undefined" && window.innerWidth) || 1024);
-        const io = new IntersectionObserver((entries) => {
-          const entry = entries[entries.length - 1];
-          if (!entry) return;
-          if (entry.intersectionRatio < visibleThreshold && indexDrawer.open) {
-            if (typeof indexDrawer.close === "function") { try { indexDrawer.close(); } catch {} }
-            indexOpenBtns.forEach((b) => b.setAttribute("aria-expanded", "false"));
-          } else if (entry.intersectionRatio === 1) {
-            indexOpenBtns.forEach((b) => b.setAttribute("aria-expanded", "true"));
-          }
-        }, { root: indexDrawer, threshold: [visibleThreshold, 1] });
-        io.observe(indexSheet);
-      }
-
-      if (typeof CSS !== "undefined" && CSS.supports && !CSS.supports("animation-timeline: scroll()")) {
-        indexScroller.addEventListener("scroll", () => {
-          const w = Math.max(1, indexSheet.offsetWidth || 320);
-          const ratio = Math.max(0, Math.min(1, 1 - Math.abs(indexScroller.scrollLeft) / w));
-          indexDrawer.style.setProperty("--drawer-backdrop", String(ratio));
-        }, { passive: true });
-      }
+        touchStartX = null;
+      }, { passive: true });
 
       indexDrawer.querySelectorAll("a[href^='#']").forEach((lnk) => {
         lnk.addEventListener("click", () => {
-          closeIndexDrawer(true);
+          closeIndexDrawer();
         });
       });
     }
@@ -1948,6 +1928,7 @@
         </div>
         ${renderRichGlossBody(n)}
         ${enrichHtml}`;
+      box.scrollTop = 0;
 
       if (navBox && mid && DATA.text.masail[mid] && DATA.text.masail[mid].notes) {
         const entries = Object.entries(DATA.text.masail[mid].notes);

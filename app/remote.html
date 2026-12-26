@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#111144">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="../core/assets/icon-192.png">
 <script>
 try {
   const s = localStorage.getItem("fiqh01:ms-color-scheme");
-  document.querySelector('meta[name="color-scheme"]').content = (s === "light" || s === "dark") ? s : "light";
+  const mode = (s === "light" || s === "dark") ? s : "light";
+  document.querySelector('meta[name="color-scheme"]').content = mode;
+  document.documentElement.dataset.theme = mode;
+  document.documentElement.style.colorScheme = mode;
   document.documentElement.dataset.palette = "taibah";
 } catch {}
 </script>
@@ -18,16 +24,28 @@ try {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap">
 <style>
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#F4F7FB, #0D111A);
-  --surf: light-dark(#FFFFFF, #151B27);
-  --ink: light-dark(#111827, #EEF2FA);
-  --soft: light-dark(#4B5563, #A3B1C6);
-  --line: light-dark(#D8E0EC, #283246);
-  --navy: light-dark(#111144, #8FA4FF);
-  --teal: light-dark(#0A8E6E, #34D399);
-  --royal: light-dark(#4056E3, #60A5FA);
-  --danger: light-dark(#B91C1C, #F87171);
+  color-scheme: light;
+  --bg: #F4F7FB;
+  --surf: #FFFFFF;
+  --ink: #111827;
+  --soft: #4B5563;
+  --line: #D8E0EC;
+  --navy: #111144;
+  --teal: #0A8E6E;
+  --royal: #4056E3;
+  --danger: #B91C1C;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0D111A;
+  --surf: #151B27;
+  --ink: #EEF2FA;
+  --soft: #A3B1C6;
+  --line: #283246;
+  --navy: #8FA4FF;
+  --teal: #34D399;
+  --royal: #60A5FA;
+  --danger: #F87171;
 }
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -141,13 +159,15 @@ body {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../config.js?v=21.0"></script>
 <script src="../core/js/fiqh-core.js?v=21.0"></script>
+<script src="../core/js/pwa-install.js?v=21.0"></script>
 <script>
 (function () {
   "use strict";
   const STATIONS = [
     { idx: 0, label: "٠. مدخل الدرس وأهدافه والتمهيد", live: false },
     { idx: 1, label: "١. التهيئة القبلية (٩ سوائل)", live: true },
-    { idx: 2, label: "٢. المسألتان ١–٢: أصل الطهورية واختصاص الماء", live: false },
+    { idx: 2, label: "٢أ. المسألة ١: أصل الطهورية والمصادر السبعة", live: false },
+    { idx: 10, label: "٢ب. المسألة ٢: اختصاص الماء وحديث أسماء والقياس", live: false },
     { idx: 3, label: "٣. مختبر السوائل المعاصرة (محوران)", live: true },
     { idx: 4, label: "٤. المسائل ٣–٦: القلتان والماء الجاري", live: false },
     { idx: 5, label: "٥. تطبيق حي: حالات القلتين (٤ حالات)", live: true },
@@ -178,7 +198,7 @@ body {
   }
 
   function renderUI() {
-    const stObj = STATIONS[curState.currentStation] || STATIONS[0];
+    const stObj = STATIONS.find((s) => s.idx === curState.currentStation) || STATIONS[0];
     document.getElementById("rmCode").textContent = curState.sessionCode || code;
     document.getElementById("rmParticipants").textContent = toAr(curState.participants || 0);
     document.getElementById("rmStationTitle").textContent = stObj.label;
@@ -203,12 +223,18 @@ body {
 
   async function pushChange(patch) {
     buzz();
+    const prevState = Object.assign({}, curState);
     curState = Object.assign({}, curState, patch);
     renderUI();
     if (rt && typeof FiqhCore.remoteUpdateSession === "function") {
       const r = await FiqhCore.remoteUpdateSession(code, rt, curState.currentStation, curState.isLocked, curState.revealAnswer);
-      if (r && r.ok) toast("تم التحديث على صفحة العرض الصفي ✓");
-      else toast(`تعذر التحديث: ${(r && (r.reason || r.error)) || "تحقق من الرابط"}`);
+      if (r && r.ok) {
+        toast("تم التحديث على صفحة العرض الصفي ✓");
+      } else {
+        curState = prevState;
+        renderUI();
+        toast(`تعذر التحديث: ${(r && (r.reason || r.error)) || "تحقق من الرابط"}`);
+      }
       return;
     }
     if (typeof FiqhCore.setStation === "function") {
@@ -219,12 +245,14 @@ body {
   }
 
   document.getElementById("btnRmPrev").addEventListener("click", () => {
-    const nxt = Math.max(0, Number(curState.currentStation || 0) - 1);
-    pushChange({ currentStation: nxt, isLocked: false, revealAnswer: false });
+    const pos = Math.max(0, STATIONS.findIndex((s) => s.idx === curState.currentStation));
+    const nxtObj = STATIONS[Math.max(0, pos - 1)] || STATIONS[0];
+    pushChange({ currentStation: nxtObj.idx, isLocked: false, revealAnswer: false });
   });
   document.getElementById("btnRmNext").addEventListener("click", () => {
-    const nxt = Math.min(STATIONS.length - 1, Number(curState.currentStation || 0) + 1);
-    pushChange({ currentStation: nxt, isLocked: false, revealAnswer: false });
+    const pos = STATIONS.findIndex((s) => s.idx === curState.currentStation);
+    const nxtObj = STATIONS[Math.min(STATIONS.length - 1, (pos < 0 ? 0 : pos) + 1)] || STATIONS[STATIONS.length - 1];
+    pushChange({ currentStation: nxtObj.idx, isLocked: false, revealAnswer: false });
   });
   document.getElementById("btnRmLock").addEventListener("click", () => {
     const nxt = !curState.isLocked;

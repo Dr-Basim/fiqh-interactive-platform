@@ -169,14 +169,20 @@ window.BlackboardBridge = {
     });
   },
 
+  csvCell(val) {
+    let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  },
+
   exportSemesterBlackboardCSV(sectionRoster, sessionsList, responsesBySession, columnTitle = "المشاركة الفصلية التراكمية [Total Pts: 100 Score]", opts = {}) {
     const rows = this.computeSemesterReport(sectionRoster, sessionsList, responsesBySession, opts);
-    const header = `"Last Name","First Name","Username","Student ID","${columnTitle}"`;
+    const header = [this.csvCell("Last Name"), this.csvCell("First Name"), this.csvCell("Username"), this.csvCell("Student ID"), this.csvCell(columnTitle)].join(",");
     const body = rows.map((r) => {
       const parts = String(r.name || "").trim().split(/\s+/);
       const first = parts[0] || r.name;
       const last = parts.slice(1).join(" ") || "-";
-      return `"${last}","${first}","${r.username}","${r.student_id}","${r.grandTotal}"`;
+      return [this.csvCell(last), this.csvCell(first), this.csvCell(r.username), this.csvCell(r.student_id), this.csvCell(r.grandTotal)].join(",");
     });
     return "\uFEFF" + [header, ...body].join("\r\n");
   },
@@ -187,21 +193,21 @@ window.BlackboardBridge = {
 
   exportBlackboardCSV(state, columnTitle = "مشاركة الدرس الأول [Total Pts: 100 Score]", participationWeight = 100, bonusPoints = 0, quizTotal = 10) {
     const rows = this.computeGrades(state, participationWeight, bonusPoints, quizTotal);
-    const header = `"Last Name","First Name","Username","Student ID","${columnTitle}"`;
+    const header = [this.csvCell("Last Name"), this.csvCell("First Name"), this.csvCell("Username"), this.csvCell("Student ID"), this.csvCell(columnTitle)].join(",");
     const body = rows.map((r) => {
       const parts = String(r.name || "").trim().split(/\s+/);
       const first = parts[0] || r.name;
       const last = parts.slice(1).join(" ") || "-";
-      return `"${last}","${first}","${r.username}","${r.student_id}","${r.total}"`;
+      return [this.csvCell(last), this.csvCell(first), this.csvCell(r.username), this.csvCell(r.student_id), this.csvCell(r.total)].join(",");
     });
     return "\uFEFF" + [header, ...body].join("\r\n");
   },
 
   exportHonorRollCSV(state, quizTotal = 10) {
     const honors = this.getHonorRoll(state, quizTotal);
-    const header = '"الرقم الجامعي","اسم الطالب","اسم المستخدم","نتيجة التقويم الختامي","النسبة","كود القاعة"';
+    const header = [this.csvCell("الرقم الجامعي"), this.csvCell("اسم الطالب"), this.csvCell("اسم المستخدم"), this.csvCell("نتيجة التقويم الختامي"), this.csvCell("النسبة"), this.csvCell("كود القاعة")].join(",");
     const body = honors.map((r) =>
-      `"${r.student_id}","${r.name}","${r.username}","${r.quizCorrect} / ${r.quizTotal}","100%","${state.sessionCode || ""}"`
+      [this.csvCell(r.student_id), this.csvCell(r.name), this.csvCell(r.username), this.csvCell(`${r.quizCorrect} / ${r.quizTotal}`), this.csvCell("100%"), this.csvCell(state.sessionCode || "")].join(",")
     );
     return "\uFEFF" + [header, ...body].join("\r\n");
   },

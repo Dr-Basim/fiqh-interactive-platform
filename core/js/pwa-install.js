@@ -29,13 +29,7 @@
     const btns = document.querySelectorAll("[data-pwa-install]");
     const installed = isStandalone();
     btns.forEach((btn) => {
-      if (installed) {
-        btn.hidden = true;
-      } else if (deferredPrompt || isIOS()) {
-        btn.hidden = false;
-      } else {
-        btn.hidden = false;
-      }
+      btn.hidden = installed;
     });
   }
 

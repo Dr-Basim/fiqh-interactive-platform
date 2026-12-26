@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#111144">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="./core/assets/icon-192.png">
 <script>
 try {
   const s = localStorage.getItem("fiqh01:home-color-scheme");
-  document.querySelector('meta[name="color-scheme"]').content = (s === "light" || s === "dark") ? s : "light";
+  const mode = (s === "light" || s === "dark") ? s : "light";
+  document.querySelector('meta[name="color-scheme"]').content = mode;
+  document.documentElement.dataset.theme = mode;
+  document.documentElement.style.colorScheme = mode;
 } catch {}
 </script>
 <title>لوحة الأستاذ — الشُّعَب وبدء الدرس والدرجات | جامعة طيبة</title>
@@ -17,20 +23,36 @@ try {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --target-size: 24px;
-  --bg: light-dark(#F4F7FB, #0D111A);
-  --bg-2: light-dark(#EBF0F8, #141B29);
-  --surf: light-dark(#FFFFFF, #161D2B);
-  --ink: light-dark(#111827, #EEF2FA);
-  --soft: light-dark(#4B5563, #A3B1C6);
-  --line: light-dark(#D6DFEC, #28334A);
-  --navy: light-dark(#111144, #9BB0FF);
-  --royal: light-dark(#4056E3, #6E85FF);
-  --teal: light-dark(#0A8E6E, #34D399);
-  --danger: light-dark(#C2312F, #F87171);
-  --gold: light-dark(#B77900, #FBBF24);
-  --ok-bg: light-dark(#ECFDF5, #0E2921);
+  --bg: #F4F7FB;
+  --bg-2: #EBF0F8;
+  --surf: #FFFFFF;
+  --ink: #111827;
+  --soft: #4B5563;
+  --line: #D6DFEC;
+  --navy: #111144;
+  --royal: #4056E3;
+  --teal: #0A8E6E;
+  --danger: #C2312F;
+  --gold: #B77900;
+  --ok-bg: #ECFDF5;
+}
+:root[data-theme="dark"],
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --bg: #0D111A;
+  --bg-2: #141B29;
+  --surf: #161D2B;
+  --ink: #EEF2FA;
+  --soft: #A3B1C6;
+  --line: #28334A;
+  --navy: #9BB0FF;
+  --royal: #6E85FF;
+  --teal: #34D399;
+  --danger: #F87171;
+  --gold: #FBBF24;
+  --ok-bg: #0E2921;
 }
 @media (pointer: coarse) { :root { --target-size: 44px; } }
 *, *::before, *::after { box-sizing: border-box; }
@@ -157,6 +179,8 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
     <button type="button" class="btn teal" id="btnTopLock">قفل الإجابات وكشف الصواب</button>
     <a class="btn ghost-white" id="lnkPresenter" href="./app/presenter.html?palette=taibah">فتح صفحة العرض الصفي</a>
     <a class="btn ghost-white" id="lnkRemote" href="./app/remote.html" target="_blank" rel="noopener">ريموت الجوال</a>
+    <button type="button" class="btn ghost-white" id="btnDashTheme">المظهر</button>
+    <a class="btn ghost-white" id="lnkReturnCloud" href="./dashboard.html" hidden>تسجيل دخول سحابي</a>
     <a class="btn ghost-white" href="./index.html">الرئيسية</a>
     <button type="button" class="btn ghost-white" id="btnSignOut" hidden>خروج</button>
   </div>
@@ -238,6 +262,7 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
       <div class="row">
         <input type="text" id="inSessionCode" style="width:7.2rem;text-align:center;font-weight:700" placeholder="4829" aria-label="كود الجلسة">
         <button type="button" class="btn primary" id="btnSwitchSession">فتح جلسة بالكود</button>
+        <button type="button" class="btn" id="btnRotateRemote" title="إبطال رابط الريموت السابق وتوليد رابط جديد">تدوير رابط الريموت</button>
         <button type="button" class="btn" id="btnRefreshRooms">تحديث</button>
       </div>
     </div>
@@ -388,6 +413,24 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
   let activeSectionId = "";
   let semesterCache = null;
   let authTab = "signin";
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  document.getElementById("btnDashTheme").onclick = () => {
+    const m = document.querySelector('meta[name="color-scheme"]');
+    const cur = document.documentElement.dataset.theme || (m && m.content) || "light";
+    const nxt = cur === "dark" ? "light" : "dark";
+    if (m) m.content = nxt;
+    document.documentElement.dataset.theme = nxt;
+    document.documentElement.style.colorScheme = nxt;
+    try { localStorage.setItem("fiqh01:home-color-scheme", nxt); } catch {}
+  };
+
+  function getActiveQuizTotal() {
+    const D = window.ACTIVE_LESSON_DATA || window.LESSON_01_DATA;
+    return (D && Array.isArray(D.quiz) && D.quiz.length) ? D.quiz.length : 10;
+  }
 
   function toast(msg) {
     const el = document.getElementById("toast");
@@ -412,7 +455,7 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
     const course = await FiqhCatalog.loadCourse("islm-124", "./");
     const ready = (course && course.lessons || []).filter((l) => l.status === "ready");
     if (ready.length) {
-      sel.innerHTML = ready.map((l) => `<option value="${l.id}">الدرس ${l.number}: ${l.title}</option>`).join("");
+      sel.innerHTML = ready.map((l) => `<option value="${esc(l.id)}">الدرس ${esc(l.number)}: ${esc(l.title)}</option>`).join("");
     }
   }
 
@@ -428,15 +471,15 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
     const bar = document.getElementById("sectionsBar");
     if (sel) {
       sel.innerHTML = `<option value="">— جلسة سريعة بدون شعبة محددة —</option>` +
-        mySections.map((s) => `<option value="${s.id}" ${s.id === activeSectionId ? "selected" : ""}>شعبة ${s.section_code}${s.title ? " — " + s.title : ""} (${(s.roster || []).length} طالب)</option>`).join("");
+        mySections.map((s) => `<option value="${esc(s.id)}" ${s.id === activeSectionId ? "selected" : ""}>شعبة ${esc(s.section_code)}${s.title ? " — " + esc(s.title) : ""} (${(s.roster || []).length} طالب)</option>`).join("");
     }
     if (bar) {
       if (!mySections.length) {
         bar.innerHTML = `<span style="font-size:0.84rem;color:var(--soft)">لم تضف أي شعبة بعد — اضغط «+ إضافة شعبة جديدة» أو ابدأ جلسة سريعة مباشرةً من الأعلى.</span>`;
       } else {
         bar.innerHTML = mySections.map((s) => `
-          <button type="button" class="chip ${s.id === activeSectionId ? "active" : ""}" data-secid="${s.id}">
-            شعبة ${s.section_code} · ${(s.roster || []).length} طالب
+          <button type="button" class="chip ${s.id === activeSectionId ? "active" : ""}" data-secid="${esc(s.id)}">
+            شعبة ${esc(s.section_code)} · ${(s.roster || []).length} طالب
           </button>`).join("");
         bar.querySelectorAll("[data-secid]").forEach((btn) => {
           btn.onclick = async () => {
@@ -459,14 +502,15 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
       return;
     }
     bar.innerHTML = savedRooms.map((r) => `
-      <button type="button" class="chip ${r.session_code === st.sessionCode ? "active" : ""}" data-code="${r.session_code}">
-        قاعة ${r.session_code} · ${r.session_title || r.lesson_id || "الدرس ١"}
+      <button type="button" class="chip ${r.session_code === st.sessionCode ? "active" : ""}" data-code="${esc(r.session_code)}" data-lesson="${esc(r.lesson_id || "lesson-01")}">
+        قاعة ${esc(r.session_code)} · ${esc(r.session_title || r.lesson_id || "الدرس ١")}
       </button>`).join("");
 
     bar.querySelectorAll(".chip").forEach((btn) => {
       btn.onclick = async () => {
         const code = btn.dataset.code;
-        const res = await FiqhCore.initInstructorSession(code, "lesson-01");
+        const lId = btn.dataset.lesson || "lesson-01";
+        const res = await FiqhCore.initInstructorSession(code, lId);
         if (res.ok) {
           toast(`تم الانتقال إلى القاعة ${code} ✓`);
           render(FiqhCore.getState());
@@ -492,7 +536,7 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
     btnLock.textContent = st.isLocked ? "فتح الإجابات (جولة جديدة)" : "قفل الإجابات وكشف الصواب";
     btnLock.className = "btn " + (st.isLocked ? "danger" : "teal");
 
-    const QUIZ_TOTAL = (window.LESSON_01_DATA && Array.isArray(window.LESSON_01_DATA.quiz)) ? window.LESSON_01_DATA.quiz.length : 10;
+    const QUIZ_TOTAL = getActiveQuizTotal();
     const wPart = Number(document.getElementById("wPart").value || 100);
     const wBonus = Number(document.getElementById("wBonus").value || 0);
     const rows = BlackboardBridge.computeGrades(st, wPart, wBonus, QUIZ_TOTAL);
@@ -509,7 +553,7 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
       <div class="kpi"><small>المتميزون في التقويم الختامي (١٠٠٪)</small><strong style="color:var(--gold)">${honors.length}</strong></div>`;
 
     document.getElementById("honorChips").innerHTML = honors.length
-      ? honors.map((h) => `<span class="honor-chip">${h.name} (${h.student_id}) — ${h.quizCorrect}/${h.quizTotal}</span>`).join("")
+      ? honors.map((h) => `<span class="honor-chip">${esc(h.name)} (${esc(h.student_id)}) — ${h.quizCorrect}/${h.quizTotal}</span>`).join("")
       : `<span style="font-size:0.86rem;color:var(--soft)">لم يحقق أي طالب الإجابة الكاملة (${QUIZ_TOTAL}/${QUIZ_TOTAL}) في التقويم الختامي بعد.</span>`;
 
     const filtered = rows.filter((r) =>
@@ -522,8 +566,8 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
     document.getElementById("rosterBody").innerHTML = filtered.length
       ? filtered.map((r) => `
           <tr>
-            <td>${r.student_id}</td>
-            <td>${r.name} ${r.isHonorRoll ? '<span class="star-tag">متميز ١٠٠٪</span>' : ""} ${r.isGuest ? '<span style="font-size:0.75rem;color:var(--royal)">(دخول مفتوح)</span>' : ""}</td>
+            <td>${esc(r.student_id)}</td>
+            <td>${esc(r.name)} ${r.isHonorRoll ? '<span class="star-tag">متميز ١٠٠٪</span>' : ""} ${r.isGuest ? '<span style="font-size:0.75rem;color:var(--royal)">(دخول مفتوح)</span>' : ""}</td>
             <td class="${r.participated ? "ok" : "no"}">${r.participated ? "شارك ✓" : "لم يشارك"}</td>
             <td>${r.count}</td>
             <td>${r.quizCorrect} / ${r.quizTotal} (${r.quizPct}%)</td>
@@ -562,8 +606,8 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
     tbody.innerHTML = rows.length
       ? rows.map((r) => `
           <tr>
-            <td>${r.student_id}</td>
-            <td>${r.name}</td>
+            <td>${esc(r.student_id)}</td>
+            <td>${esc(r.name)}</td>
             <td>${r.attendedSessions} / ${r.sessionsCount}</td>
             <td>${r.honorCount}</td>
             <td>${r.partTotal}</td>
@@ -594,21 +638,22 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
       toast(res && res.error ? res.error : "تعذر إنشاء الجلسة");
       return;
     }
-    const presUrl = `./app/presenter.html?code=${encodeURIComponent(res.sessionCode)}&lesson=${encodeURIComponent(lessonId)}&palette=taibah`;
-    const remUrl = `./app/remote.html?code=${encodeURIComponent(res.sessionCode)}${res.remoteToken ? `&rt=${encodeURIComponent(res.remoteToken)}` : ""}`;
+    const presUrl = `./app/presenter.html?code=${encodeURIComponent(res.sessionCode)}&lesson=${encodeURIComponent(lessonId)}&palette=taibah${FiqhCore.getMode() === "local" ? "&mode=local" : ""}`;
+    const remUrl = `./app/remote.html?code=${encodeURIComponent(res.sessionCode)}${res.remoteToken ? `&rt=${encodeURIComponent(res.remoteToken)}` : ""}${FiqhCore.getMode() === "local" ? "&mode=local" : ""}`;
     const box = document.getElementById("quickLaunchResult");
     box.hidden = false;
     box.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.75rem 0.95rem;background:var(--ok-bg);border:1.5px solid var(--teal);border-radius:10px">
-        <div><strong>تم إنشاء القاعة ${res.sessionCode} بنجاح ✓</strong> — جاهزة للعرض والباركود</div>
+        <div><strong>تم إنشاء القاعة ${esc(res.sessionCode)} بنجاح ✓</strong> — جاهزة للعرض والباركود</div>
         <div class="row">
-          <a class="btn teal" href="${presUrl}" target="_blank" rel="noopener">افتح صفحة العرض الصفي ←</a>
-          <a class="btn primary" href="${remUrl}" target="_blank" rel="noopener">افتح ريموت الأستاذ</a>
+          <a class="btn teal" href="${esc(presUrl)}" target="_blank" rel="noopener">افتح صفحة العرض الصفي ←</a>
+          <a class="btn primary" href="${esc(remUrl)}" target="_blank" rel="noopener">افتح ريموت الأستاذ</a>
         </div>
       </div>`;
     refreshSectionsAndRooms();
     render(FiqhCore.getState());
     toast(`القاعة ${res.sessionCode} جاهزة الآن ✓`);
+    try { window.open(presUrl, "_blank", "noopener"); } catch {}
   };
 
   document.getElementById("btnShowAddSection").onclick = () => {
@@ -648,12 +693,24 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
     refreshSectionsAndRooms();
   }
 
+  function readCSVFileSmart(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      const txt = String(r.result || "");
+      if (txt.includes("\uFFFD")) {
+        const r2 = new FileReader();
+        r2.onload = () => handleCSVText(r2.result);
+        r2.readAsText(file, "windows-1256");
+      } else {
+        handleCSVText(txt);
+      }
+    };
+    r.readAsText(file, "utf-8");
+  }
+
   document.getElementById("csvFile").onchange = (e) => {
     const file = e.target.files[0];
-    if (!file) return;
-    const r = new FileReader();
-    r.onload = () => handleCSVText(r.result);
-    r.readAsText(file, "utf-8");
+    if (file) readCSVFileSmart(file);
   };
 
   const dz = document.getElementById("csvDropzone");
@@ -663,10 +720,7 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
     e.preventDefault();
     dz.classList.remove("is-over");
     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (!file) return;
-    const r = new FileReader();
-    r.onload = () => handleCSVText(r.result);
-    r.readAsText(file, "utf-8");
+    if (file) readCSVFileSmart(file);
   });
 
   document.getElementById("btnSampleCSV").onclick = () => downloadText("blackboard-roster-sample.csv", BlackboardBridge.sampleRosterCSV());
@@ -686,13 +740,17 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
 
   document.getElementById("tabSingleSession").onclick = () => {
     document.getElementById("tabSingleSession").classList.add("active-f");
+    document.getElementById("tabSingleSession").setAttribute("aria-selected", "true");
     document.getElementById("tabSemesterReport").classList.remove("active-f");
+    document.getElementById("tabSemesterReport").setAttribute("aria-selected", "false");
     document.getElementById("singleReportPanel").hidden = false;
     document.getElementById("semesterReportPanel").hidden = true;
   };
   document.getElementById("tabSemesterReport").onclick = () => {
     document.getElementById("tabSemesterReport").classList.add("active-f");
+    document.getElementById("tabSemesterReport").setAttribute("aria-selected", "true");
     document.getElementById("tabSingleSession").classList.remove("active-f");
+    document.getElementById("tabSingleSession").setAttribute("aria-selected", "false");
     document.getElementById("singleReportPanel").hidden = true;
     document.getElementById("semesterReportPanel").hidden = false;
     loadSemesterReport();
@@ -729,26 +787,39 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
   document.getElementById("btnSwitchSession").onclick = async () => {
     const code = document.getElementById("inSessionCode").value.trim();
     if (!code) return;
-    const res = await FiqhCore.initInstructorSession(code, "lesson-01");
+    const lessonId = document.getElementById("selLesson").value || "lesson-01";
+    const res = await FiqhCore.initInstructorSession(code, lessonId);
     if (res.ok) { toast(`تم تفعيل القاعة ${code} ✓`); refreshSectionsAndRooms(); }
     else { toast(res.error || "تعذر فتح القاعة"); }
   };
 
+  document.getElementById("btnRotateRemote").onclick = async () => {
+    if (typeof FiqhCore.rotateRemoteToken !== "function") return;
+    const tok = await FiqhCore.rotateRemoteToken(FiqhCore.getState().sessionCode);
+    if (tok) {
+      render(FiqhCore.getState());
+      toast("تم إبطال رابط الريموت السابق وتوليد رابط جديد ✓");
+    } else {
+      toast("ميزة تدوير الريموت متاحة في وضع البث السحابي (Supabase)");
+    }
+  };
+
   document.getElementById("btnCopyHonors").onclick = () => {
-    const honors = BlackboardBridge.getHonorRoll(FiqhCore.getState(), 10);
+    const qTotal = getActiveQuizTotal();
+    const honors = BlackboardBridge.getHonorRoll(FiqhCore.getState(), qTotal);
     if (!honors.length) { toast("لا يوجد متميزون للنسخ بعد"); return; }
     const txt = honors.map((h, i) => `${i + 1}. ${h.name} (${h.student_id}) — ${h.quizCorrect}/${h.quizTotal}`).join("\n");
     navigator.clipboard.writeText(txt).then(() => toast("تم نسخ قائمة المتميزين ✓"));
   };
   document.getElementById("btnExportHonors").onclick = () => {
-    downloadText(`honor-roll-${FiqhCore.getState().sessionCode}.csv`, BlackboardBridge.exportHonorRollCSV(FiqhCore.getState(), 10));
+    downloadText(`honor-roll-${FiqhCore.getState().sessionCode}.csv`, BlackboardBridge.exportHonorRollCSV(FiqhCore.getState(), getActiveQuizTotal()));
     toast("تم تصدير قائمة المتميزين ✓");
   };
   document.getElementById("btnExport").onclick = () => {
     const wPart = Number(document.getElementById("wPart").value || 100);
     const wBonus = Number(document.getElementById("wBonus").value || 0);
     const title = document.getElementById("colTitle").value.trim() || "مشاركة الدرس الأول [Total Pts: 100 Score]";
-    downloadText(`blackboard-grades-${FiqhCore.getState().sessionCode}.csv`, BlackboardBridge.exportBlackboardCSV(FiqhCore.getState(), title, wPart, wBonus, 10));
+    downloadText(`blackboard-grades-${FiqhCore.getState().sessionCode}.csv`, BlackboardBridge.exportBlackboardCSV(FiqhCore.getState(), title, wPart, wBonus, getActiveQuizTotal()));
     toast("تم تصدير ملف الدرجات الجاهز للبلاك بورد ✓");
   };
 
@@ -764,7 +835,9 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
         authTab === "signin" ? "دخول إلى لوحة الأستاذ"
         : authTab === "signup" ? "إنشاء حساب أستاذ جديد"
         : "إرسال رابط دخول فوري بالبريد";
-      document.getElementById("authErr").textContent = "";
+      const errEl = document.getElementById("authErr");
+      errEl.style.color = "var(--danger)";
+      errEl.textContent = "";
     };
   });
 
@@ -773,6 +846,7 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
     const email = document.getElementById("authEmail").value.trim();
     const pass = document.getElementById("authPass").value;
     const errEl = document.getElementById("authErr");
+    errEl.style.color = "var(--danger)";
     errEl.textContent = "جاري التنفيذ...";
 
     if (authTab === "magic") {
@@ -820,6 +894,8 @@ th { background: var(--bg-2); color: var(--navy); font-weight: 700; }
     }
     if (FiqhCore.getMode() === "supabase") {
       document.getElementById("btnSignOut").hidden = false;
+    } else if (new URLSearchParams(location.search).get("mode") === "local") {
+      document.getElementById("lnkReturnCloud").hidden = false;
     }
     await refreshSectionsAndRooms();
     render(FiqhCore.getState());

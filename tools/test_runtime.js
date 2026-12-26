@@ -590,6 +590,7 @@ function testBlackboardBridge() {
   );
   assert(semRows.length === 1 && semRows[0].attendedSessions === 2 && semRows[0].honorCount === 1 && semRows[0].grandTotal === 22,
     "v20.1 BlackboardBridge.computeSemesterReport aggregates multi-lesson attendance + honor bonuses accurately");
+  assert(BB.csvCell('=cmd|"x"') === `"'=cmd|""x"""`, "v21.0 BlackboardBridge.csvCell neutralizes CSV formula injection & escapes quotes");
 }
 
 function buildDocFromHTML(html) {
@@ -1049,6 +1050,9 @@ function testStudyAndAltVersions(D) {
     assert(appStudyDoc.getElementById("studyGlossDrawer").open === true && appStudyDoc.getElementById("msStickyGloss").innerHTML.includes("gloss-head"),
       "v21.0 clicking a gloss note in app/study.html opens #studyGlossDrawer and populates structured explanation");
   }
+  const msJsSrc = fs.readFileSync(path.join(REPO, "courses/islm-124/lessons/lesson-01/styles/style-manuscript/manuscript.js"), "utf8");
+  assert(msJsSrc.includes('{ id: "folio-3", station: 10 }') && msJsSrc.includes("10: 3"),
+    "v21.0 folio-3 (م٢) maps cleanly to station 10 without bouncing back to folio-2");
 }
 
 checkAllScriptsSyntax();

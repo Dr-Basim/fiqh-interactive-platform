@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#111144">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="../../../../../../core/assets/icon-192.png">
 <script>
 try {
   const s = localStorage.getItem("fiqh01:ms-color-scheme");
-  document.querySelector('meta[name="color-scheme"]').content = (s === "light" || s === "dark") ? s : "light";
+  const mode = (s === "light" || s === "dark") ? s : "light";
+  document.querySelector('meta[name="color-scheme"]').content = mode;
+  document.documentElement.dataset.theme = mode;
+  document.documentElement.style.colorScheme = mode;
   const qp = new URLSearchParams(location.search).get("palette");
   const sp = localStorage.getItem("fiqh01:ms-palette");
   const pal = (qp === "taibah" || qp === "heritage") ? qp : ((sp === "taibah" || sp === "heritage") ? sp : "taibah");
@@ -305,6 +311,7 @@ try {
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="../../../../../../config.js?v=21.0"></script>
 <script src="../../../../../../core/js/course-loader.js?v=21.0"></script>
+<script src="../../../../../../core/js/pwa-install.js?v=21.0"></script>
 <script src="../../../../../../core/js/fiqh-core.js?v=21.0"></script>
 <script src="../../../../../../core/js/blackboard-bridge.js?v=21.0"></script>
 <script src="../../lesson.js?v=21.0"></script>

@@ -620,6 +620,19 @@
       return "";
     },
 
+    async rotateRemoteToken(sessionCode) {
+      await ensureReady();
+      if (engineMode !== "supabase" || !sb) return "";
+      const { data, error } = await sb.rpc("rotate_session_remote", {
+        p_session_code: String(sessionCode || state.sessionCode || "").trim()
+      });
+      if (!error && data && data.ok && data.remote_token) {
+        currentRemoteToken = data.remote_token;
+        return currentRemoteToken;
+      }
+      return "";
+    },
+
     async remoteGetState(sessionCode, remoteToken) {
       await ensureReady();
       if (engineMode !== "supabase" || !sb) {

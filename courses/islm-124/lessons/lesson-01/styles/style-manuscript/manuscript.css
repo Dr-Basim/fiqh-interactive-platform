@@ -76,7 +76,7 @@ html {
 }
 
 :target {
-  scroll-margin-top: calc(var(--topbar-h) + 1rem);
+  scroll-margin-top: 6rem;
 }
 
 :root {
@@ -2215,49 +2215,110 @@ body[data-page="student"] {
 }
 
 /* Map <meta name="color-scheme"> back to CSS color-scheme so #btnTheme overrides OS preference */
-:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
-:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141210;
+  --bg-tone: #1A1612;
+  --surface: #1D1915;
+  --surface-2: #25201B;
+  --ink: #EFE8DC;
+  --ink-soft: #B5A998;
+  --ink-muted: #8C7F6E;
+  --emerald: #4ADE80;
+  --emerald-ink: #0D1B14;
+  --burgundy: #F87171;
+  --burgundy-ink: #220E0E;
+  --copper: #D9A86C;
+  --copper-strong: #E6BE8A;
+  --line: rgba(217, 168, 108, 0.24);
+  --line-strong: rgba(217, 168, 108, 0.46);
+  --line-subtle: rgba(239, 232, 220, 0.11);
+  --ok-bg: rgba(74, 222, 128, 0.12);
+  --bad-bg: rgba(248, 113, 113, 0.12);
+  --copper-bg: rgba(217, 168, 108, 0.14);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+:root[data-theme="light"] {
+  color-scheme: light;
+}
 
 /* ==========================================================================
-   Hybrid Palette Variant: Taibah University Official Colors on Manuscript Layout
-   Activated via ?palette=taibah or #btnPalette toggle
+   Hybrid Palette Variant: Taibah University Official Colors (Default v21.0)
+   Explicit static light & dark overrides eliminate Chromium light-dark() caching bugs.
    ========================================================================== */
 :root[data-palette="taibah"] {
-  --bg: light-dark(#F7F9FC, #0B0E24);
-  --bg-tone: light-dark(#EEF2F8, #111530);
-  --surface: light-dark(#FFFFFF, #151936);
-  --surface-2: light-dark(#F1F4FA, #1C2144);
+  --bg: #F7F9FC;
+  --bg-tone: #EEF2F8;
+  --surface: #FFFFFF;
+  --surface-2: #F1F4FA;
 
-  --ink: light-dark(#111144, #EDF1FA);
-  --ink-soft: light-dark(#434B6E, #B4BED6);
-  --ink-muted: light-dark(#646D8F, #8A95B5);
+  --ink: #111144;
+  --ink-soft: #434B6E;
+  --ink-muted: #646D8F;
 
   /* Official Taibah Accents */
-  --emerald: light-dark(#0A8E6E, #34D399);
-  --emerald-ink: light-dark(#FFFFFF, #06211B);
-  --burgundy: light-dark(#B91C1C, #F87171);
-  --burgundy-ink: light-dark(#FFFFFF, #220E0E);
-  --copper: light-dark(#4056E3, #7D92FF);
-  --copper-strong: light-dark(#111144, #A6B6FF);
+  --emerald: #0A8E6E;
+  --emerald-ink: #FFFFFF;
+  --burgundy: #B91C1C;
+  --burgundy-ink: #FFFFFF;
+  --copper: #4056E3;
+  --copper-strong: #111144;
 
   /* Crisp Institutional Hairlines */
-  --line: light-dark(rgba(17, 17, 68, 0.16), rgba(125, 146, 255, 0.24));
-  --line-strong: light-dark(rgba(17, 17, 68, 0.34), rgba(125, 146, 255, 0.44));
-  --line-subtle: light-dark(rgba(17, 17, 68, 0.09), rgba(237, 241, 250, 0.1));
+  --line: rgba(17, 17, 68, 0.16);
+  --line-strong: rgba(17, 17, 68, 0.34);
+  --line-subtle: rgba(17, 17, 68, 0.09);
 
   /* StudioVisuals CSS Variable Aliases (Taibah palette) */
-  --teal: light-dark(#0A8E6E, #34D399);
-  --royal: light-dark(#4056E3, #7D92FF);
-  --cyan: light-dark(#00AEDA, #38BDF8);
-  --amber: light-dark(#0077A3, #38BDF8);
-  --bad-ink: light-dark(#B91C1C, #F87171);
-  --ok-ink: light-dark(#0A8E6E, #34D399);
+  --teal: #0A8E6E;
+  --royal: #4056E3;
+  --cyan: #00AEDA;
+  --amber: #0077A3;
+  --bad-ink: #B91C1C;
+  --ok-ink: #0A8E6E;
 
   /* Tinted Washes */
-  --ok-bg: color-mix(in oklab, var(--emerald) 10%, var(--surface));
-  --bad-bg: color-mix(in oklab, var(--burgundy) 9%, var(--surface));
-  --copper-bg: color-mix(in oklab, var(--copper) 10%, var(--surface));
-  --focus-ring: color-mix(in oklab, var(--royal) 65%, transparent);
+  --ok-bg: rgba(10, 142, 110, 0.1);
+  --bad-bg: rgba(185, 28, 28, 0.09);
+  --copper-bg: rgba(64, 86, 227, 0.1);
+  --focus-ring: rgba(64, 86, 227, 0.55);
+}
+
+:root[data-palette="taibah"][data-theme="dark"],
+:root[data-palette="taibah"]:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --bg: #0B0E24;
+  --bg-tone: #111530;
+  --surface: #151A38;
+  --surface-2: #1E244A;
+
+  --ink: #EEF2FA;
+  --ink-soft: #B8C4DF;
+  --ink-muted: #8E9BBD;
+
+  --emerald: #34D399;
+  --emerald-ink: #06211B;
+  --burgundy: #F87171;
+  --burgundy-ink: #220E0E;
+  --copper: #7D92FF;
+  --copper-strong: #B4C3FF;
+
+  --line: rgba(145, 166, 255, 0.25);
+  --line-strong: rgba(145, 166, 255, 0.48);
+  --line-subtle: rgba(238, 242, 250, 0.12);
+
+  --teal: #34D399;
+  --royal: #8095FF;
+  --cyan: #38BDF8;
+  --amber: #38BDF8;
+  --bad-ink: #F87171;
+  --ok-ink: #34D399;
+
+  --ok-bg: rgba(52, 211, 153, 0.14);
+  --bad-bg: rgba(248, 113, 113, 0.14);
+  --copper-bg: rgba(125, 146, 255, 0.16);
+  --focus-ring: rgba(128, 149, 255, 0.65);
 }
 
 /* Demo Bar */
@@ -2360,12 +2421,14 @@ body[data-page="study"] {
 
 .ms-study-header.is-hidden:not(:focus-within) {
   transform: translateY(-100%);
+  pointer-events: none;
 }
 
 @supports (container-type: scroll-state) {
   @container scroll-state((scrolled: bottom) and (scrollable: top)) {
     .ms-study-header:not(:focus-within) {
       transform: translateY(-100%);
+      pointer-events: none;
     }
   }
 }
@@ -2424,95 +2487,65 @@ body[data-page="student"] :where(button, .ms-btn, .ms-opt, .ms-pick-btn, input, 
 }
 
 /* ==========================================================================
-   Modern Web Guidance Navigation Drawer (<dialog> + Scroll-Snap + Swipe)
-   Used for: فهرس الدرس (#lessonIndexDrawer)
+   Native RTL Top-Layer Slide-Over Drawer for فهرس الدرس (#lessonIndexDrawer)
+   Zero horizontal scroll-snap coordinate drift in RTL across all viewports.
    ========================================================================== */
-.ms-drawer {
-  --drawer-width: min(22.5rem, 84dvw, 100dvw - 24px);
-  --drawer-backdrop: 0;
-  inset: 0;
-  width: auto;
-  height: auto;
-  max-width: none;
-  max-height: none;
+dialog.ms-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  width: min(22.5rem, 86dvw);
+  max-width: min(22.5rem, 86dvw);
+  height: 100dvh;
+  max-height: 100dvh;
   margin: 0;
   padding: 0;
-  background: transparent;
   border: 0;
-  overflow: visible;
+  border-inline-end: 2px solid var(--emerald);
+  background: var(--surface);
   color: var(--ink);
+  box-shadow: -8px 0 32px rgba(8, 12, 24, 0.28);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(0);
+  opacity: 1;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 
-.ms-drawer:not([open]) {
+dialog.ms-drawer:not([open]) {
   display: none;
 }
 
-.ms-drawer::backdrop {
-  background: #080A14;
-  opacity: calc(var(--drawer-backdrop) * 0.52);
+dialog.ms-drawer::backdrop {
+  background: rgba(8, 12, 24, 0.52);
 }
 
-.ms-drawer-scroller {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--drawer-width) 100%;
-  overflow-x: scroll;
-  overscroll-behavior: none;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
-  width: 100%;
-  height: 100svh;
-}
-
-.ms-drawer-scroller::-webkit-scrollbar {
-  display: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ms-drawer-scroller {
-    scroll-behavior: smooth;
+@starting-style {
+  dialog.ms-drawer[open] {
+    opacity: 0;
+    transform: translateX(36px);
   }
 }
 
-.ms-drawer-scroller::after {
-  content: "";
-  scroll-snap-align: end;
-  scroll-initial-target: nearest;
+.ms-drawer-scroller {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 .ms-drawer-sheet {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  height: 100svh;
+  width: 100%;
+  height: 100%;
   background: var(--surface);
   color: var(--ink);
-  border-inline-end: 1px solid var(--line-strong);
-  overflow-y: auto;
-  scroll-snap-align: start;
+  overflow: hidden;
   padding: max(0.9rem, env(safe-area-inset-top, 0px)) 1rem max(1rem, env(safe-area-inset-bottom, 0px));
-}
-
-@supports (animation-timeline: scroll()) {
-  @property --drawer-backdrop {
-    syntax: "<number>";
-    inherits: true;
-    initial-value: 0;
-  }
-
-  .ms-drawer {
-    timeline-scope: --ms-drawer-fade;
-    animation: ms-fade-drawer-backdrop linear both;
-    animation-timeline: --ms-drawer-fade;
-  }
-
-  .ms-drawer-scroller {
-    scroll-timeline: --ms-drawer-fade x;
-  }
-
-  @keyframes ms-fade-drawer-backdrop {
-    0% { --drawer-backdrop: 1; }
-    100% { --drawer-backdrop: 0; }
-  }
 }
 
 .ms-drawer-head {
@@ -2614,18 +2647,21 @@ dialog.ms-gloss-drawer {
   border: 0;
   background: var(--surface);
   color: var(--ink);
-  width: min(30rem, 92dvw);
-  max-width: none;
-  height: 100svh;
-  max-height: 100svh;
-  inset-block: 0;
+  width: min(30rem, 90dvw);
+  max-width: min(30rem, 90dvw);
+  height: 100dvh;
+  max-height: 100dvh;
+  top: 0;
+  bottom: 0;
   inset-inline-start: auto;
   inset-inline-end: 0;
   border-inline-start: 2px solid var(--emerald);
-  box-shadow: 8px 0 32px rgba(10, 14, 30, 0.22);
+  box-shadow: 8px 0 32px rgba(10, 14, 30, 0.28);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 
@@ -2634,7 +2670,14 @@ dialog.ms-gloss-drawer:not([open]) {
 }
 
 dialog.ms-gloss-drawer::backdrop {
-  background: rgba(8, 12, 24, 0.45);
+  background: rgba(8, 12, 24, 0.48);
+}
+
+@starting-style {
+  dialog.ms-gloss-drawer[open] {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
 }
 
 .ms-gloss-drawer-handle {
@@ -2680,15 +2723,25 @@ dialog.ms-gloss-drawer::backdrop {
 @media (max-width: 767px) {
   dialog.ms-gloss-drawer {
     width: 100%;
-    height: auto;
-    max-height: 82svh;
-    inset-block-start: auto;
-    inset-block-end: 0;
+    max-width: 100%;
+    height: min(74dvh, 540px);
+    max-height: 84dvh;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
     inset-inline: 0;
     border-inline-start: 0;
     border-top: 2px solid var(--emerald);
     border-radius: 16px 16px 0 0;
-    box-shadow: 0 -10px 32px rgba(8, 12, 24, 0.28);
+    box-shadow: 0 -10px 32px rgba(8, 12, 24, 0.32);
+  }
+
+  @starting-style {
+    dialog.ms-gloss-drawer[open] {
+      opacity: 0;
+      transform: translateY(32px);
+    }
   }
 
   .ms-gloss-drawer-handle {
@@ -3494,26 +3547,67 @@ body[data-page="study"] .ms-figure-host .sv-svg {
 body[data-page="study"] .ms-topbar {
   height: auto;
   min-height: var(--topbar-h);
-  padding: 0.4rem 0.85rem;
+  max-width: 100%;
+  padding: 0.4rem 0.65rem;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
-@media (max-width: 680px) {
+body[data-page="study"] .ms-brand {
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+
+body[data-page="study"] .ms-brand-text {
+  min-width: 0;
+}
+
+body[data-page="study"] .ms-toolbar {
+  flex-wrap: wrap;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.3rem;
+}
+
+@media (max-width: 920px) {
   body[data-page="study"] .ms-brand-sub,
   body[data-page="study"] #btnNavPresenter,
   body[data-page="study"] #btnNavStudent {
     display: none;
   }
+}
+
+@media (max-width: 680px) {
+  body[data-page="study"] #btnOpenStudyGloss,
+  body[data-page="study"] #btnPalette {
+    display: none;
+  }
   body[data-page="study"] .ms-brand-title {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    white-space: normal;
+  }
+  body[data-page="study"] .ms-topbar {
+    justify-content: space-between;
+  }
+  body[data-page="study"] .ms-toolbar {
+    width: 100%;
+    justify-content: space-between;
+  }
+  body[data-page="study"] .ms-toolbar .ms-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.76rem;
+    flex: 1 1 auto;
   }
   .ms-study-fab-bar {
-    inset-inline: 0.75rem;
+    inset-inline: 0.65rem;
     justify-content: space-between;
   }
   .ms-study-fab {
     flex: 1;
     justify-content: center;
-    padding: 0.6rem 0.7rem;
+    padding: 0.55rem 0.65rem;
+    font-size: 0.8rem;
   }
 }
 

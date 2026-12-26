@@ -11,7 +11,10 @@
 <script>
 try {
   const s = localStorage.getItem("fiqh01:home-color-scheme");
-  document.querySelector('meta[name="color-scheme"]').content = (s === "light" || s === "dark") ? s : "light";
+  const mode = (s === "light" || s === "dark") ? s : "light";
+  document.querySelector('meta[name="color-scheme"]').content = mode;
+  document.documentElement.dataset.theme = mode;
+  document.documentElement.style.colorScheme = mode;
 } catch {}
 </script>
 <title>منصة دروس الفقه التفاعلية — جامعة طيبة | قسم الدراسات الإسلامية</title>
@@ -21,23 +24,42 @@ try {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --target-size: 24px;
-  --bg: light-dark(#F4F7FB, #0D111A);
-  --bg-2: light-dark(#EBF0F8, #131926);
-  --surf: light-dark(#FFFFFF, #161D2B);
-  --ink: light-dark(#111827, #EEF2FA);
-  --soft: light-dark(#4B5563, #A3B1C6);
-  --line: light-dark(#D6DFEC, #28334A);
-  --line-strong: light-dark(#B5C5DF, #3B4C6D);
-  --navy: light-dark(#111144, #9BB0FF);
+  --bg: #F4F7FB;
+  --bg-2: #EBF0F8;
+  --surf: #FFFFFF;
+  --ink: #111827;
+  --soft: #4B5563;
+  --line: #D6DFEC;
+  --line-strong: #B5C5DF;
+  --navy: #111144;
   --navy-solid: #111144;
-  --royal: light-dark(#4056E3, #6E85FF);
-  --teal: light-dark(#0A8E6E, #34D399);
-  --cyan: light-dark(#0086AB, #38BDF8);
-  --gold: light-dark(#9A651D, #FBBF24);
-  --ok-bg: light-dark(#ECFDF5, #0E2921);
-  --royal-bg: light-dark(#EEF2FF, #192242);
+  --royal: #4056E3;
+  --teal: #0A8E6E;
+  --cyan: #0086AB;
+  --gold: #9A651D;
+  --ok-bg: #ECFDF5;
+  --royal-bg: #EEF2FF;
+}
+:root[data-theme="dark"],
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --bg: #0D111A;
+  --bg-2: #131926;
+  --surf: #161D2B;
+  --ink: #EEF2FA;
+  --soft: #A3B1C6;
+  --line: #28334A;
+  --line-strong: #3B4C6D;
+  --navy: #9BB0FF;
+  --navy-solid: #1E2773;
+  --royal: #6E85FF;
+  --teal: #34D399;
+  --cyan: #38BDF8;
+  --gold: #FBBF24;
+  --ok-bg: #0E2921;
+  --royal-bg: #192242;
 }
 @media (pointer: coarse) {
   :root { --target-size: 44px; }
@@ -108,13 +130,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.5rem 0.95rem;
+  padding: 0.5rem 0.9rem;
+  max-width: 100%;
   border-radius: 10px;
   border: 1.5px solid var(--line-strong);
   background: var(--surf);
   color: var(--ink);
   font-size: 0.88rem;
   font-weight: 700;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition: border-color 150ms ease, background 150ms ease, transform 120ms ease;
@@ -177,11 +201,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .roles-grid { grid-template-columns: 1fr; }
 }
 .role-card {
+  min-width: 0;
+  max-width: 100%;
   background: var(--surf);
   border: 1.5px solid var(--line);
   border-top: 4px solid var(--teal);
   border-radius: 14px;
-  padding: clamp(1.15rem, 2.5vw, 1.65rem);
+  padding: clamp(1rem, 2.5vw, 1.65rem);
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -195,48 +221,57 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 .role-card.instructor .role-kicker { color: var(--royal); }
-.role-card h2 { font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.65rem); color: var(--navy); }
+.role-card h2 { font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.65rem); color: var(--navy); }
 .role-desc { margin: 0; font-size: 0.92rem; color: var(--soft); }
 
 .join-form {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
   background: var(--bg);
   border: 1px solid var(--line);
   padding: 0.65rem;
   border-radius: 12px;
 }
 .join-input {
-  flex: 1 1 8.5rem;
-  padding: 0.55rem 0.8rem;
+  flex: 1 1 8rem;
+  min-width: 0;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
   border: 1.5px solid var(--line-strong);
   border-radius: 8px;
   background: var(--surf);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 700;
   text-align: center;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
 }
-.role-actions { display: grid; gap: 0.55rem; margin-top: auto; }
+.role-actions { display: grid; gap: 0.55rem; margin-top: auto; min-width: 0; }
 .progress-pill {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.55rem 0.75rem;
+  gap: 0.65rem;
+  padding: 0.55rem 0.8rem;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 10px;
   font-size: 0.82rem;
   color: var(--soft);
+  min-width: 0;
 }
+.progress-pill > span { flex-shrink: 0; }
+.progress-pill > strong { flex-shrink: 0; min-width: 2.5rem; text-align: end; color: var(--navy); }
 .progress-bar {
-  flex: 1;
+  flex: 1 1 4rem;
+  min-width: 3rem;
   height: 7px;
   background: var(--line);
   border-radius: 999px;
@@ -468,7 +503,7 @@ dialog.pwa-dialog::backdrop { background: rgba(10, 14, 30, 0.52); }
       <div class="step-card">
         <span class="step-num">٣</span>
         <h3>قفل وكشف وتصدير تلقائي</h3>
-        <p>بضغطة زر واحدة يُقفل التصويت ويُكشف الصواب ورادار الأخطاء ولوحة المتميزين (`١٠٠٪`)، وتُحفظ الدرجات في السجل الفصلي للبلاك بورد.</p>
+        <p>بضغطة زر واحدة يُقفل التصويت ويُكشف الصواب ورادار الأخطاء ولوحة المتميزين (<strong>١٠٠٪</strong>)، وتُحفظ الدرجات في السجل الفصلي للبلاك بورد.</p>
       </div>
     </div>
   </section>
@@ -507,8 +542,11 @@ dialog.pwa-dialog::backdrop { background: rgba(10, 14, 30, 0.52); }
 
   document.getElementById("btnTheme").addEventListener("click", () => {
     const m = document.querySelector('meta[name="color-scheme"]');
-    const nxt = m && m.content === "dark" ? "light" : "dark";
+    const cur = document.documentElement.dataset.theme || (m && m.content) || "light";
+    const nxt = cur === "dark" ? "light" : "dark";
     if (m) m.content = nxt;
+    document.documentElement.dataset.theme = nxt;
+    document.documentElement.style.colorScheme = nxt;
     try { localStorage.setItem("fiqh01:home-color-scheme", nxt); } catch {}
   });
 
