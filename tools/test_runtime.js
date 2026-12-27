@@ -1060,9 +1060,19 @@ function testStudyAndAltVersions(D) {
     coreSrc.includes('pgOpts.select = PUBLIC_SESSION_COLS') && coreSrc.includes("supabasePollTimer"),
     "v21.1 fiqh-core.js queries only non-PII public columns for anon students (REST + Realtime) with polling fallback");
   const swSrc = fs.readFileSync(path.join(REPO, "sw.js"), "utf8");
-  assert(swSrc.includes('fiqh-taibah-v21.1') && swSrc.includes("async function cleanResponse") &&
+  assert(swSrc.includes('fiqh-taibah-v21.2') && swSrc.includes("async function cleanResponse") &&
     swSrc.includes("res.redirected"),
-    "v21.1 sw.js strips Cloudflare Pages 308 redirected flag and supports offline pretty-URL fallback");
+    "v21.2 sw.js strips Cloudflare Pages 308 redirected flag and supports offline pretty-URL fallback");
+
+  // 12. v21.2 showcase portal & strict anti-meta-copy guard
+  const dashHtml = fs.readFileSync(path.join(REPO, "dashboard.html"), "utf8");
+  const courseJson = fs.readFileSync(path.join(REPO, "courses/islm-124/course.json"), "utf8");
+  const forbiddenMeta = /اجتماع القسم|للقسم|المرحلة ٤|المرحلة 4|خبرة تقنية|إعداد تقني|النسخة العملية|إقناع/;
+  assert(!forbiddenMeta.test(homeHtml) && !forbiddenMeta.test(dashHtml) && !forbiddenMeta.test(courseJson),
+    "v21.2 public portal, dashboard, and course catalog contain zero internal/meta prompt-leakage copy");
+  assert(homeHtml.includes('role="tablist"') && homeHtml.includes('href="./live-classroom-demo.html"') &&
+    homeHtml.includes('href="./app/remote.html?demo=1"') && homeHtml.includes('href="./dashboard.html"'),
+    "v21.2 index.html provides accessible methodology tabs and 1-click launch buttons for all platform pages");
 }
 
 checkAllScriptsSyntax();
